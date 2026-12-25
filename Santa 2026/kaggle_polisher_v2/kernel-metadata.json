@@ -1,0 +1,24 @@
+{
+  "id": "ganeshbeldar/santa-2026-deep-lns-v2",
+  "title": "Santa 2026 Deep LNS v2",
+  "code_file": "santa2026_deep_lns_v2.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": false,
+  "enable_tpu": false,
+  "enable_internet": false,
+  "dataset_sources": [
+    "ozertuu/santa-2026-sota-portfolio-programs",
+    "alexchilton/santa-2026-rudolph-programs",
+    "royalacecat/santa-2026-fusion-frontier-data",
+    "ghazarosbarseghyan91/santa-2026-kg-state",
+    "viktorbarbarich/santa-2026-value-graph-lns-programs"
+  ],
+  "competition_sources": [
+    "santa-2026"
+  ],
+  "kernel_sources": [
+    "ganeshbeldar/santa-2026-c-17-solver-v5"
+  ]
+}

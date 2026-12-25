@@ -1,0 +1,28 @@
+{
+  "id": "ganeshbeldar/santa-2026-mega-polish-v1",
+  "title": "Santa 2026 Mega Polish v1",
+  "code_file": "santa2026_polish_v1.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": false,
+  "enable_tpu": false,
+  "enable_internet": false,
+  "dataset_sources": [
+    "ozertuu/santa-2026-sota-portfolio-programs",
+    "alexchilton/santa-2026-rudolph-programs",
+    "royalacecat/santa-2026-fusion-frontier-data",
+    "ghazarosbarseghyan91/santa-2026-kg-state",
+    "ghazarosbarseghyan91/santa-2026-program-pool",
+    "viktorbarbarich/santa-2026-value-graph-lns-programs",
+    "goodpjw2008/santa-2026-dag-lns-programs",
+    "georgymamarin/santa-2026-two-program-lineages",
+    "xaxipirulazo/santa-2026-frontier-lineage-bank"
+  ],
+  "competition_sources": [
+    "santa-2026"
+  ],
+  "kernel_sources": [
+    "ganeshbeldar/santa-2026-c-17-solver-v5"
+  ]
+}
