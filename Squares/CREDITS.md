@@ -12,6 +12,14 @@ This file separates **own work** from **public external data and code**, recordi
 - Usage: Exact feasibility certification and scoring (`src/official_metric.py`)
 
 ## Public External Sources (Surveyed / Planned for Reuse)
+- **`nevska/squares-in-squares-explorer-files`** (dataset)
+  - Author: Nevska (Jeoffrey Dewever)
+  - Licence: **Apache 2.0** (code/texts/tables/public frontier); Nevska's 101 packings **Apache 2.0 or CC BY 4.0** (compatible!)
+  - URL: `https://www.kaggle.com/datasets/nevska/squares-in-squares-explorer-files`
+- **`jinusun/squares-in-squares-bank-merge-hopper`** (dataset)
+  - Author: `jinusun`
+  - Licence: **CC BY 4.0** (compatible; updated 2026-12-25 11:33 UTC)
+  - URL: `https://www.kaggle.com/datasets/jinusun/squares-in-squares-bank-merge-hopper`
 - **`goodpjw2008/squares-in-squares-union-register-packings`** (dataset) & notebook `goodpjw2008/squares-in-squares-hopper-records-lb-22-05023`
   - Author: `goodpjw2008` (aggregating 338 public files; full per-n credits inside dataset's `per_n.csv` and `NOTES.md`)
   - Licence: **CC BY 4.0** (compatible). **FLAG:** upstream history includes rows from various public notebooks including `prvsiyan` (see CC BY-SA 4.0 flag below).

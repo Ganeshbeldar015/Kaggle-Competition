@@ -50,8 +50,10 @@ Last updated: 2026-12-25 (Phase 0 -> Phase 1)
   - Exp C (delete-1 LP screens): uncovered 4 ultra-close starts: `785<-786[1] (+0.00717)`, `602<-603[46] (+0.00754)`, `295<-296[276] (+0.00906)`, `730<-731[241] (+0.00926)`.
   - Saved to `best/current_best.csv` & **submitted** (`3/10` today, `7` remaining)!
 - [x] Phase 4 Round 2 (GPU float64 deep, `sis-phase4-gpu-r2`): Tesla T4, 1128s, `0` wins. Logged why: Adam stalls at `min_E = 2e-5..1.9e-4` on sharp SAT cusps (`0` feasible basins on `341, 414, 730`; `6` on `234`). **DROPPED** plain GPU Adam penalty search after 2 fair trials.
-- [ ] Phase 4 Round 3 (CPU goldmine, `sis-phase4-cpu-r3`): RUNNING (deep Hopper on `n=341` + multi-wave asymmetric transplant sweep across all 563 non-grid sizes + 360s delete-1 Hopper on `785, 602, 295, 730`).
-- [ ] Next high-EV idea: **`band-width / bar-count transplant`** (`b -> b ± 1` across tilted bands, changing bar count instead of bar length) + **`band-shift / seam-graft`** + **fresh public notebook delta check** (`alessandrodaldossi`, `seddiktrk`, `goodpjw2008`).
+- [ ] Phase 4 Round 3 (CPU, `sis-phase4-cpu-r3`): RUNNING (deep Hopper on `n=341` + multi-wave asymmetric transplant sweep across all 563 non-grid sizes + 360s delete-1 Hopper on `785, 602, 295, 730`).
+- [ ] Phase 4 Round 5 (CPU, `sis-phase4-cpu-r5`): RUNNING (1-step, 2-step, `T1d`, `T1L` transplant near-miss screen + 180s Hopper on top 16 closest near-misses + cascade).
+- [ ] Phase 4 Round 6 (CPU, `sis-phase4-cpu-r6`): RUNNING (fresh delta merge of `goodpjw2008` 11:43 UTC + `nevska` Apache 2.0 + `jinusun` CC BY 4.0 + auto-transplant on every merged/fresh donor + wider-move Hopper + cascade).
+- [ ] Phase 4 GPU L-BFGS (`sis-phase4-gpu-lbfgs`): RUNNING on Tesla T4 (batched float64 two-loop L-BFGS w/ Armijo backtracking on `n=341, 785, 730, 602, 295`).
 
 ## Current Best Score
 - Local verified (Phase 4 R2): **`22.04996276409456`** (`0` rejected, OWN WORK win on `n=341` = `-2.678812e-4`!)

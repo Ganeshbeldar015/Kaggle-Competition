@@ -9,6 +9,22 @@
       "winner_compatible": true
     },
     {
+      "id": "nevska_explorer",
+      "category": "public",
+      "url": "https://www.kaggle.com/datasets/nevska/squares-in-squares-explorer-files",
+      "author": "Nevska (Jeoffrey Dewever)",
+      "license": "Apache 2.0 (public frontier & code) / Apache 2.0 or CC BY 4.0 (Nevska packings)",
+      "winner_compatible": true
+    },
+    {
+      "id": "jinusun_bank_merge",
+      "category": "public",
+      "url": "https://www.kaggle.com/datasets/jinusun/squares-in-squares-bank-merge-hopper",
+      "author": "jinusun",
+      "license": "CC BY 4.0",
+      "winner_compatible": true
+    },
+    {
       "id": "goodpjw2008_union",
       "category": "public",
       "url": "https://www.kaggle.com/datasets/goodpjw2008/squares-in-squares-union-register-packings",
