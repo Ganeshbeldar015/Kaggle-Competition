@@ -1,0 +1,22 @@
+{
+  "id": "ganeshbeldar/sis-phase4-gpu-lbfgs",
+  "title": "sis-phase4-gpu-lbfgs",
+  "code_file": "phase4_gpu_lbfgs.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_tpu": false,
+  "enable_internet": false,
+  "dataset_sources": [
+    "goodpjw2008/squares-in-squares-union-register-packings",
+    "rosswade/growing-packings-code-and-data"
+  ],
+  "competition_sources": [
+    "squares-in-squares"
+  ],
+  "kernel_sources": [
+    "ganeshbeldar/sis-phase4-cpu-r2"
+  ],
+  "model_sources": []
+}
