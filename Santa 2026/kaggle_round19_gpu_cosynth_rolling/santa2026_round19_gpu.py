@@ -150,6 +150,11 @@ def main():
     save_csv(puzzles, best, cur_csv)
     save_csv(puzzles, best, out_csv)
 
+    def write_ids(name: str, ids: list) -> str:
+        p = WORK / name
+        p.write_text("\n".join(ids) + "\n", encoding="utf-8")
+        return str(p)
+
     # Target mix: hardest 60-bit (ops/T >= 7) + highest-cost mid2 (ops/T 5.5..7.0)
     hard_ids = sorted([p for p in puzzles if len(best[p]) / len(puzzles[p]["targets"]) >= 7.0],
                       key=lambda p: -len(best[p]))
@@ -158,6 +163,9 @@ def main():
     cosynth_ids = hard_ids[:16] + mid2_ids[:14]
     rolling_ids = hard_ids[:10] + mid2_ids[:10]
     hcub_ids = hard_ids[:12] + mid2_ids[:12]
+    cosynth_ids_f = write_ids("ids_cosynth.txt", cosynth_ids)
+    rolling_ids_f = write_ids("ids_rolling.txt", rolling_ids)
+    hcub_ids_f = write_ids("ids_hcub.txt", hcub_ids)
     print(f"[STAGE 0] IN={tot_in} hard={len(hard_ids)} mid2={len(mid2_ids)} targets={len(cosynth_ids)}/{len(rolling_ids)}/{len(hcub_ids)}", flush=True)
 
     src_root = Path(find_file("triwalk_cli.cpp")).parent.parent.parent
@@ -179,7 +187,7 @@ def main():
         cs_lns = WORK / "cosynth_lns.csv"
         cmd = [
             str(cs_dir / "cosynth_gpu"), "--puzzles", puzzles_csv, "--init-csv", str(cur_csv),
-            "--ids", ",".join(cosynth_ids), "--out-csv", str(cs_out),
+            "--ids", cosynth_ids_f, "--out-csv", str(cs_out),
             "--out-cold-csv", str(cs_cold), "--out-lns-csv", str(cs_lns),
             "--stats-json", str(WORK / "cosynth_stats.json"),
             "--gpu", "0", "--bloom-mb", "10240", "--seconds-per-puzzle", "70", "--seed", "19001",
@@ -211,7 +219,7 @@ def main():
         rs_cold = WORK / "rolling_cold.csv"
         cmd = [
             str(rs_dir / "rolling_synth_v4"), "--puzzles", puzzles_csv, "--init-csv", str(cur_csv),
-            "--ids", ",".join(rolling_ids), "--warm-fraction", "0.45",
+            "--ids", rolling_ids_f, "--warm-fraction", "0.45",
             "--out-csv", str(rs_out), "--out-cold-csv", str(rs_cold),
             "--bench-json", str(WORK / "rolling_stats.json"),
             "--gpu", "0", "--bloom-mb", "10240", "--seconds-per-puzzle", "90", "--seed", "19002",
@@ -241,7 +249,7 @@ def main():
         hc_out = WORK / "hcub_out.csv"
         cmd = [
             str(hc_dir / "hcub_slp_gpu"), "--puzzles", puzzles_csv, "--init-csv", str(cur_csv),
-            "--ids", ",".join(hcub_ids), "--gpu", "0", "--time-sec", "35",
+            "--ids", hcub_ids_f, "--gpu", "0", "--time-sec", "35",
             "--out-csv", str(hc_out), "--stats-json", str(WORK / "hcub_stats.json"), "--seed", "19003",
         ]
         try:
