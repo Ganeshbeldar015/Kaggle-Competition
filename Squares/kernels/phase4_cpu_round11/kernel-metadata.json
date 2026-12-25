@@ -1,0 +1,21 @@
+{
+  "id": "ganeshbeldar/sis-phase4-cpu-r11",
+  "title": "sis-phase4-cpu-r11",
+  "code_file": "phase4_cpu_r11.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": false,
+  "enable_tpu": false,
+  "enable_internet": false,
+  "dataset_sources": [
+    "rosswade/growing-packings-code-and-data"
+  ],
+  "competition_sources": [
+    "squares-in-squares"
+  ],
+  "kernel_sources": [
+    "ganeshbeldar/sis-phase4-cpu-r10"
+  ],
+  "model_sources": []
+}

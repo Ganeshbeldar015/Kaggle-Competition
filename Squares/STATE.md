@@ -70,6 +70,7 @@ Last updated: 2026-12-25 (Phase 0 -> Phase 1)
   - Base `r9`: `22.048225492950706` -> Post-merge (`goodpjw2008` `22.04812`, `alexchilton`, `jinusun`, all CC BY 4.0 / Apache 2.0): `22.048124208120544` -> **Own Hopper + FreeComp(MU=0)**: **`22.048109846830226`** (`0` rejected, `500,500` rows / `500,501` lines)!
   - Own wins beyond merge: `n=689` (`-1.3185e-5` in 180s!), `n=806` (`-4.360e-7`), `n=977` (`-4.236e-7`), `n=976` (`-2.439e-7`), `n=414` (`-5.815e-8`), `n=853` (`-1.462e-8`).
   - Saved to `best/current_best.csv` (HOLD submission until `2026-12-26 00:00 UTC` — `5/10` daily reserve limit reached on `2026-12-25 UTC`).
+- [ ] **Phase 4 Round 11 (CPU, `sis-phase4-cpu-r11`): RUNNING** — controlled weight optimization & ablation (`Compactor.MU`, `Hopper.w` force exponent `alpha` & floor `eps`, `max_bar`, `room/eta/rho/cluster`, `open_contacts` margin) across 5 profiles × 4 hot targets (`689, 806, 977, 414`) × 120s, then automatically applies the winning profile (2×240s on `689, 806, 977, 976, 414, 637, 743, 853` + `tight_eps` + L-lift/delete cascade) on `r10`.
 
 ## Current Best Score
 - Local verified (Phase 4 R10, ready to submit `2026-12-26 UTC`): **`22.048109846830226`** (`0` rejected; **`-1.436e-5`** beyond `goodpjw2008` `22.04812` + `alexchilton` + `jinusun`!)
