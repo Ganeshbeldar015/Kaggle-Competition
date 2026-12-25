@@ -61,14 +61,14 @@ Last updated: 2026-12-25 (Phase 0 -> Phase 1)
 - [x] Phase 4 Round 8 (CPU, `sis-phase4-cpu-r8`): 4309.1s, 1.33M Hopper trials (`r6`+`r3` merged to `22.04995835827254`). **Findings**: `785<-786[1]` plateaued at `+0.005735` (DROP); `730<-731[241]` jumped `-0.00094` at stage 5 down to `27.513686` (`+0.004484` above `S0`, still inching down at stage 7).
 - [x] Phase 4 Round 7 (CPU, `sis-phase4-cpu-r7`): 1382.2s, `3` tiny `free_compact` wins (`903, 978, 999`, `+2.20e-10` total; `0` corner-box/rotated-transplant wins).
 - [x] Phase 4 GPU L-BFGS v3 (`sis-phase4-gpu-lbfgs-v3`): Tesla T4, 845.7s, `0` wins (`min_E = 9.26e-6 .. 1.21e-3`). **DROPPED** pure GPU penalty L-BFGS after 3 fair versions (v1/v2/v3).
-- [ ] **Phase 4 Round 9 (CPU, `sis-phase4-cpu-r9`): RUNNING (HIGHEST PRIORITY!)**
-  - Fresh public jump discovered: `goodpjw2008` v317 (**`22.0483335584`**, CC BY 4.0) pulled `lucifer19` (`341, 414, 977, 743, 637, 986`) + `jazivxt` 31 rows + `seddiktrk` `999` (`-0.00190` jump!).
-  - `r9` merges `r7`/`r3`/`goodpjw2008 v317` (verbatim, `mpmath.iv` certified), runs multi-wave rotated `transplant` across EVERY fresh donor (especially **`414, 341, 977, 743, 637, 986`**), runs `Hopper` + `FreeComp(MU=0)` on all fresh donors + top 6 near-misses, and cascades L-lift/delete/corner-box cut!
-  - Hold our last daily gated submission slot (`4/10` used, `>=5` reserve -> `1` left today) until `r9` lands!
+- [x] **Phase 4 Round 9 (CPU, `sis-phase4-cpu-r9`): HUGE WIN (`-0.001733` total; `-1.081e-4` OWN WORK beyond `goodpjw2008` v317!!)**
+  - Base `r6`: `22.0499583583` -> Post-merge `goodpjw2008` v317 (CC BY 4.0, upstream `lucifer19` flagged `other`): `22.0483335584` -> **Own Hopper + FreeComp(MU=0)**: **`22.04822549295071`** (`0` rejected, 500,500 rows)!
+  - Own wins beyond v317: `n=414` (`-8.483e-5`), `n=977` (`-1.159e-5`), `n=637` (`-7.975e-6`), `n=743` (`-2.999e-6`), `n=341` (`18.9364397664`, `-5.534e-7`, `0.000004` from WR!), `n=919` (`-9.617e-8`), `n=553` (`-2.329e-8`), `n=857` (`-2.002e-10`).
+  - Copied to `best/current_best.csv` & submitted as #5/10 today (`5` left in reserve).
+  - Note: `goodpjw2008` updated again at `16:44 UTC` to `22.04812`, plus `seddiktrk` (`17:32`), `akibshaikh07` (`16:57`, `22.048280`), `alexchilton` (`16:55`), `prvsiyan` (`16:04`), `jinusun` (`15:51`).
 
 ## Current Best Score
-- Local verified (Phase 4 R6): **`22.04995835832324`** (`0` rejected; **`-2.72287e-4`** below public best `22.0502306453`!)
-- **Live submitted LB (`60446360`)**: **`22.0499583583`** (**EXACT MATCH**, diff `< 1e-10`!)
-- Previous live submitted LB (`60444333`): `22.0499627640`
-- Gap to leader (`22.0206152828`): **`0.0293430755`**
-- Submissions today: `4 / 10` (6 remaining; keep >=5 reserve -> 1 gated slot left today)
+- Local verified (Phase 4 R9): **`22.04822549295071`** (`0` rejected; **`-1.081e-4`** beyond `goodpjw2008` v317!)
+- Previous live submitted LB (`60446360`): `22.0499583583`
+- Gap to leader (`22.0206152828`): **`0.0276102102`**
+- Submissions today: `5 / 10` (5 remaining in reserve — daily gated limit reached)

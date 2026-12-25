@@ -70,6 +70,16 @@ This file separates **own work** from **public external data and code**, recordi
   - URL: `https://www.kaggle.com/competitions/squares-in-squares/discussion/772419`
 
 ## Own Work
+- **Phase 4 R9 Hopper + FreeComp(`MU=0`) wins on top of `goodpjw2008` v317 (`sis-phase4-cpu-r9`, `-1.08065e-4` own delta!)**:
+  - `n=414`: `20.8338422604 -> 20.83211632134229` (`-8.483e-5`)
+  - `n=977`: `31.7352734500 -> 31.73491108150943` (`-1.159e-5`)
+  - `n=637`: `25.7426369570 -> 25.74243567299441` (`-7.975e-6`)
+  - `n=743`: `27.7484334177 -> 27.74835167789536` (`-2.999e-6`)
+  - `n=341`: `18.9364499853 -> 18.936439766415425` (`-5.534e-7`, `0.000004` from WR `18.936436`!)
+  - `n=919`: `30.7817311206 -> 30.781728205153836` (`-9.617e-8`)
+  - `n=553`: `23.9579489884 -> 23.957948440686543` (`-2.329e-8`)
+  - `n=857`: `29.7525783737 -> 29.75257836786005` (`-2.002e-10`)
+  - Upstream note: these 8 base geometries came from `goodpjw2008` v317 (CC BY 4.0); `341, 414, 977, 743, 637` originated in `lucifer19` (**FLAG: dataset card `other`**) and `919, 553, 857` in `jazivxt` (Apache 2.0).
 - **`n=341`**: `18.9417401024` -> `18.93679335783928` (`sis-phase4-cpu-r2`, `-2.678812e-4`) -> **`18.93671237532772`** (`sis-phase4-cpu-r6`, **`-4.385e-6` more**, total **`-2.72266e-4`**!)
   - Method: `sq_engine.transplant(304, up=True)` + `FreeComp(MU=0)` (Ross Wade `sq_engine.py`, CC BY 4.0) applied to `Nevska`'s `n=304` (from `goodpjw2008` union v312, CC BY 4.0)
   - Verified: exact official metric `mpmath.iv` (`ok`, `0` rejected); beats public best `18.941740` and Kammonen `772419` (`18.937974`); `0.000276` from WR `18.936436`.

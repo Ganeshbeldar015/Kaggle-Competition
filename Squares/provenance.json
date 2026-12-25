@@ -146,6 +146,78 @@
       "method": "ext_transplant(304,+1,+1,tol=0.0003) (to merge into next submission)",
       "kernel": "ganeshbeldar/sis-phase4-cpu-r3",
       "date": "2026-12-25"
+    },
+    {
+      "n": 414,
+      "old_L": 20.833842260418827,
+      "new_L": 20.83211632134229,
+      "delta_total_score": -8.482527788288471e-05,
+      "method": "Hopper + FreeComp(MU=0) on fresh goodpjw2008 v317 (upstream lucifer19, license 'other' flagged)",
+      "kernel": "ganeshbeldar/sis-phase4-cpu-r9",
+      "date": "2026-12-25"
+    },
+    {
+      "n": 977,
+      "old_L": 31.735273449963415,
+      "new_L": 31.73491108150943,
+      "delta_total_score": -1.1593193942849862e-05,
+      "method": "Hopper + FreeComp(MU=0) on fresh goodpjw2008 v317 (upstream lucifer19 flagged)",
+      "kernel": "ganeshbeldar/sis-phase4-cpu-r9",
+      "date": "2026-12-25"
+    },
+    {
+      "n": 637,
+      "old_L": 25.742636957023365,
+      "new_L": 25.74243567299441,
+      "delta_total_score": -7.975163597e-06,
+      "method": "Hopper + FreeComp(MU=0) on fresh goodpjw2008 v317 (upstream lucifer19 flagged)",
+      "kernel": "ganeshbeldar/sis-phase4-cpu-r9",
+      "date": "2026-12-25"
+    },
+    {
+      "n": 743,
+      "old_L": 27.748433417699296,
+      "new_L": 27.74835167789536,
+      "delta_total_score": -2.99874256899659e-06,
+      "method": "Hopper + FreeComp(MU=0) on fresh goodpjw2008 v317 (upstream lucifer19 flagged)",
+      "kernel": "ganeshbeldar/sis-phase4-cpu-r9",
+      "date": "2026-12-25"
+    },
+    {
+      "n": 341,
+      "old_L": 18.936449985300634,
+      "new_L": 18.936439766415425,
+      "delta_total_score": -5.533836596594185e-07,
+      "method": "Hopper + FreeComp(MU=0) on fresh goodpjw2008 v317 (upstream lucifer19 flagged)",
+      "kernel": "ganeshbeldar/sis-phase4-cpu-r9",
+      "date": "2026-12-25"
+    },
+    {
+      "n": 919,
+      "old_L": 30.78173112058392,
+      "new_L": 30.781728205153836,
+      "delta_total_score": -9.61711645955219e-08,
+      "method": "Hopper + FreeComp(MU=0) on fresh goodpjw2008 v317 (upstream jazivxt Apache 2.0)",
+      "kernel": "ganeshbeldar/sis-phase4-cpu-r9",
+      "date": "2026-12-25"
+    },
+    {
+      "n": 553,
+      "old_L": 23.957948988421062,
+      "new_L": 23.957948440686543,
+      "delta_total_score": -2.3292041007505762e-08,
+      "method": "Hopper + FreeComp(MU=0) on fresh goodpjw2008 v317 (upstream jazivxt Apache 2.0)",
+      "kernel": "ganeshbeldar/sis-phase4-cpu-r9",
+      "date": "2026-12-25"
+    },
+    {
+      "n": 857,
+      "old_L": 29.75257837372062,
+      "new_L": 29.75257836786005,
+      "delta_total_score": -2.0019328138939133e-10,
+      "method": "Hopper + FreeComp(MU=0) on fresh goodpjw2008 v317 (upstream jazivxt Apache 2.0)",
+      "kernel": "ganeshbeldar/sis-phase4-cpu-r9",
+      "date": "2026-12-25"
     }
   ]
 }
