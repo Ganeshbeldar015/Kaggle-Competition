@@ -64,11 +64,14 @@ Last updated: 2026-12-25 (Phase 0 -> Phase 1)
 - [x] **Phase 4 Round 9 (CPU, `sis-phase4-cpu-r9`): HUGE WIN (`-0.001733` total; `-1.081e-4` OWN WORK beyond `goodpjw2008` v317!!)**
   - Base `r6`: `22.0499583583` -> Post-merge `goodpjw2008` v317 (CC BY 4.0, upstream `lucifer19` flagged `other`): `22.0483335584` -> **Own Hopper + FreeComp(MU=0)**: **`22.04822549295071`** (`0` rejected, 500,500 rows)!
   - Own wins beyond v317: `n=414` (`-8.483e-5`), `n=977` (`-1.159e-5`), `n=637` (`-7.975e-6`), `n=743` (`-2.999e-6`), `n=341` (`18.9364397664`, `-5.534e-7`, `0.000004` from WR!), `n=919` (`-9.617e-8`), `n=553` (`-2.329e-8`), `n=857` (`-2.002e-10`).
-  - Copied to `best/current_best.csv` & submitted as #5/10 today (`5` left in reserve).
-  - Note: `goodpjw2008` updated again at `16:44 UTC` to `22.04812`, plus `seddiktrk` (`17:32`), `akibshaikh07` (`16:57`, `22.048280`), `alexchilton` (`16:55`), `prvsiyan` (`16:04`), `jinusun` (`15:51`).
+  - Copied to `best/current_best.csv` & submitted as #5/10 today (`60455864`, LB **`22.0482254929`**, exact match, diff `< 1e-10`; `5` left in reserve).
+  - Note: `goodpjw2008` updated at `16:44 UTC` to `22.04812`, plus `alexchilton` (`16:55`), `jinusun` (`15:51`), `akibshaikh07` (`17:41`), `seddiktrk` (`17:32`), `inversion` per-puzzle LB (`17:55`).
+- [ ] Phase 4 Round 10 (CPU, `sis-phase4-cpu-r10`): RUNNING (merges `goodpjw2008` `22.04812` + `alexchilton` + `jinusun` on top of `r9`, runs `transplant` + 3×240s Hopper on `414, 977, 637, 743, 341` + 180s on top 9 fresh donors + cascade).
 
 ## Current Best Score
 - Local verified (Phase 4 R9): **`22.04822549295071`** (`0` rejected; **`-1.081e-4`** beyond `goodpjw2008` v317!)
+- **Live submitted LB (`60455864`)**: **`22.0482254929`** (**EXACT MATCH**, diff `< 1e-10`!)
 - Previous live submitted LB (`60446360`): `22.0499583583`
-- Gap to leader (`22.0206152828`): **`0.0276102102`**
-- Submissions today: `5 / 10` (5 remaining in reserve — daily gated limit reached)
+- Leader (#1 Valentin Nikotin, `2026-12-25 15:38 UTC`): `22.0205558104`
+- Gap to leader: **`0.0276696825`**
+- Submissions today (`2026-12-25 UTC`): `5 / 10` (5 remaining in reserve — no more submissions until `2026-12-26 UTC`)
