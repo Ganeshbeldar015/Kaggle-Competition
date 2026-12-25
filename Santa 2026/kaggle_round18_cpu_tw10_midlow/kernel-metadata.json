@@ -1,0 +1,26 @@
+{
+  "id": "ganeshbeldar/santa-2026-round18-cpu-tw10-midlow",
+  "title": "santa-2026-round18-cpu-tw10-midlow",
+  "code_file": "santa2026_round18.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": false,
+  "enable_tpu": false,
+  "enable_internet": false,
+  "dataset_sources": [
+    "ganeshbeldar/santa2026-cataluna-mit",
+    "ozertuu/santa-2026-sota-portfolio-programs",
+    "sefacicek46/santa-2026-hyperwalk-programs-127988",
+    "goodpjw2008/santa-2026-dag-lns-programs",
+    "prvsiyan/santa-is-not-happy-programs",
+    "ghazarosbarseghyan91/santa-2026-program-pool",
+    "georgymamarin/santa-2026-two-program-lineages",
+    "alexchilton/santa-2026-rudolph-programs",
+    "xaxipirulazo/santa-2026-frontier-lineage-bank"
+  ],
+  "competition_sources": [
+    "santa-2026"
+  ],
+  "kernel_sources": []
+}
