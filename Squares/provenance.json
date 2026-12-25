@@ -51,6 +51,15 @@
       "flag": "Verify dataset card license"
     },
     {
+      "id": "lucifer19_snapshots",
+      "category": "public",
+      "url": "https://www.kaggle.com/datasets/lucifer19/think-select-reclose-snapshots",
+      "author": "Krizso Gergely (lucifer19)",
+      "license": "other (unverified on dataset card; imported via goodpjw2008 v317 CC BY 4.0)",
+      "winner_compatible": "unverified",
+      "flag": "Dataset card lists license 'other'; verify explicit CC BY 4.0 / Apache 2.0 terms before claiming a prize"
+    },
+    {
       "id": "prvsiyan_best_of_1105",
       "category": "public",
       "url": "https://www.kaggle.com/datasets/prvsiyan/squares-verified-best-of-1105",

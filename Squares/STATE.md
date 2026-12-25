@@ -58,7 +58,7 @@ Last updated: 2026-12-25 (Phase 0 -> Phase 1)
   - Public merges (CC BY 4.0): `n=912` (`goodpjw2008`, `-6.21e-11`), `n=852` (`jinusun`, `-6.37e-13`).
   - Copied to `best/current_best.csv` & submitted (`60446360`, LB **`22.0499583583`**, exact match!).
 - [x] Phase 4 GPU L-BFGS v1 (`sis-phase4-gpu-lbfgs`): Tesla T4, 2263s, `0` wins (`n=341` hit `min_E=4.66e-10` in 40s).
-- [ ] Phase 4 Round 8 (CPU, `sis-phase4-cpu-r8`): RUNNING (40-min delete-1 Hopper on `785<-786[1]` and `730<-731[241]` + `r6`/`r3` merge).
+- [x] Phase 4 Round 8 (CPU, `sis-phase4-cpu-r8`): 4309.1s, 1.33M Hopper trials (`r6`+`r3` merged to `22.04995835827254`). **Findings**: `785<-786[1]` plateaued at `+0.005735` (DROP); `730<-731[241]` jumped `-0.00094` at stage 5 down to `27.513686` (`+0.004484` above `S0`, still inching down at stage 7).
 - [x] Phase 4 Round 7 (CPU, `sis-phase4-cpu-r7`): 1382.2s, `3` tiny `free_compact` wins (`903, 978, 999`, `+2.20e-10` total; `0` corner-box/rotated-transplant wins).
 - [x] Phase 4 GPU L-BFGS v3 (`sis-phase4-gpu-lbfgs-v3`): Tesla T4, 845.7s, `0` wins (`min_E = 9.26e-6 .. 1.21e-3`). **DROPPED** pure GPU penalty L-BFGS after 3 fair versions (v1/v2/v3).
 - [ ] **Phase 4 Round 9 (CPU, `sis-phase4-cpu-r9`): RUNNING (HIGHEST PRIORITY!)**
