@@ -218,6 +218,60 @@
       "method": "Hopper + FreeComp(MU=0) on fresh goodpjw2008 v317 (upstream jazivxt Apache 2.0)",
       "kernel": "ganeshbeldar/sis-phase4-cpu-r9",
       "date": "2026-12-25"
+    },
+    {
+      "n": 689,
+      "old_L": 26.742325341958637,
+      "new_L": 26.741979252088623,
+      "delta_total_score": -1.3184973972098439e-05,
+      "method": "Hopper + FreeComp(MU=0) on fresh goodpjw2008 22.04812 (CC BY 4.0)",
+      "kernel": "ganeshbeldar/sis-phase4-cpu-r10",
+      "date": "2026-12-25"
+    },
+    {
+      "n": 806,
+      "old_L": 28.84076689904035,
+      "new_L": 28.840754521456628,
+      "delta_total_score": -4.359817915776203e-07,
+      "method": "Hopper + FreeComp(MU=0) on fresh goodpjw2008 22.04812 (CC BY 4.0)",
+      "kernel": "ganeshbeldar/sis-phase4-cpu-r10",
+      "date": "2026-12-25"
+    },
+    {
+      "n": 977,
+      "old_L": 31.7348451978253,
+      "new_L": 31.73483195634688,
+      "delta_total_score": -4.236324264153634e-07,
+      "method": "Hopper + FreeComp(MU=0) on fresh goodpjw2008 22.04812 (CC BY 4.0)",
+      "kernel": "ganeshbeldar/sis-phase4-cpu-r10",
+      "date": "2026-12-25"
+    },
+    {
+      "n": 976,
+      "old_L": 31.717241011880326,
+      "new_L": 31.71723339112477,
+      "delta_total_score": -2.4393444107101223e-07,
+      "method": "Hopper + FreeComp(MU=0) on fresh jinusun CC BY 4.0",
+      "kernel": "ganeshbeldar/sis-phase4-cpu-r10",
+      "date": "2026-12-25"
+    },
+    {
+      "n": 414,
+      "old_L": 20.832009387119776,
+      "new_L": 20.832008204007952,
+      "delta_total_score": -5.8146773874920245e-08,
+      "method": "Hopper + FreeComp(MU=0) on fresh goodpjw2008 22.04812 (CC BY 4.0)",
+      "kernel": "ganeshbeldar/sis-phase4-cpu-r10",
+      "date": "2026-12-25"
+    },
+    {
+      "n": 853,
+      "old_L": 29.695501873860625,
+      "new_L": 29.69550144683984,
+      "delta_total_score": -1.4620913142907338e-08,
+      "method": "Hopper + FreeComp(MU=0) on fresh goodpjw2008 22.04812 (CC BY 4.0)",
+      "kernel": "ganeshbeldar/sis-phase4-cpu-r10",
+      "date": "2026-12-25"
     }
   ]
 }

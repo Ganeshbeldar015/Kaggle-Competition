@@ -66,12 +66,15 @@ Last updated: 2026-12-25 (Phase 0 -> Phase 1)
   - Own wins beyond v317: `n=414` (`-8.483e-5`), `n=977` (`-1.159e-5`), `n=637` (`-7.975e-6`), `n=743` (`-2.999e-6`), `n=341` (`18.9364397664`, `-5.534e-7`, `0.000004` from WR!), `n=919` (`-9.617e-8`), `n=553` (`-2.329e-8`), `n=857` (`-2.002e-10`).
   - Copied to `best/current_best.csv` & submitted as #5/10 today (`60455864`, LB **`22.0482254929`**, exact match, diff `< 1e-10`; `5` left in reserve).
   - Note: `goodpjw2008` updated at `16:44 UTC` to `22.04812`, plus `alexchilton` (`16:55`), `jinusun` (`15:51`), `akibshaikh07` (`17:41`), `seddiktrk` (`17:32`), `inversion` per-puzzle LB (`17:55`).
-- [ ] Phase 4 Round 10 (CPU, `sis-phase4-cpu-r10`): RUNNING (merges `goodpjw2008` `22.04812` + `alexchilton` + `jinusun` on top of `r9`, runs `transplant` + 3×240s Hopper on `414, 977, 637, 743, 341` + 180s on top 9 fresh donors + cascade).
+- [x] **Phase 4 Round 10 (CPU, `sis-phase4-cpu-r10`): WIN (`-1.15646e-4` total; `-1.43613e-5` OWN WORK beyond merge!!)**
+  - Base `r9`: `22.048225492950706` -> Post-merge (`goodpjw2008` `22.04812`, `alexchilton`, `jinusun`, all CC BY 4.0 / Apache 2.0): `22.048124208120544` -> **Own Hopper + FreeComp(MU=0)**: **`22.048109846830226`** (`0` rejected, `500,500` rows / `500,501` lines)!
+  - Own wins beyond merge: `n=689` (`-1.3185e-5` in 180s!), `n=806` (`-4.360e-7`), `n=977` (`-4.236e-7`), `n=976` (`-2.439e-7`), `n=414` (`-5.815e-8`), `n=853` (`-1.462e-8`).
+  - Saved to `best/current_best.csv` (HOLD submission until `2026-12-26 00:00 UTC` — `5/10` daily reserve limit reached on `2026-12-25 UTC`).
 
 ## Current Best Score
-- Local verified (Phase 4 R9): **`22.04822549295071`** (`0` rejected; **`-1.081e-4`** beyond `goodpjw2008` v317!)
-- **Live submitted LB (`60455864`)**: **`22.0482254929`** (**EXACT MATCH**, diff `< 1e-10`!)
+- Local verified (Phase 4 R10, ready to submit `2026-12-26 UTC`): **`22.048109846830226`** (`0` rejected; **`-1.436e-5`** beyond `goodpjw2008` `22.04812` + `alexchilton` + `jinusun`!)
+- **Live submitted LB (`60455864`, R9)**: **`22.0482254929`** (**EXACT MATCH**, diff `< 1e-10`!)
 - Previous live submitted LB (`60446360`): `22.0499583583`
 - Leader (#1 Valentin Nikotin, `2026-12-25 15:38 UTC`): `22.0205558104`
-- Gap to leader: **`0.0276696825`**
+- Gap to leader: **`0.0276696825`** (live LB) / **`0.0275540364`** (local `r10`)
 - Submissions today (`2026-12-25 UTC`): `5 / 10` (5 remaining in reserve — no more submissions until `2026-12-26 UTC`)

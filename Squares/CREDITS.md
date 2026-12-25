@@ -70,6 +70,14 @@ This file separates **own work** from **public external data and code**, recordi
   - URL: `https://www.kaggle.com/competitions/squares-in-squares/discussion/772419`
 
 ## Own Work
+- **Phase 4 R10 Hopper + FreeComp(`MU=0`) wins on top of `goodpjw2008` `22.04812` / `alexchilton` / `jinusun` (`sis-phase4-cpu-r10`, `-1.43613e-5` own delta!)**:
+  - `n=689`: `26.7423253420 -> 26.741979252088623` (`-1.3185e-5`)
+  - `n=806`: `28.8407668990 -> 28.840754521456628` (`-4.360e-7`)
+  - `n=977`: `31.7348451978 -> 31.73483195634688` (`-4.236e-7`)
+  - `n=976`: `31.7172410119 -> 31.71723339112477` (`-2.439e-7`)
+  - `n=414`: `20.8320093871 -> 20.832008204007952` (`-5.815e-8`)
+  - `n=853`: `29.6955018739 -> 29.69550144683984` (`-1.462e-8`)
+  - Public merges retained verbatim in `r10` (CC BY 4.0 / Apache 2.0): `goodpjw2008` `22.04812` (16 sizes), `alexchilton/squares-in-squares-starter-kit` (9 sizes), `jinusun/squares-in-squares-bank-merge-hopper` (2 sizes).
 - **Phase 4 R9 Hopper + FreeComp(`MU=0`) wins on top of `goodpjw2008` v317 (`sis-phase4-cpu-r9`, `-1.08065e-4` own delta!)**:
   - `n=414`: `20.8338422604 -> 20.83211632134229` (`-8.483e-5`)
   - `n=977`: `31.7352734500 -> 31.73491108150943` (`-1.159e-5`)
