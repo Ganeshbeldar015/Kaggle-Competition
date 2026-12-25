@@ -1,0 +1,79 @@
+# Competition data, downloaded public pools/refs, generated solutions, submissions & outputs
+Santa 2026/data/
+Santa 2026/solutions/
+Santa 2026/submissions/
+Santa 2026/logs/
+Santa 2026/out_*/
+Santa 2026/public_pool/
+Santa 2026/public_ref/
+Santa 2026/vendor/
+
+Squares/data/
+Squares/best/*.csv
+Squares/submissions/
+Squares/logs/
+
+# Secrets & credentials
+.env
+.env.*
+!.env.example
+kaggle.json
+*kaggle.json
+access_token
+*access_token*
+*.pem
+*.key
+*.pfx
+*.p12
+
+# Archives
+*.zip
+*.tar
+*.tar.gz
+*.xz
+
+# Logs & temporary/backup files
+*.log
+*.tmp
+*.bak
+*.json.bak
+
+# Python caches & virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+env/
+
+# C++ / CUDA / CMake build artifacts
+*.o
+*.obj
+*.a
+*.so
+*.dll
+*.exe
+*.out
+*.bin
+*.cubin
+*.fatbin
+*.ptx
+*.gpu
+*.ii
+*.d
+*.make
+*.cmake
+*.check_cache
+*.marks
+*.rsp
+*.module_id
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
