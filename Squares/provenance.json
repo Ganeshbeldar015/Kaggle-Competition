@@ -89,6 +89,54 @@
       "submission_id": 60444333,
       "verified": "official metric mpmath.iv ok, 0 rejected, live LB 22.0499627640 (diff < 1e-10)",
       "date": "2026-12-25"
+    },
+    {
+      "n": 341,
+      "old_L": 18.93679335783928,
+      "new_L": 18.93671237532772,
+      "delta_L": -8.098251156e-05,
+      "delta_total_score": -4.385e-06,
+      "method": "sq_engine.transplant(304, up=True) + FreeComp(MU=0)",
+      "kernel": "ganeshbeldar/sis-phase4-cpu-r6",
+      "verified": "official metric mpmath.iv ok, 0 rejected",
+      "date": "2026-12-25"
+    },
+    {
+      "n": 999,
+      "old_L": 31.992429301500632,
+      "new_L": 31.992428863610968,
+      "delta_total_score": -1.385421586410354e-08,
+      "method": "fresh_hopper + FreeComp(MU=0) on top of jinusun CC BY 4.0 merge",
+      "kernel": "ganeshbeldar/sis-phase4-cpu-r6",
+      "date": "2026-12-25"
+    },
+    {
+      "n": 978,
+      "old_L": 31.743795899111248,
+      "new_L": 31.743795810644546,
+      "delta_total_score": -2.828853206726195e-09,
+      "method": "fresh_hopper + FreeComp(MU=0) on top of goodpjw2008 CC BY 4.0 merge",
+      "kernel": "ganeshbeldar/sis-phase4-cpu-r6",
+      "date": "2026-12-25"
+    },
+    {
+      "n": 903,
+      "old_L": 30.531692470950517,
+      "new_L": 30.531692470466776,
+      "delta_total_score": -1.609789407151932e-11,
+      "method": "fresh_hopper + FreeComp(MU=0) on top of goodpjw2008 CC BY 4.0 merge",
+      "kernel": "ganeshbeldar/sis-phase4-cpu-r6",
+      "date": "2026-12-25"
+    },
+    {
+      "n": 341,
+      "old_L": 18.93671237532772,
+      "new_L": 18.936712374391462,
+      "delta_L": -9.36258e-10,
+      "delta_total_score": -5.0695e-11,
+      "method": "ext_transplant(304,+1,+1,tol=0.0003) (to merge into next submission)",
+      "kernel": "ganeshbeldar/sis-phase4-cpu-r3",
+      "date": "2026-12-25"
     }
   ]
 }

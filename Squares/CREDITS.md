@@ -66,7 +66,11 @@ This file separates **own work** from **public external data and code**, recordi
   - URL: `https://www.kaggle.com/competitions/squares-in-squares/discussion/772419`
 
 ## Own Work
-- **`n=341`**: `18.9417401024` -> **`18.93679335783928`** (**`-2.678812e-4` total score**!)
-  - Method: `sq_engine.transplant(304, up=True)` (Ross Wade `sq_engine.py`, CC BY 4.0) applied to `Nevska`'s `n=304` (from `goodpjw2008` union v312, CC BY 4.0)
-  - Kernel: `ganeshbeldar/sis-phase4-cpu-r2` (2026-12-25)
-  - Verified: exact official metric `mpmath.iv` (`ok`, `0` rejected); beats public best `18.941740` and Kammonen `772419` (`18.937974`).
+- **`n=341`**: `18.9417401024` -> `18.93679335783928` (`sis-phase4-cpu-r2`, `-2.678812e-4`) -> **`18.93671237532772`** (`sis-phase4-cpu-r6`, **`-4.385e-6` more**, total **`-2.72266e-4`**!)
+  - Method: `sq_engine.transplant(304, up=True)` + `FreeComp(MU=0)` (Ross Wade `sq_engine.py`, CC BY 4.0) applied to `Nevska`'s `n=304` (from `goodpjw2008` union v312, CC BY 4.0)
+  - Verified: exact official metric `mpmath.iv` (`ok`, `0` rejected); beats public best `18.941740` and Kammonen `772419` (`18.937974`); `0.000276` from WR `18.936436`.
+- **`n=999`**, **`n=978`**, **`n=903`** (`sis-phase4-cpu-r6`, `fresh_hopper`):
+  - `n=999`: `31.9924293015 -> 31.992428863610968` (`+1.385e-8` own gain over `jinusun` CC BY 4.0)
+  - `n=978`: `31.7437958991 -> 31.743795810644546` (`+2.829e-9` own gain over `goodpjw2008` CC BY 4.0)
+  - `n=903`: `30.5316924710 -> 30.531692470466776` (`+1.610e-11` own gain over `goodpjw2008` CC BY 4.0)
+  - Note: `r6` also merged public rows on `n=912` (`goodpjw2008`, `+6.21e-11`) and `n=852` (`jinusun`, `+6.37e-13`), both CC BY 4.0.

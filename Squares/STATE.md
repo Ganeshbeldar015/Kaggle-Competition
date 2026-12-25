@@ -50,14 +50,21 @@ Last updated: 2026-12-25 (Phase 0 -> Phase 1)
   - Exp C (delete-1 LP screens): uncovered 4 ultra-close starts: `785<-786[1] (+0.00717)`, `602<-603[46] (+0.00754)`, `295<-296[276] (+0.00906)`, `730<-731[241] (+0.00926)`.
   - Saved to `best/current_best.csv` & **submitted** (`3/10` today, `7` remaining)!
 - [x] Phase 4 Round 2 (GPU float64 deep, `sis-phase4-gpu-r2`): Tesla T4, 1128s, `0` wins. Logged why: Adam stalls at `min_E = 2e-5..1.9e-4` on sharp SAT cusps (`0` feasible basins on `341, 414, 730`; `6` on `234`). **DROPPED** plain GPU Adam penalty search after 2 fair trials.
-- [ ] Phase 4 Round 3 (CPU, `sis-phase4-cpu-r3`): RUNNING (deep Hopper on `n=341` + multi-wave asymmetric transplant sweep across all 563 non-grid sizes + 360s delete-1 Hopper on `785, 602, 295, 730`).
-- [ ] Phase 4 Round 5 (CPU, `sis-phase4-cpu-r5`): RUNNING (1-step, 2-step, `T1d`, `T1L` transplant near-miss screen + 180s Hopper on top 16 closest near-misses + cascade).
-- [ ] Phase 4 Round 6 (CPU, `sis-phase4-cpu-r6`): RUNNING (fresh delta merge of `goodpjw2008` 11:43 UTC + `nevska` Apache 2.0 + `jinusun` CC BY 4.0 + auto-transplant on every merged/fresh donor + wider-move Hopper + cascade).
-- [ ] Phase 4 GPU L-BFGS (`sis-phase4-gpu-lbfgs`): RUNNING on Tesla T4 (batched float64 two-loop L-BFGS w/ Armijo backtracking on `n=341, 785, 730, 602, 295`).
+- [x] Phase 4 Round 3 (CPU, `sis-phase4-cpu-r3`): 5432.6s, `1` win: `n=341` `18.936712374391462` (`-9.36e-10` in `L` vs `r6`, `-5.07e-11` total; merge into next kernel, below `1e-6` submit gate). **Findings**: broad asymmetric transplant found `0` other wins (DROP blind sweeps). Delete-1 Hopper (`785<-786[1]` moved `-0.00145` to `+0.00572`, `730<-731[241]` moved `-0.00232` to `+0.00694`) is STILL descending!
+- [x] Phase 4 Round 5 (CPU, `sis-phase4-cpu-r5`): 1102s, `0` wins. Mapped razor-close sibling chains (`304<-T1(341,dn)` within `5.9e-8`, `602<-T1(553,up)` gap `0.000169`, `936<-T1(875,up)` within `2.5e-9`, `997<-T1(934,up)` within `2.5e-9`).
+- [x] **Phase 4 Round 6 (CPU, `sis-phase4-cpu-r6`): WIN (`-4.405771e-6`)!!**
+  - New verified total: **`22.04995835832324`** (`0` rejected, 500,500 rows, verbatim strings kept for untouched rows).
+  - Own work: `n=341` `18.9367933578 -> 18.9367123753` (`-4.385e-6`), `n=999` (`-1.385e-8`), `n=978` (`-2.829e-9`), `n=903` (`-1.610e-11`).
+  - Public merges (CC BY 4.0): `n=912` (`goodpjw2008`, `-6.21e-11`), `n=852` (`jinusun`, `-6.37e-13`).
+  - Copied to `best/current_best.csv` & submitted (`60446360`, LB **`22.0499583583`**, exact match!).
+- [x] Phase 4 GPU L-BFGS v1 (`sis-phase4-gpu-lbfgs`): Tesla T4, 2263s, `0` wins (`n=341` hit `min_E=4.66e-10` in 40s).
+- [x] Phase 4 GPU L-BFGS v2 (`sis-phase4-gpu-lbfgs-v2`): Tesla T4, 334s, `0` wins. Found missing `E.to_origin()` bug on `457/743` and identical funnel trap (`n=341` pinned at `minE1=1.50e-12`).
+- [ ] Phase 4 GPU L-BFGS v3 (`sis-phase4-gpu-lbfgs-v3`): RUNNING on Tesla T4 (fixed `to_origin` + expand-kick-relax-shrink basin hopping).
+- [ ] Phase 4 Round 7 (CPU, `sis-phase4-cpu-r7`): RUNNING (multi-layer corner-box cut + interior cross-strip + rotated-cut transplant + full-frontier `MU=0` FreeComp polish + 120s Hopper on top 12 near-misses + cascade).
 
 ## Current Best Score
-- Local verified (Phase 4 R2): **`22.04996276409456`** (`0` rejected, OWN WORK win on `n=341` = `-2.678812e-4`!)
-- **Live submitted LB (`60444333`)**: **`22.0499627640`** (**EXACT MATCH**, diff `< 1e-10`; beats best public notebook `22.0502306453` by `-2.679e-4`!)
-- Previous submitted LB (`60443325`): `22.0502306453`
-- Gap to leader (`22.0206152828`): **`0.0293474812`**
-- Submissions today: `3 / 10` (7 remaining; keep >=5 reserve)
+- Local verified (Phase 4 R6): **`22.04995835832324`** (`0` rejected; **`-2.72287e-4`** below public best `22.0502306453`!)
+- **Live submitted LB (`60446360`)**: **`22.0499583583`** (**EXACT MATCH**, diff `< 1e-10`!)
+- Previous live submitted LB (`60444333`): `22.0499627640`
+- Gap to leader (`22.0206152828`): **`0.0293430755`**
+- Submissions today: `4 / 10` (6 remaining; keep >=5 reserve -> 1 gated slot left today)
