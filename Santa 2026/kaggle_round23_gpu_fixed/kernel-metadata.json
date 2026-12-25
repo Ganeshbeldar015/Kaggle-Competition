@@ -1,0 +1,23 @@
+{
+  "id": "ganeshbeldar/santa-2026-round23-gpu-fixed-cs-rs-hcub",
+  "title": "santa-2026-round23-gpu-fixed-cs-rs-hcub",
+  "code_file": "santa2026_round23_gpu.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_tpu": false,
+  "enable_internet": false,
+  "dataset_sources": [
+    "ganeshbeldar/santa2026-cataluna-mit",
+    "ozertuu/santa-2026-sota-portfolio-programs",
+    "goodpjw2008/santa-2026-dag-lns-programs",
+    "ghazarosbarseghyan91/santa-2026-program-pool",
+    "georgymamarin/santa-2026-two-program-lineages",
+    "xaxipirulazo/santa-2026-frontier-lineage-bank"
+  ],
+  "competition_sources": [
+    "santa-2026"
+  ],
+  "kernel_sources": []
+}
