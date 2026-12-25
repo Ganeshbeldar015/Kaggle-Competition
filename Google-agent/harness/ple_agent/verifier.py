@@ -51,7 +51,7 @@ def build_preflight_script(candidate_paths: list[str], workdir: str) -> str:
   """Builds a stdlib-only Python audit script executed inside the task container."""
   payload = json.dumps({"candidates": candidate_paths, "workdir": workdir})
   return f"""python3 - <<'PLE_AUDIT_EOF'
-import ast, csv, json, os, re, zipfile
+import ast, csv, io, json, os, re, xml.etree.ElementTree as ET, zipfile
 
 cfg = json.loads({payload!r})
 candidates = cfg["candidates"]
@@ -75,6 +75,77 @@ def scan_text_stubs(path, text):
     if hits:
         report["warnings"].append(f"{{path}}: placeholder markers found: " + "; ".join(hits))
 
+def audit_xlsx_stream(label, xf):
+    bad = xf.testzip()
+    if bad is not None:
+        report["hard_failures"].append(f"CORRUPT XLSX member {{bad}} in {{label}}")
+        return
+    uncached_count = 0
+    error_cells = []
+    for xn in xf.namelist():
+        if not (xn.startswith("xl/worksheets/") and xn.endswith(".xml")):
+            continue
+        raw = xf.read(xn)
+        txt = raw.decode("utf-8", errors="ignore")
+        for tok in ERROR_TOKENS:
+            if tok in txt:
+                error_cells.append(f"{{xn}}:{{tok}}")
+        try:
+            root = ET.fromstring(raw)
+        except ET.ParseError as exc:
+            report["hard_failures"].append(f"MALFORMED XLSX XML {{xn}} in {{label}}: {{exc}}")
+            continue
+        for elem in root.iter():
+            tag = elem.tag.split("}}")[-1]
+            if tag != "c":
+                continue
+            ref = elem.attrib.get("r", "?")
+            if elem.attrib.get("t") == "e":
+                error_cells.append(f"{{xn}}:{{ref}}(t=e)")
+            has_f = False
+            has_v = False
+            for child in elem:
+                ctag = child.tag.split("}}")[-1]
+                if ctag == "f":
+                    has_f = True
+                elif ctag == "v" and (
+                    (child.text is not None and child.text != "")
+                    or elem.attrib.get("t") == "str"
+                ):
+                    has_v = True
+            if has_f and not has_v:
+                uncached_count += 1
+    if error_cells:
+        report["hard_failures"].append(
+            f"EXCEL FORMULA ERROR {{error_cells[:8]}} in {{label}}"
+        )
+    if uncached_count > 0:
+        report["hard_failures"].append(
+            f"UNCACHED EXCEL FORMULAS ({{uncached_count}} cell(s) have <f> without cached <v>) in {{label}} — recalculate via LibreOffice headless before finishing"
+        )
+
+def audit_py_text(label, src):
+    tree = ast.parse(src, filename=label)
+    body = tree.body
+    if not body or all(
+        isinstance(n, (ast.Pass, ast.Expr))
+        and not (isinstance(n, ast.Expr) and not isinstance(n.value, ast.Constant))
+        for n in body
+    ):
+        report["hard_failures"].append(f"STUB python file (no executable logic): {{label}}")
+    if "NotImplementedError" in src:
+        report["warnings"].append(f"{{label}}: contains NotImplementedError")
+    scan_text_stubs(label, src)
+
+def audit_ifc_text(label, txt):
+    for marker in ("ISO-10303-21;", "HEADER;", "DATA;", "ENDSEC;", "END-ISO-10303-21;"):
+        if marker not in txt:
+            report["hard_failures"].append(f"INVALID IFC missing {{marker}} in {{label}}")
+    entities = len(re.findall(r"=\\s*IFC[A-Z0-9_]+\\(", txt))
+    if entities == 0:
+        report["hard_failures"].append(f"EMPTY IFC (0 IFC entities) in {{label}}")
+    return entities
+
 def inspect_file(path, required=False):
     if not os.path.lexists(path):
         if required:
@@ -97,13 +168,7 @@ def inspect_file(path, required=False):
     try:
         if ext == ".py":
             src = open(path, "r", encoding="utf-8", errors="replace").read()
-            tree = ast.parse(src, filename=path)
-            body = tree.body
-            if not body or all(isinstance(n, (ast.Pass, ast.Expr)) and not (isinstance(n, ast.Expr) and not isinstance(n.value, ast.Constant)) for n in body):
-                report["hard_failures"].append(f"STUB python file (no executable logic): {{path}}")
-            if "NotImplementedError" in src:
-                report["warnings"].append(f"{{path}}: contains NotImplementedError")
-            scan_text_stubs(path, src)
+            audit_py_text(path, src)
             report["snapshots"][path] = src[:1200]
         elif ext == ".json":
             raw = open(path, "r", encoding="utf-8").read()
@@ -117,48 +182,64 @@ def inspect_file(path, required=False):
                 names = zf.namelist()
                 if not names:
                     report["hard_failures"].append(f"EMPTY ZIP archive: {{path}}")
+                lower_seen = {{}}
                 for n in names:
                     if n.startswith("/") or ".." in n.split("/"):
                         report["hard_failures"].append(f"UNSAFE ZIP path {{n}} in {{path}}")
                     if "__MACOSX/" in n:
                         report["warnings"].append(f"{{path}}: contains __MACOSX metadata")
+                    ln = n.lower().rstrip("/")
+                    if ln in lower_seen and lower_seen[ln] != n.rstrip("/"):
+                        report["hard_failures"].append(
+                            f"CASE COLLISION inside ZIP: {{lower_seen[ln]}} vs {{n}} in {{path}}"
+                        )
+                    lower_seen[ln] = n.rstrip("/")
                 empty_m = [i.filename for i in zf.infolist() if not i.is_dir() and i.file_size == 0]
                 if empty_m:
                     report["warnings"].append(f"{{path}}: empty zip entries: {{empty_m[:5]}}")
                 report["snapshots"][path] = "ZIP members: " + ", ".join(names[:40])
                 for n in names:
-                    if n.lower().endswith(".xlsx"):
+                    nl = n.lower()
+                    if nl.endswith(".xlsx"):
                         try:
-                            import io
                             with zipfile.ZipFile(io.BytesIO(zf.read(n))) as xf:
-                                for xn in xf.namelist():
-                                    if xn.startswith("xl/worksheets/") and xn.endswith(".xml"):
-                                        xtxt = xf.read(xn).decode("utf-8", errors="ignore")
-                                        found = [tok for tok in ERROR_TOKENS if tok in xtxt]
-                                        if found:
-                                            report["hard_failures"].append(f"EXCEL FORMULA ERROR {{found}} in {{path}}::{{n}}::{{xn}}")
+                                audit_xlsx_stream(f"{{path}}::{{n}}", xf)
+                        except zipfile.BadZipFile:
+                            report["hard_failures"].append(f"CORRUPT nested XLSX {{path}}::{{n}}")
+                    elif nl.endswith((".docx", ".pptx")):
+                        try:
+                            with zipfile.ZipFile(io.BytesIO(zf.read(n))) as of:
+                                if of.testzip() is not None:
+                                    report["hard_failures"].append(f"CORRUPT nested Office file {{path}}::{{n}}")
+                        except zipfile.BadZipFile:
+                            report["hard_failures"].append(f"CORRUPT nested Office file {{path}}::{{n}}")
+                    elif nl.endswith(".py"):
+                        try:
+                            audit_py_text(f"{{path}}::{{n}}", zf.read(n).decode("utf-8", errors="replace"))
+                        except SyntaxError as exc:
+                            report["hard_failures"].append(f"SYNTAX ERROR in {{path}}::{{n}}: {{exc}}")
+                    elif nl.endswith(".json"):
+                        try:
+                            json.loads(zf.read(n).decode("utf-8"))
                         except Exception as exc:
-                            report["warnings"].append(f"{{path}}::{{n}} xlsx scan failed: {{exc}}")
+                            report["hard_failures"].append(f"INVALID JSON in {{path}}::{{n}}: {{exc}}")
+                    elif nl.endswith(".ifc"):
+                        audit_ifc_text(f"{{path}}::{{n}}", zf.read(n).decode("utf-8", errors="replace"))
         elif ext == ".xlsx":
             with zipfile.ZipFile(path, "r") as xf:
-                bad = xf.testzip()
-                if bad is not None:
-                    report["hard_failures"].append(f"CORRUPT XLSX member {{bad}} in {{path}}")
-                for xn in xf.namelist():
-                    if xn.startswith("xl/worksheets/") and xn.endswith(".xml"):
-                        xtxt = xf.read(xn).decode("utf-8", errors="ignore")
-                        found = [tok for tok in ERROR_TOKENS if tok in xtxt]
-                        if found:
-                            report["hard_failures"].append(f"EXCEL FORMULA ERROR {{found}} in {{path}}::{{xn}}")
+                audit_xlsx_stream(path, xf)
             report["snapshots"][path] = f"XLSX valid zip ({{size}} bytes)"
+        elif ext in (".docx", ".pptx"):
+            with zipfile.ZipFile(path, "r") as of:
+                bad = of.testzip()
+                if bad is not None:
+                    report["hard_failures"].append(f"CORRUPT OFFICE member {{bad}} in {{path}}")
+                if not of.namelist():
+                    report["hard_failures"].append(f"EMPTY OFFICE archive: {{path}}")
+            report["snapshots"][path] = f"Office archive valid ({{size}} bytes)"
         elif ext == ".ifc":
             txt = open(path, "r", encoding="utf-8", errors="replace").read()
-            for marker in ("ISO-10303-21;", "HEADER;", "DATA;", "ENDSEC;", "END-ISO-10303-21;"):
-                if marker not in txt:
-                    report["hard_failures"].append(f"INVALID IFC missing {{marker}} in {{path}}")
-            entities = len(re.findall(r"=\\s*IFC[A-Z0-9_]+\\(", txt))
-            if entities == 0:
-                report["hard_failures"].append(f"EMPTY IFC (0 IFC entities) in {{path}}")
+            entities = audit_ifc_text(path, txt)
             report["snapshots"][path] = f"IFC entities={{entities}}, size={{size}} bytes"
         elif ext == ".pdf":
             with open(path, "rb") as pf:
@@ -187,18 +268,15 @@ def inspect_file(path, required=False):
     except SyntaxError as exc:
         report["hard_failures"].append(f"SYNTAX ERROR in {{path}}: {{exc}}")
     except zipfile.BadZipFile:
-        report["hard_failures"].append(f"CORRUPT ZIP/XLSX container: {{path}}")
+        report["hard_failures"].append(f"CORRUPT ZIP/OFFICE container: {{path}}")
     except Exception as exc:
         report["warnings"].append(f"{{path}}: audit warning {{type(exc).__name__}}: {{exc}}")
 
 for p in candidates:
-    # Candidate paths from prompt regex may occasionally be read-only inputs;
-    # treat explicit /output/, /submission/, submission.zip, solution.py, model.ifc as required.
     pl = p.lower()
     req = any(k in pl for k in ("/output/", "/submission/", "submission.zip", "solution.py", "model.ifc"))
     inspect_file(p, required=req)
 
-# Also inspect any files sitting inside common deliverable directories.
 for base in ("/app/output", "/app/files", "/filesystem"):
     if not os.path.isdir(base):
         continue
