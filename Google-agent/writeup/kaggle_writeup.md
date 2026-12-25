@@ -83,10 +83,10 @@ Harbor's `serve_requests` field reports container tool RPCs rather than LLM forw
 - **Figure 2 (Score vs. Cost):** `figures/fig2_score_vs_cost.png` *(currently verified public harness-sensitivity reference; regenerate with `--results-json` after live eval)*
 - **Figure 3 (Failure Breakdown & Discipline Shift):** `figures/fig3_failure_breakdown.png` *(currently public starter buckets + exact dev→hidden shift; regenerate with `--summary-json` after live eval)*
 
-### Verification Completed (Kaggle CPU CI `ganeshbeldar/verigate-ple-ci` v5 — All 6/6 Passed)
+### Verification Completed (Kaggle CPU CI `ganeshbeldar/verigate-ple-ci` v7 — All 6/6 Passed)
 - Static hygiene, secret scan, LF endings, and artifact size checks (`scripts/check_repo_clean.py`).
 - Live upstream `google-research/ple` `kit/spec.py` + `kit/models.py` validation (`verigate-ple`, `google-cloud/gemini-4-neon`, 12 sponsored models recognized).
-- Offline unit tests (`tests/test_llm_and_budget.py`, `tests/test_context_and_verifier.py` — 11/11 passing; caught and fixed `verifier.py` f-string bug and `budget.py` dynamic margin bug in CI v1!).
+- Offline unit & stress tests (`tests/test_llm_and_budget.py`, `tests/test_context_and_verifier.py`, `tests/test_advanced_edge_cases.py` — **14/14 passing**): includes a **10-defect, 0-false-positive preflight matrix** catching missing/empty/stub/syntax-error files, OpenXML **uncached Excel formulas (`<f>` without `<v>`)** & `t="e"` errors, corrupt `.docx`/`.zip`, ZIP case collisions, nested `.py` errors, empty IFC4 models, and invalid PDFs; a **150-tool lazy MCP catalog** (`mcp_find`/`mcp_call`); and **GPT-6 Responses API** round-tripping. (CI v1 caught and fixed `verifier.py` f-string escaping and `budget.py` dynamic margin bugs!)
 - End-to-end WebSocket protocol test (`tests/e2e_ws_harness_test.py` — caught and fixed `harness.py` root relative-import bug in CI v2/v3!): streaming SSE, `400` parameter fallback, `429` retry, MCP relay, zero-token preflight block & repair, bounded LLM verifier `REPAIR` & `PASS`, separate telemetry (`llm_calls=6`, `tool_calls=3`, `cache_hit_rate=0.75`, `effort_counts={"medium": 2, "high": 4}`), and mid-task `cancel` handling (`done` frame emitted).
 - Output spill-to-`/tmp/ple_state/cmd_1.log` verified (`18,138` chars returned vs `25,012` chars saved).
 - All 4 writeup visuals rendered on Kaggle compute and visually inspected (`fig1_architecture.png` polished in v5 to eliminate all crossing arrows).

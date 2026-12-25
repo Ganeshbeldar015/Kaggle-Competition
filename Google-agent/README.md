@@ -20,7 +20,7 @@ Section mirror inside `Ganeshbeldar015/Kaggle-Competition` (`main`).
 
 - [x] Modular `VeriGate-PLE` harness built (Apache-2.0, zero secrets, zero task hard-coding)
 - [x] Single-flag ablation toggles (`ENABLE_STRUCTURED_PHASES`, `ENABLE_SMART_TOOLS`, `ENABLE_HARD_GATE_AUDIT`, `ENABLE_LLM_VERIFIER`, `ENABLE_PARETO_CONTROLS`, `EFFORT_POLICY`, `COMPACT_STRATEGY`)
-- [x] **Kaggle CPU CI v5 (`ganeshbeldar/verigate-ple-ci`) — ALL 6/6 STEPS PASSED** (`hygiene`, live upstream `kit/spec.py` validation for `google-cloud/gemini-4-neon`, 11/11 unit tests, real WebSocket E2E protocol test incl. MCP/400/429/preflight block/LLM verifier REPAIR/cancel/separate telemetry, output spill check, 4 figures rendered remotely)
+- [x] **Kaggle CPU CI v7 (`ganeshbeldar/verigate-ple-ci`) — ALL 6/6 STEPS PASSED** (`hygiene`, live upstream `kit/spec.py` validation for `google-cloud/gemini-4-neon`, **14/14 unit & stress tests** incl. 10-defect zero-false-positive preflight matrix with OpenXML uncached Excel formula detection + 150-tool lazy `mcp_find`/`mcp_call` + GPT-6 Responses round-trip, real WebSocket E2E protocol test, output spill check, 4 figures rendered remotely)
 - [ ] Create standalone GitHub repo for `D:\WorkSpace\ple-agent-harness` & push (required for repo-root `submission.yaml`, `serve.py`, `harness.py`, `LICENSE`, `artifacts/`)
 - [ ] Run Docker `kit check` & 29-task `eval/run.py` (`artifacts/`) on a Docker-enabled Linux/WSL2 host with `HF_TOKEN` + LLM/Vertex API key
 - [ ] Replace `[PENDING]` writeup figures/tables with live dev-run numbers & submit Kaggle Writeup before **Jan 6, 2027 05:29 AM IST**
