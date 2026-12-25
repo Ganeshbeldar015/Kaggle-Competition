@@ -1,0 +1,78 @@
+{
+  "sources": [
+    {
+      "id": "official_metric",
+      "category": "official",
+      "url": "https://www.kaggle.com/code/metric/squares-in-squares",
+      "author": "Kaggle competition hosts",
+      "license": "Competition metric",
+      "winner_compatible": true
+    },
+    {
+      "id": "goodpjw2008_union",
+      "category": "public",
+      "url": "https://www.kaggle.com/datasets/goodpjw2008/squares-in-squares-union-register-packings",
+      "author": "goodpjw2008 (plus 338 credited upstream contributors in per_n.csv)",
+      "license": "CC BY 4.0 (note: upstream history may include CC BY-SA 4.0 derived rows from prvsiyan)",
+      "winner_compatible": "verify_upstream_sa",
+      "flag": "Check upstream per_n.csv for any CC BY-SA 4.0 provenance if claiming a prize"
+    },
+    {
+      "id": "rosswade_sq_engine",
+      "category": "public",
+      "url": "https://www.kaggle.com/datasets/rosswade/growing-packings-code-and-data",
+      "author": "Ross Wade",
+      "license": "CC BY 4.0",
+      "winner_compatible": true
+    },
+    {
+      "id": "joegun_packings",
+      "category": "public",
+      "url": "https://www.kaggle.com/datasets/jonathan1506/joegun-squares-packings",
+      "author": "jonathan1506 (JoeGun)",
+      "license": "Unverified dataset license",
+      "winner_compatible": "unverified",
+      "flag": "Verify dataset card license"
+    },
+    {
+      "id": "prvsiyan_best_of_1105",
+      "category": "public",
+      "url": "https://www.kaggle.com/datasets/prvsiyan/squares-verified-best-of-1105",
+      "author": "prvsiyan",
+      "license": "CC BY-SA 4.0",
+      "winner_compatible": false,
+      "flag": "ShareAlike incompatible with strict CC BY 4.0 / Apache 2.0 winner terms"
+    },
+    {
+      "id": "jlevy_squares",
+      "category": "public",
+      "url": "https://github.com/jlevy/squares",
+      "author": "Joshua Levy & contributors",
+      "license": "MIT (code) / CC BY 4.0 (certificates & docs)",
+      "winner_compatible": true
+    },
+    {
+      "id": "geiserx_squares",
+      "category": "public",
+      "url": "https://github.com/GeiserX/squares-in-squares",
+      "author": "Sergio Fernández Rubio (GeiserX)",
+      "license": "Apache 2.0 / CC BY 4.0 (keep NOTICE file)",
+      "winner_compatible": true,
+      "note": "Not copied yet; if any code/packing is reused, copy NOTICE and retain attribution."
+    }
+  ],
+  "own_improvements": [
+    {
+      "n": 341,
+      "old_L": 18.9417401024,
+      "new_L": 18.93679335783928,
+      "delta_L": -0.00494674456072,
+      "delta_total_score": -0.0002678812,
+      "method": "sq_engine.transplant(304, up=True) (Ross Wade sq_engine.py, CC BY 4.0) on Nevska n=304 (from goodpjw2008 union v312, CC BY 4.0)",
+      "kernel": "ganeshbeldar/sis-phase4-cpu-r2",
+      "submission_id": 60444333,
+      "verified": "official metric mpmath.iv ok, 0 rejected, live LB 22.0499627640 (diff < 1e-10)",
+      "date": "2026-12-25"
+    }
+  ]
+}

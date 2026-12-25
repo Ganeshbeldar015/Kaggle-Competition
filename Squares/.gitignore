@@ -1,0 +1,13 @@
+.env
+*.json.bak
+kaggle.json
+access_token
+data/public/*
+!data/public/.gitkeep
+submissions/*.csv
+*.zip
+__pycache__/
+*.pyc
+.venv/
+*.tmp
+logs/*.log
