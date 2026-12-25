@@ -58,9 +58,13 @@ Last updated: 2026-12-25 (Phase 0 -> Phase 1)
   - Public merges (CC BY 4.0): `n=912` (`goodpjw2008`, `-6.21e-11`), `n=852` (`jinusun`, `-6.37e-13`).
   - Copied to `best/current_best.csv` & submitted (`60446360`, LB **`22.0499583583`**, exact match!).
 - [x] Phase 4 GPU L-BFGS v1 (`sis-phase4-gpu-lbfgs`): Tesla T4, 2263s, `0` wins (`n=341` hit `min_E=4.66e-10` in 40s).
-- [x] Phase 4 GPU L-BFGS v2 (`sis-phase4-gpu-lbfgs-v2`): Tesla T4, 334s, `0` wins. Found missing `E.to_origin()` bug on `457/743` and identical funnel trap (`n=341` pinned at `minE1=1.50e-12`).
-- [ ] Phase 4 GPU L-BFGS v3 (`sis-phase4-gpu-lbfgs-v3`): RUNNING on Tesla T4 (fixed `to_origin` + expand-kick-relax-shrink basin hopping).
-- [ ] Phase 4 Round 7 (CPU, `sis-phase4-cpu-r7`): RUNNING (multi-layer corner-box cut + interior cross-strip + rotated-cut transplant + full-frontier `MU=0` FreeComp polish + 120s Hopper on top 12 near-misses + cascade).
+- [ ] Phase 4 Round 8 (CPU, `sis-phase4-cpu-r8`): RUNNING (40-min delete-1 Hopper on `785<-786[1]` and `730<-731[241]` + `r6`/`r3` merge).
+- [x] Phase 4 Round 7 (CPU, `sis-phase4-cpu-r7`): 1382.2s, `3` tiny `free_compact` wins (`903, 978, 999`, `+2.20e-10` total; `0` corner-box/rotated-transplant wins).
+- [x] Phase 4 GPU L-BFGS v3 (`sis-phase4-gpu-lbfgs-v3`): Tesla T4, 845.7s, `0` wins (`min_E = 9.26e-6 .. 1.21e-3`). **DROPPED** pure GPU penalty L-BFGS after 3 fair versions (v1/v2/v3).
+- [ ] **Phase 4 Round 9 (CPU, `sis-phase4-cpu-r9`): RUNNING (HIGHEST PRIORITY!)**
+  - Fresh public jump discovered: `goodpjw2008` v317 (**`22.0483335584`**, CC BY 4.0) pulled `lucifer19` (`341, 414, 977, 743, 637, 986`) + `jazivxt` 31 rows + `seddiktrk` `999` (`-0.00190` jump!).
+  - `r9` merges `r7`/`r3`/`goodpjw2008 v317` (verbatim, `mpmath.iv` certified), runs multi-wave rotated `transplant` across EVERY fresh donor (especially **`414, 341, 977, 743, 637, 986`**), runs `Hopper` + `FreeComp(MU=0)` on all fresh donors + top 6 near-misses, and cascades L-lift/delete/corner-box cut!
+  - Hold our last daily gated submission slot (`4/10` used, `>=5` reserve -> `1` left today) until `r9` lands!
 
 ## Current Best Score
 - Local verified (Phase 4 R6): **`22.04995835832324`** (`0` rejected; **`-2.72287e-4`** below public best `22.0502306453`!)

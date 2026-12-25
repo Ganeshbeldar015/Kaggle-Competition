@@ -33,6 +33,10 @@ This file separates **own work** from **public external data and code**, recordi
   - Author: JoeGun (`jonathan1506`)
   - Licence: Verify dataset card before prize submission (**FLAG: unverified**)
   - URL: `https://www.kaggle.com/datasets/jonathan1506/joegun-squares-packings`
+- **`lucifer19/think-select-reclose-snapshots`** (via `goodpjw2008` union v317)
+  - Author: Krizso Gergely (`lucifer19`)
+  - Licence: **`other`** on dataset card (**FLAG: verify explicit licence before prize submission!**)
+  - URL: `https://www.kaggle.com/datasets/lucifer19/think-select-reclose-snapshots`
 - **`jazivxt/boxed-in`** (dataset)
   - Author: `jazivxt`
   - Licence: **Apache 2.0** (compatible; Soft-to-Rigid component MIT)
