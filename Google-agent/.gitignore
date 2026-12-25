@@ -1,0 +1,6 @@
+# Generated packed CI bundle (rebuild via: python kaggle_ci/pack_ci.py)
+kaggle_ci/run_ci.py
+local.env
+*.env
+runs/
+data/

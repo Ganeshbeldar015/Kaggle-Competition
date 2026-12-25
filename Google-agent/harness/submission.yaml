@@ -1,0 +1,27 @@
+name: verigate-ple
+model_api: google-cloud/gemini-4-neon
+install: >-
+  uv venv --python 3.12 /opt/harness/venv
+  && uv pip install --python /opt/harness/venv/bin/python -r {src}/requirements.txt
+serve: /opt/harness/venv/bin/python {src}/serve.py
+env:
+  # Feature flags enable clean A/B ablations without changing code.
+  ENABLE_STRUCTURED_PHASES: "1"
+  ENABLE_SMART_TOOLS: "1"
+  ENABLE_HARD_GATE_AUDIT: "1"
+  ENABLE_LLM_VERIFIER: "1"
+  ENABLE_PARETO_CONTROLS: "1"
+  # Safe reasoning ceiling for Gemini 4 Neon (high|xhigh); auto-capped per model.
+  REASONING_EFFORT: "high"
+  EFFORT_POLICY: "tiered"
+  # Prevent context rot & preserve KV-cache stability across long horizons.
+  COMPACT_AT_TOKENS: "150000"
+  COMPACT_STRATEGY: "append_only"
+  MAX_OUTPUT_TOKENS: "32000"
+  TOOL_RESULT_CHARS: "18000"
+  KEEP_RECENT_RESULTS: "10"
+  MAX_REPAIR_ROUNDS: "2"
+  MAX_LLM_CALLS: "220"
+  MAX_TOTAL_TOKENS: "18000000"
+  FINISH_MARGIN_SEC: "240"
+  VERIFY_RESERVE_SEC: "900"
