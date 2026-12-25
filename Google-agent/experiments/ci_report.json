@@ -1,0 +1,29 @@
+{
+  "steps": {
+    "hygiene": {
+      "returncode": 0,
+      "ok": true
+    },
+    "upstream_kit_spec_validate": {
+      "returncode": 0,
+      "ok": true
+    },
+    "unit_tests": {
+      "returncode": 0,
+      "ok": true
+    },
+    "e2e_ws_harness_test": {
+      "returncode": 0,
+      "ok": true
+    },
+    "spill_to_tmp_check": {
+      "returncode": 0,
+      "ok": true
+    },
+    "make_figures": {
+      "returncode": 0,
+      "ok": true
+    }
+  },
+  "all_passed": true
+}
