@@ -1,0 +1,18 @@
+{
+  "id": "ganeshbeldar/santa-2026-round6-cobeam-scratch",
+  "title": "santa-2026-round6-cobeam-scratch",
+  "code_file": "santa2026_round6_cobeam.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": false,
+  "enable_tpu": false,
+  "enable_internet": false,
+  "dataset_sources": [
+    "sefacicek46/santa-2026-hyperwalk-programs-127988"
+  ],
+  "competition_sources": [
+    "santa-2026"
+  ],
+  "kernel_sources": []
+}
