@@ -1,0 +1,16 @@
+{
+  "id": "ganeshbeldar/santa-2026-poolc-lns-v6",
+  "title": "Santa 2026 PoolC + Depth4 LNS v6",
+  "code_file": "santa2026_poolc_lns_v6.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": false,
+  "enable_tpu": false,
+  "enable_internet": false,
+  "dataset_sources": [],
+  "competition_sources": [
+    "santa-2026"
+  ],
+  "kernel_sources": []
+}
