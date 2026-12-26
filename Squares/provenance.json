@@ -488,6 +488,51 @@
       "kernel": "ganeshbeldar/sis-phase4-cpu-r15",
       "verified": "exact mpmath.iv ok after repr(float) round-trip",
       "date": "2026-12-26"
+    },
+    {
+      "n": 730,
+      "new_L": 27.50920241840686,
+      "delta_total_score": -6.9637e-11,
+      "method": "Non-monotonic dual-copy SLP (PA it8_r0.0008_tilt, adapted from avazaku)",
+      "kernel": "ganeshbeldar/sis-phase4-cpu-r16",
+      "verified": "exact mpmath.iv ok after repr(float) round-trip",
+      "date": "2026-12-26"
+    },
+    {
+      "n": 799,
+      "new_L": 28.750306934321117,
+      "delta_total_score": -5.411e-11,
+      "method": "Non-monotonic dual-copy SLP (PA it6_r0.0004_tilt, adapted from avazaku)",
+      "kernel": "ganeshbeldar/sis-phase4-cpu-r16",
+      "verified": "exact mpmath.iv ok after repr(float) round-trip",
+      "date": "2026-12-26"
+    },
+    {
+      "n": 687,
+      "new_L": 26.704843439518456,
+      "delta_total_score": -1.874e-11,
+      "method": "Non-monotonic dual-copy SLP (PA it7_r0.0008_tilt, adapted from avazaku)",
+      "kernel": "ganeshbeldar/sis-phase4-cpu-r16",
+      "verified": "exact mpmath.iv ok after repr(float) round-trip",
+      "date": "2026-12-26"
+    },
+    {
+      "n": 901,
+      "new_L": 30.50322327064413,
+      "delta_total_score": -1.606e-12,
+      "method": "Non-monotonic dual-copy SLP (PA it2_r0.0004_tilt, adapted from avazaku)",
+      "kernel": "ganeshbeldar/sis-phase4-cpu-r16",
+      "verified": "exact mpmath.iv ok after repr(float) round-trip",
+      "date": "2026-12-26"
+    },
+    {
+      "n": 626,
+      "new_L": 25.511682413583472,
+      "delta_total_score": -4.359e-13,
+      "method": "Non-monotonic dual-copy SLP (PA it3_r0.0002_tilt, adapted from avazaku)",
+      "kernel": "ganeshbeldar/sis-phase4-cpu-r16",
+      "verified": "exact mpmath.iv ok after repr(float) round-trip",
+      "date": "2026-12-26"
     }
   ]
 }

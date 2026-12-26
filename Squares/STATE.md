@@ -121,10 +121,17 @@ Last updated: 2026-12-26 (Steps 1–5 `/goal` Complete)
   - Total cumulative own SLP gain (`r13+r14+r15`) above `22.0472765592` public union: **`+7.028e-9`**.
   - Copied verified `500,501`-line CSV to `best/current_best.csv` (HOLD submit: **`-7.028e-7`** vs live `60509434`, below `1e-6` gate).
 
+- [x] **Phase 4 Round 16 (CPU, `sis-phase4-cpu-r16`, `1731.6s`, `0` errors): `5` MORE SLP WINS (`22.047276552058147`, `+1.445e-10` own!)**
+  - Completed `100%` screening of all `563/563` non-grid puzzles (`PB`: remaining `82/82` small `n < 500` -> `0` wins).
+  - Phase A convergence loop (`13` winners): `n=730` (`+6.964e-11` -> `27.50920241840686`, hit all `8/8` `r=0.0008_tilt` iterations, still descending!), `n=799` (`+5.411e-11`, `it6_r0.0004_tilt`), `n=687` (`+1.874e-11`, `it7_r0.0008_tilt`), `n=901` (`+1.606e-12`, `it2_r0.0004_tilt`), `n=626` (`+4.359e-13`, `it3_r0.0002_tilt`).
+  - Cumulative own SLP gain (`r13`–`r16`) above `22.0472765592` public union: **`+7.172e-9`**.
+  - Verified `500,501`-line CSV copied to `best/current_best.csv` (HOLD submit: **`-7.029e-7`** vs `60509434`, below `1e-6` gate).
+  - Note: `alexchilton/squares-in-squares-starter-kit` updated at `2026-12-26 22:38 UTC` (4 min after `r16` started; not yet merged).
+
 ## Current Best Score
 - **Live submitted LB (`60509434`, `r13`, `2026-12-26 16:58:40 UTC`)**: **`22.0472772550`** (`COMPLETE`, exact match to local `22.047277255007703`, diff `< 1e-10`, `-1.07506e-5` vs `60496151` `22.0472880056`)
-- **Local verified `best/current_best.csv` (`r15`, `500,501` lines)**: **`22.047276552202675`** (held; `-7.028e-7` vs live `60509434`, below `1e-6` submit gate)
+- **Local verified `best/current_best.csv` (`r16`, `500,501` lines)**: **`22.047276552058147`** (held; `-7.029e-7` vs live `60509434`, below `1e-6` submit gate)
 - Previous local own-work delta (`r11` on `r10`): `-2.56277e-6` (`22.048107284062997`); total `r2..r13` own wins recorded in `provenance.json` / `CREDITS.md`
-- Leader (#1 Valentin Nikotin, `2026-12-26 20:52 UTC`): **`22.0204690848`** (#2 Tyler Vigen `22.0205311292`, #3 Cats and boxes `22.0205432100`, #4 Maika Namuo `22.0206738478`)
+- Leader (#1 Valentin Nikotin, `2026-12-26 20:52 UTC`): **`22.0204690848`** (#2 Tyler Vigen `22.0205311292`, #3 Cats and boxes `22.0205432100`, #4 Brandon Barclay `22.0206338222`)
 - Gap to leader (from `r15`): **`0.0268074674`**
 - Submissions today (`2026-12-26 UTC`): `3 / 10` used (`7` remaining; keep `>=5` in reserve -> `2` usable left today)

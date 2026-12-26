@@ -76,6 +76,12 @@ This file separates **own work** from **public external data and code**, recordi
   - URL: `https://www.kaggle.com/competitions/squares-in-squares/discussion/772419`
 
 ## Own Work
+- **Phase 4 R16 Fine Tilted SLP Convergence + Remainder 82 Sweep (`sis-phase4-cpu-r16`, `+1.445e-10` own delta on `r15` `22.0472765522`)**:
+  - `n=730` (`27^2+1`): `27.50920241840686` (`+6.964e-11`, `it8_r0.0008_tilt`; 4th consecutive round shrinking!)
+  - `n=799`: `28.750306934321117` (`+5.411e-11`, `it6_r0.0004_tilt`)
+  - `n=687`: `26.704843439518456` (`+1.874e-11`, `it7_r0.0008_tilt`)
+  - `n=901`: `30.50322327064413` (`+1.606e-12`, `it2_r0.0004_tilt`)
+  - `n=626`: `25.511682413583472` (`+4.359e-13`, `it3_r0.0002_tilt`)
 - **Phase 4 R15 Full Non-Grid SLP Sweep + 4-Stage Deep Chain (`sis-phase4-cpu-r15`, `+9.286e-10` own delta on `r14` `22.0472765531`)**:
   - `n=799`: `28.750306935850507` (`+5.585e-10` P1 + `+1.727e-10` P2 `d4_r0008_s48_tilt`)
   - `n=730` (`27^2+1`): `27.50920242028834` (`+9.403e-11` P2 `d4_r0008_s48_tilt`; 3rd consecutive round shrinking!)
