@@ -76,6 +76,14 @@ This file separates **own work** from **public external data and code**, recordi
   - URL: `https://www.kaggle.com/competitions/squares-in-squares/discussion/772419`
 
 ## Own Work
+- **Phase 4 R15 Full Non-Grid SLP Sweep + 4-Stage Deep Chain (`sis-phase4-cpu-r15`, `+9.286e-10` own delta on `r14` `22.0472765531`)**:
+  - `n=799`: `28.750306935850507` (`+5.585e-10` P1 + `+1.727e-10` P2 `d4_r0008_s48_tilt`)
+  - `n=730` (`27^2+1`): `27.50920242028834` (`+9.403e-11` P2 `d4_r0008_s48_tilt`; 3rd consecutive round shrinking!)
+  - `n=687`: `26.70484344000974` (`+6.668e-11` P1 + `+2.901e-12` P2 `d4_r0008_s48_tilt`)
+  - `n=911`: `30.66117209840862` (`+5.688e-12` P1 + `+7.615e-12` P2 `d4_r0008_s48_tilt`)
+  - `n=753`: `27.8845693422371` (`+1.016e-11` P1)
+  - `n=966`: `31.563017500065897` (`+3.476e-13` P1 + `+9.556e-12` P2 `d4_r0008_s48_tilt`)
+  - `n=582`: `24.626691599660365` (`+4.590e-13` P1)
 - **Phase 4 R14 Scaled All-Angle Non-Monotonic SLP wins (`sis-phase4-cpu-r14`, `+6.017e-9` own delta on `goodpjw2008` `14:51` + `alexchilton` `16:35` + `r13` `22.0472765591`)**:
   - `n=901` (`30^2+1`): `30.503223270692324` (`+3.757e-9`, `P1 a_r006_s24_ad`)
   - `n=965`: `31.547506345064065` (`+2.095e-9`, `P1 a_r006_s24_ad`)

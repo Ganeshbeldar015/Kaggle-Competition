@@ -114,10 +114,17 @@ Last updated: 2026-12-26 (Steps 1–5 `/goal` Complete)
   - Total `r14` own gain: **`+6.0166165e-9`** (`68×` `r13`'s own gain!). `0` cascades.
   - Validation: `500,501` lines, `bad_rows=0`. Copied to `best/current_best.csv` (HOLD submit: **`-7.019e-7`** vs live `60509434` is below `1e-6` gate!).
 
+- [x] **Phase 4 Round 15 (CPU, `sis-phase4-cpu-r15`, `9487.2s`, `0` errors): `7` MORE SLP WINS (`22.047276552202675`, `+9.286e-10` own!)**
+  - Merged `goodpjw2008` (`14:51 UTC`) + `39` from `alexchilton` (`16:35 UTC`) + `6` from `r14` (`+6.099e-9` prior own) -> `22.04727655313124`.
+  - **Pass 1 (`411/493` untouched non-grid swept, `115 min` cap, `6` wins)**: `n=799` (`+5.585e-10`), `n=687` (`+6.668e-11`), `n=753` (`+1.016e-11`), `n=911` (`+5.688e-12`), `n=582` (`+4.590e-13`), `n=966` (`+3.476e-13`).
+  - **Pass 2 (`18` targets, 4-stage zero-noise chain, `5` wins — ALL ending at `d4_r0008_s48_tilt`!)**: `n=799` (`+1.727e-10`), `n=730` (`+9.403e-11` -> `27.50920242028834`, 3rd consecutive round shrinking!), `n=966` (`+9.556e-12`), `n=911` (`+7.615e-12`), `n=687` (`+2.901e-12`).
+  - Total cumulative own SLP gain (`r13+r14+r15`) above `22.0472765592` public union: **`+7.028e-9`**.
+  - Copied verified `500,501`-line CSV to `best/current_best.csv` (HOLD submit: **`-7.028e-7`** vs live `60509434`, below `1e-6` gate).
+
 ## Current Best Score
 - **Live submitted LB (`60509434`, `r13`, `2026-12-26 16:58:40 UTC`)**: **`22.0472772550`** (`COMPLETE`, exact match to local `22.047277255007703`, diff `< 1e-10`, `-1.07506e-5` vs `60496151` `22.0472880056`)
-- **Local verified `best/current_best.csv` (`r14`, `500,501` lines)**: **`22.04727655313124`** (held; `-7.019e-7` vs live `60509434`, below `1e-6` submit gate)
+- **Local verified `best/current_best.csv` (`r15`, `500,501` lines)**: **`22.047276552202675`** (held; `-7.028e-7` vs live `60509434`, below `1e-6` submit gate)
 - Previous local own-work delta (`r11` on `r10`): `-2.56277e-6` (`22.048107284062997`); total `r2..r13` own wins recorded in `provenance.json` / `CREDITS.md`
-- Leader (#1 Valentin Nikotin, `2026-12-26 14:22 UTC`): **`22.0205276772`** (#2 Tyler Vigen `22.0205311292`, #3 Cats and boxes `22.0205432100`, #4 `bbarclay6` `22.0207334661`)
-- Gap to leader (from `r13`): **`0.0267495778`**
+- Leader (#1 Valentin Nikotin, `2026-12-26 20:52 UTC`): **`22.0204690848`** (#2 Tyler Vigen `22.0205311292`, #3 Cats and boxes `22.0205432100`, #4 Maika Namuo `22.0206738478`)
+- Gap to leader (from `r15`): **`0.0268074674`**
 - Submissions today (`2026-12-26 UTC`): `3 / 10` used (`7` remaining; keep `>=5` in reserve -> `2` usable left today)
