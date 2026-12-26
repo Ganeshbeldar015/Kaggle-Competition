@@ -4,7 +4,7 @@
 [![Python](https://img.shields.io/badge/Python-3.13%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![Compute](https://img.shields.io/badge/Compute-Kaggle%20CPU%20%26%20GPU%20Kernels-4B5563)](https://www.kaggle.com/code)
 
-Source code, exact validators, research notes, and Kaggle kernel pipelines for optimization competitions. Large datasets, generated solutions, submission CSVs, kernel outputs, third-party bundles, and credentials are intentionally excluded via [`.gitignore`](.gitignore).
+Source code, exact validators, research notes, and Kaggle kernel pipelines for optimization competitions. Large datasets, generated solutions, submission CSVs, kernel outputs, third-party bundles, and credentials are intentionally excluded via [`.gitignore`](.gitignore). For any new competition, start from [`COMPETITION_STARTER.md`](COMPETITION_STARTER.md) to build a competition-specific plan following the 8-step workflow.
 
 ## Competitions at a Glance
 
