@@ -1,0 +1,22 @@
+{
+  "id": "ganeshbeldar/novartis-bc-v7-tabpfn-survival",
+  "title": "novartis-bc-v7-tabpfn-survival",
+  "code_file": "novartis_v7_tabpfn.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_tpu": false,
+  "enable_internet": false,
+  "dataset_sources": [
+    "leoprovorov/survivalpfn-v01-offline",
+    "prvsiyan/tabpfn-offline-wheels"
+  ],
+  "competition_sources": [
+    "novartis-breastcancer"
+  ],
+  "kernel_sources": [],
+  "model_sources": [
+    "prior-labsai/tabpfn-v2-models/Other/default/1"
+  ]
+}

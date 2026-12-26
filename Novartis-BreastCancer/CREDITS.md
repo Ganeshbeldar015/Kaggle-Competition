@@ -1,7 +1,12 @@
 # Novartis — Breast Cancer Progression Prediction — Credits & Reproducibility
 
 - **Competition:** [Novartis - Breast Cancer Progression Prediction](https://www.kaggle.com/competitions/novartis-breastcancer) (Sponsor: Novartis Pharma GmbH).
-- **External Data / Pretrained Models:** None used. All models train strictly from the provided competition data (`train.csv` + 8 relational sub-tables) inside offline Kaggle Notebooks (`Internet OFF`).
+- **External Data / Pretrained Models:**
+  - `v1–v6`: None used. All models train strictly from the provided competition data (`train.csv` + 8 relational sub-tables) inside offline Kaggle Notebooks (`Internet OFF`).
+  - `v7` (`novartis-bc-v7-tabpfn-survival`, optional offline foundation-model upgrade): uses free publicly available pretrained weights attached offline via Kaggle Datasets/Models (`Internet OFF`):
+    - `prior-labsai/tabpfn-v2-models/Other/default/1` (TabPFN v2 weights, Prior Labs)
+    - `prvsiyan/tabpfn-offline-wheels` (offline Python wheels for TabPFN v2)
+    - `leoprovorov/survivalpfn-v01-offline` (SurvivalPFN v0.1 by Shi-ang Qi, Vahid Balazadeh et al., `arXiv:2605.15488`, SHA-256 verified)
 - **Core Open-Source Libraries:** `numpy`, `pandas`, `scipy`, `scikit-learn`, `lightgbm`, `xgboost`, `catboost`, `torch` (all pre-installed in the Kaggle Python image).
 - **Custom Implementations (all unit-tested in `tests/`):**
   - `src/metric.py`: Exact O(N log N) Fenwick-tree Domain-Stratified Harrell's C-index (tested against naive O(N²) definition across ties/censoring/invariance).
