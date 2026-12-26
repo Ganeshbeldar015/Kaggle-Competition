@@ -1,0 +1,19 @@
+{
+  "id": "ganeshbeldar/sis-step4-gpu-vs-cpu",
+  "title": "sis-step4-gpu-vs-cpu",
+  "code_file": "step4_gpu_vs_cpu.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_tpu": false,
+  "enable_internet": false,
+  "dataset_sources": [
+    "rosswade/growing-packings-code-and-data"
+  ],
+  "competition_sources": [
+    "squares-in-squares"
+  ],
+  "kernel_sources": [],
+  "model_sources": []
+}

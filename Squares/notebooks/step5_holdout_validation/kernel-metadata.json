@@ -1,0 +1,26 @@
+{
+  "id": "ganeshbeldar/sis-step5-holdout-validation",
+  "title": "sis-step5-holdout-validation",
+  "code_file": "step5_holdout_validation.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": true,
+  "enable_gpu": false,
+  "enable_tpu": false,
+  "enable_internet": false,
+  "dataset_sources": [
+    "goodpjw2008/squares-in-squares-union-register-packings",
+    "alexchilton/squares-in-squares-starter-kit",
+    "jinusun/squares-in-squares-bank-merge-hopper",
+    "rosswade/growing-packings-code-and-data"
+  ],
+  "competition_sources": [
+    "squares-in-squares"
+  ],
+  "kernel_sources": [
+    "ganeshbeldar/sis-step3-math-analysis",
+    "ganeshbeldar/sis-step4-method-benchmark",
+    "ganeshbeldar/sis-phase4-cpu-r12"
+  ],
+  "model_sources": []
+}
