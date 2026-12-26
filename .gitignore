@@ -14,6 +14,11 @@ Squares/best/*.csv
 Squares/submissions/
 Squares/logs/
 
+Novartis-BreastCancer/data/
+Novartis-BreastCancer/outputs/
+Novartis-BreastCancer/submissions/
+Novartis-BreastCancer/logs/
+
 # Secrets & credentials
 .env
 .env.*

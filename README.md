@@ -12,6 +12,7 @@ Source code, exact validators, research notes, and Kaggle kernel pipelines for o
 |---|---|---|---|
 | **Santa 2026 — The Elf Calculator** | Program synthesis / register-constrained DAG optimization | Strict local referee, constructive solvers (`v1–v4`), DAG LNS & recombination, C++/CUDA Kaggle kernels across 15+ experiment rounds | [Section below](#santa-2026--the-elf-calculator) |
 | **Squares in Squares** | Exact-certified geometric packing | Exact `mpmath.iv` official metric wrapper, full 1,000-grid baseline, live LB **`22.0499627640`** (beating public frontier `22.0502306453` via own `n=341` win) | [`STATE.md`](Squares/STATE.md) · [`RESEARCH.md`](Squares/RESEARCH.md) · [`CREDITS.md`](Squares/CREDITS.md) |
+| **Novartis — Breast Cancer Progression Prediction** | Survival analysis (early PFS, Day 0–99) | Domain-Stratified Harrell's C-index (`STUDYTYPE = 1, 2`), 9 relational clinical tables, offline Kaggle Code Competition pipeline | [`PLAN.md`](Novartis-BreastCancer/PLAN.md) · [`STATE.md`](Novartis-BreastCancer/STATE.md) · [`RESEARCH.md`](Novartis-BreastCancer/RESEARCH.md) |
 
 ---
 
@@ -21,7 +22,9 @@ Source code, exact validators, research notes, and Kaggle kernel pipelines for o
 Kaggle-Competition/
 ├── .gitignore                          # Excludes data, submissions, outputs, vendor bundles, logs, secrets
 ├── AGENTS.md                           # Repo-scoped Git workflow rules
+├── COMPETITION_STARTER.md              # Reusable 8-step Kaggle competition playbook
 ├── README.md
+├── Novartis-BreastCancer/              # Early breast cancer PFS survival pipeline (8-step plan)
 ├── Santa 2026/
 │   ├── src/                            # Referee, DAG representation, solvers (v1-v4), LNS, recombination, store
 │   ├── tests/                          # Unit tests for DAG cleanup/allocation and strict referee
