@@ -1,0 +1,24 @@
+{
+  "id": "ganeshbeldar/sis-phase4-cpu-r12",
+  "title": "sis-phase4-cpu-r12",
+  "code_file": "phase4_cpu_r12.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": false,
+  "enable_tpu": false,
+  "enable_internet": false,
+  "dataset_sources": [
+    "goodpjw2008/squares-in-squares-union-register-packings",
+    "alexchilton/squares-in-squares-starter-kit",
+    "jinusun/squares-in-squares-bank-merge-hopper",
+    "rosswade/growing-packings-code-and-data"
+  ],
+  "competition_sources": [
+    "squares-in-squares"
+  ],
+  "kernel_sources": [
+    "ganeshbeldar/sis-phase4-cpu-r11"
+  ],
+  "model_sources": []
+}

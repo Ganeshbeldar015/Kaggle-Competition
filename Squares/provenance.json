@@ -272,6 +272,60 @@
       "method": "Hopper + FreeComp(MU=0) on fresh goodpjw2008 22.04812 (CC BY 4.0)",
       "kernel": "ganeshbeldar/sis-phase4-cpu-r10",
       "date": "2026-12-25"
+    },
+    {
+      "n": 689,
+      "old_L": 26.741979252088623,
+      "new_L": 26.741917200889294,
+      "delta_total_score": -2.363962424e-06,
+      "method": "Weight-optimized balanced_sqrt Hopper (MU=1e-5, alpha=0.5, floor=0.10, max_bar=18)",
+      "kernel": "ganeshbeldar/sis-phase4-cpu-r11",
+      "date": "2026-12-26"
+    },
+    {
+      "n": 806,
+      "old_L": 28.840754521456628,
+      "new_L": 28.84075228566352,
+      "delta_total_score": -7.8753e-08,
+      "method": "Weight-optimized balanced_sqrt Hopper (MU=1e-5, alpha=0.5, floor=0.10, max_bar=18)",
+      "kernel": "ganeshbeldar/sis-phase4-cpu-r11",
+      "date": "2026-12-26"
+    },
+    {
+      "n": 977,
+      "old_L": 31.73483195634688,
+      "new_L": 31.734829819985112,
+      "delta_total_score": -6.8348e-08,
+      "method": "Weight-optimized balanced_sqrt Hopper (MU=1e-5, alpha=0.5, floor=0.10, max_bar=18)",
+      "kernel": "ganeshbeldar/sis-phase4-cpu-r11",
+      "date": "2026-12-26"
+    },
+    {
+      "n": 414,
+      "old_L": 20.832008204007952,
+      "new_L": 20.832007687785584,
+      "delta_total_score": -2.5370945247809175e-08,
+      "method": "Weight-optimized balanced_sqrt Hopper (MU=1e-5, alpha=0.5, floor=0.10, max_bar=18)",
+      "kernel": "ganeshbeldar/sis-phase4-cpu-r11",
+      "date": "2026-12-26"
+    },
+    {
+      "n": 853,
+      "old_L": 29.69550144683984,
+      "new_L": 29.69550099649048,
+      "delta_total_score": -1.5419668446533566e-08,
+      "method": "Weight-optimized balanced_sqrt Hopper (MU=1e-5, alpha=0.5, floor=0.10, max_bar=18)",
+      "kernel": "ganeshbeldar/sis-phase4-cpu-r11",
+      "date": "2026-12-26"
+    },
+    {
+      "n": 976,
+      "old_L": 31.71723339112477,
+      "new_L": 31.717233050177054,
+      "delta_total_score": -1.0913470396385478e-08,
+      "method": "Weight-optimized balanced_sqrt Hopper (MU=1e-5, alpha=0.5, floor=0.10, max_bar=18)",
+      "kernel": "ganeshbeldar/sis-phase4-cpu-r11",
+      "date": "2026-12-26"
     }
   ]
 }

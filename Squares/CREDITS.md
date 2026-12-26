@@ -70,6 +70,13 @@ This file separates **own work** from **public external data and code**, recordi
   - URL: `https://www.kaggle.com/competitions/squares-in-squares/discussion/772419`
 
 ## Own Work
+- **Phase 4 R11 Weight Optimization wins (`sis-phase4-cpu-r11`, `balanced_sqrt` `337×` baseline, `-2.56277e-6` own delta on `r10`)**:
+  - `n=689`: `26.7419792521 -> 26.7419172009` (`-2.364e-6`)
+  - `n=806`: `28.8407545215 -> 28.8407522857` (`-7.873e-8`)
+  - `n=977`: `31.7348319563 -> 31.7348298200` (`-6.835e-8`)
+  - `n=414`: `20.8320082040 -> 20.8320076878` (`-2.537e-8`)
+  - `n=853`: `29.6955014468 -> 29.6955009965` (`-1.542e-8`)
+  - `n=976`: `31.7172333911 -> 31.7172330502` (`-1.091e-8`)
 - **Phase 4 R10 Hopper + FreeComp(`MU=0`) wins on top of `goodpjw2008` `22.04812` / `alexchilton` / `jinusun` (`sis-phase4-cpu-r10`, `-1.43613e-5` own delta!)**:
   - `n=689`: `26.7423253420 -> 26.741979252088623` (`-1.3185e-5`)
   - `n=806`: `28.8407668990 -> 28.840754521456628` (`-4.360e-7`)

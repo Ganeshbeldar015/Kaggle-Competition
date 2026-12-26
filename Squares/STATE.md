@@ -70,12 +70,21 @@ Last updated: 2026-12-25 (Phase 0 -> Phase 1)
   - Base `r9`: `22.048225492950706` -> Post-merge (`goodpjw2008` `22.04812`, `alexchilton`, `jinusun`, all CC BY 4.0 / Apache 2.0): `22.048124208120544` -> **Own Hopper + FreeComp(MU=0)**: **`22.048109846830226`** (`0` rejected, `500,500` rows / `500,501` lines)!
   - Own wins beyond merge: `n=689` (`-1.3185e-5` in 180s!), `n=806` (`-4.360e-7`), `n=977` (`-4.236e-7`), `n=976` (`-2.439e-7`), `n=414` (`-5.815e-8`), `n=853` (`-1.462e-8`).
   - Saved to `best/current_best.csv` (HOLD submission until `2026-12-26 00:00 UTC` — `5/10` daily reserve limit reached on `2026-12-25 UTC`).
-- [ ] **Phase 4 Round 11 (CPU, `sis-phase4-cpu-r11`): RUNNING** — controlled weight optimization & ablation (`Compactor.MU`, `Hopper.w` force exponent `alpha` & floor `eps`, `max_bar`, `room/eta/rho/cluster`, `open_contacts` margin) across 5 profiles × 4 hot targets (`689, 806, 977, 414`) × 120s, then automatically applies the winning profile (2×240s on `689, 806, 977, 976, 414, 637, 743, 853` + `tight_eps` + L-lift/delete cascade) on `r10`.
+- [x] **Phase 4 Round 11 (CPU, `sis-phase4-cpu-r11`): WEIGHT OPTIMIZATION WIN (`-2.56277e-6` own work beyond `r10`, 3914.9s)!**
+  - Controlled ablation (4 hot targets `689, 806, 977, 414`, 120s each, fixed seeds):
+    - **#1 `balanced_sqrt`** (`MU=1e-5, alpha=0.5, floor=0.10, max_bar=18, room_p=0.75, eta=[0.05,0.22], rho=[1.3,3.0], cluster=14`): **`-2.4487e-6`** (`4/4` wins, `prom_rate=0.055%`, **`337×` baseline!!**)
+    - #2 `uniform_loose` (`MU=1e-4, alpha=0.1, floor=0.25, max_bar=16`): `-2.1492e-6` (`4/4` wins, `7` inner wins, `33,682` trials = `2.3×` throughput, `296×` baseline)
+    - #3 `mu0_sharp` (`MU=0.0, alpha=1.5, floor=0.02, max_bar=12`): `-6.8221e-8` (`3/4` wins, **`prom_rate=0.429%` = `61×` baseline!!**)
+    - #4 `unweld_wide` (`MU=0.0, alpha=0.7, floor=0.05, max_bar=24`): `-5.7857e-8` (`3/4` wins)
+    - #5 `baseline` (stock `sq_engine.py`): `-7.2594e-9` (`3/4` wins, `prom_rate=0.007%`)
+  - Stage B (`balanced_sqrt`, 2×240s on 8 targets) added wins on `689, 806, 977, 976, 853, 414` -> `22.048107284062997`. `tight_eps` below `3e-12`: `0` gains (drop).
+  - Note: NOT submitted (live LB `60496151` from `C5` is already **`22.0472880056`**). Merged into `r12`!
+- [ ] **Phase 4 Round 12 (CPU, `sis-phase4-cpu-r12`): RUNNING** — merges `r11` + `goodpjw2008` `22.04729` (CC BY 4.0) + `alexchilton` (Apache 2.0) + `jinusun` (CC BY 4.0), runs `transplant` on fresh donors (`295, 966, 704, 759, 687, ...`), applies **2-phase Curriculum Hopper** (`balanced_sqrt` 60% -> `mu0_focus` 40% with early-exit on stale `promising=0` targets), removes dead `tight_eps`, and cascades L-lift/delete/corner-box!
+- Idea queued for `r13`: Sargis Khachatryan (`avazaku/977-squares-the-cost-of-fixing-overlaps`, `2026-12-26 10:13 UTC`) — **non-monotonic SLP** (follow LP proposals through temporary overlap growth while scoring a separate repaired copy at each step).
 
 ## Current Best Score
-- Local verified (Phase 4 R10, ready to submit `2026-12-26 UTC`): **`22.048109846830226`** (`0` rejected; **`-1.436e-5`** beyond `goodpjw2008` `22.04812` + `alexchilton` + `jinusun`!)
-- **Live submitted LB (`60455864`, R9)**: **`22.0482254929`** (**EXACT MATCH**, diff `< 1e-10`!)
-- Previous live submitted LB (`60446360`): `22.0499583583`
-- Leader (#1 Valentin Nikotin, `2026-12-25 15:38 UTC`): `22.0205558104`
-- Gap to leader: **`0.0276696825`** (live LB) / **`0.0275540364`** (local `r10`)
-- Submissions today (`2026-12-25 UTC`): `5 / 10` (5 remaining in reserve — no more submissions until `2026-12-26 UTC`)
+- **Live submitted LB (`60496151`, `C5` public union)**: **`22.0472880056`** (previous today `60477690`: `22.0478621939`; previous `2026-12-25` `60455864`: `22.0482254929`)
+- Local own-work verified (`r11`): `22.048107284062997` (merging into `r12` on top of `22.04729`)
+- Leader (#1 Valentin Nikotin, `2026-12-26 08:51 UTC`): `22.0205432099` (#2 Cats and boxes `22.0205432100`, #3 Tyler Vigen `22.0205445610`)
+- Gap to leader: **`0.0267447957`**
+- Submissions today (`2026-12-26 UTC`): `2 / 10` used (`8` remaining; keep `>=5` in reserve -> up to `3` gated submissions left today)
