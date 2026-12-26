@@ -108,9 +108,9 @@ Last updated: 2026-12-26 (Steps 1–5 `/goal` Complete)
 - Fresh public updates seen `2026-12-26 13:29–16:36 UTC` (not yet pulled into `r14`): `alexchilton` (`16:36`), `seddiktrk` (`16:10`), `leoprovorov` (`15:30`), `proamari` (`15:15`), `prvsiyan` (`15:14`, CC BY-SA 4.0 flag), `goodpjw2008` (`14:52`), `alessandrodaldossi` (`14:34`), `jinusun` (`13:29`).
 
 ## Current Best Score
-- **Live submitted LB (`60496151`, `C5` public union)**: **`22.0472880056`** (pending `r13` upload confirmation for `22.0472772550`)
-- **Local verified `best/current_best.csv` (`r13`, `500,501` lines)**: **`22.047277255007703`** (`-1.07506e-5` vs `60496151`)
+- **Live submitted LB (`60509434`, `r13`, `2026-12-26 16:58:40 UTC`)**: **`22.0472772550`** (`COMPLETE`, exact match to local `22.047277255007703`, diff `< 1e-10`, `-1.07506e-5` vs `60496151` `22.0472880056`)
+- **Local verified `best/current_best.csv` (`r13`, `500,501` lines)**: **`22.047277255007703`** (synced with live LB)
 - Previous local own-work delta (`r11` on `r10`): `-2.56277e-6` (`22.048107284062997`); total `r2..r13` own wins recorded in `provenance.json` / `CREDITS.md`
 - Leader (#1 Valentin Nikotin, `2026-12-26 14:22 UTC`): **`22.0205276772`** (#2 Tyler Vigen `22.0205311292`, #3 Cats and boxes `22.0205432100`, #4 `bbarclay6` `22.0207334661`)
 - Gap to leader (from `r13`): **`0.0267495778`**
-- Submissions today (`2026-12-26 UTC`): `2 / 10` confirmed (`r13` uploading as `3 / 10`, leaving `7` remaining / `2` usable under `>=5` reserve)
+- Submissions today (`2026-12-26 UTC`): `3 / 10` used (`7` remaining; keep `>=5` in reserve -> `2` usable left today)
