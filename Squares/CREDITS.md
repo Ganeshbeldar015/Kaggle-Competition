@@ -76,6 +76,14 @@ This file separates **own work** from **public external data and code**, recordi
   - URL: `https://www.kaggle.com/competitions/squares-in-squares/discussion/772419`
 
 ## Own Work
+- **Phase 4 R14 Scaled All-Angle Non-Monotonic SLP wins (`sis-phase4-cpu-r14`, `+6.017e-9` own delta on `goodpjw2008` `14:51` + `alexchilton` `16:35` + `r13` `22.0472765591`)**:
+  - `n=901` (`30^2+1`): `30.503223270692324` (`+3.757e-9`, `P1 a_r006_s24_ad`)
+  - `n=965`: `31.547506345064065` (`+2.095e-9`, `P1 a_r006_s24_ad`)
+  - `n=730` (`27^2+1`): `27.509202422828963` (`+5.877e-11` P1 + `+4.596e-11` P2 `d_r0015_s36_tilt`)
+  - `n=762`: `27.9955847268283` (`+6.468e-12` P1 + `+2.340e-11` P2 `d_r008_s36_all`)
+  - `n=866`: `29.8660045494733` (`+2.480e-11`, `P1 a_r006_s24_ad`)
+  - `n=626` (`25^2+1`): `25.51168241359438` (`+1.863e-12` P1 + `+2.825e-12` P2 `d_r004_s36_all`)
+  - Public merges retained verbatim in `r14`: `goodpjw2008` (`14:51 UTC`, `22.047276559286967`) + `39` from `alexchilton/best_current.csv` (`+5.680e-11`).
 - **Phase 4 R13 Non-Monotonic SLP wins (`sis-phase4-cpu-r13`, `+8.822e-11` own delta on `goodpjw2008` `12:35` + `alexchilton`/`jinusun` `22.0472772551`)**:
   - `n=730` (`27^2+1`): `27.509202425658714` (`+7.718e-11`, `a_r006_s20_ad`)
   - `n=626` (`25^2+1`): `25.51168241371169` (`+1.006e-11`, `a_r002_s24+chain2`)

@@ -107,9 +107,16 @@ Last updated: 2026-12-26 (Steps 1–5 `/goal` Complete)
   - Beats live LB `60496151` (`22.0472880056`) by **`-1.07506e-5`** (`10.7×` above `1e-6` gate); passed `500,501`-line / `0`-bad-row check; copied to `best/current_best.csv` and submitting (`3/10` today UTC).
 - Fresh public updates seen `2026-12-26 13:29–16:36 UTC` (not yet pulled into `r14`): `alexchilton` (`16:36`), `seddiktrk` (`16:10`), `leoprovorov` (`15:30`), `proamari` (`15:15`), `prvsiyan` (`15:14`, CC BY-SA 4.0 flag), `goodpjw2008` (`14:52`), `alessandrodaldossi` (`14:34`), `jinusun` (`13:29`).
 
+- [x] **Phase 4 Round 14 (CPU, `sis-phase4-cpu-r14`, `3035.7s`, `0` errors): HUGE CLEAN SLP WIN (`22.04727655313124`)!!**
+  - Merged latest `goodpjw2008` (`14:51 UTC`, `22.047276559286967`) + `39` from `alexchilton/best_current.csv` (`16:35 UTC`, `+5.680e-11`) + `2` from `r13` (`626, 730`, `+8.231e-11`) -> `22.047276559147857`.
+  - **Pass 1 (`100` jobs, `0` errors, `36 min`, `6` wins, `+5.944e-9`)**: `n=901` (`+3.757e-9`, `a_r006_s24_ad`), `n=965` (`+2.095e-9`, `a_r006_s24_ad`), `n=730` (`+5.877e-11`, `t_r002_s30`), `n=866` (`+2.480e-11`, `a_r006_s24_ad`), `n=762` (`+6.468e-12`, `a_r006_s24_ad`), `n=626` (`+1.863e-12`, `t_r002_s30+chain`).
+  - **Pass 2 (`32` jobs, `0` errors, `3` wins, `+7.218e-11`)**: **ALL 3 from `P2_deep`** (`3/3` `100%` converted: `n=730` `+4.596e-11` -> `27.509202422828963`, `n=762` `+2.340e-11`, `n=626` `+2.825e-12`); **`P2_jiggle` got `0/16` wins** (drop noise jiggle!).
+  - Total `r14` own gain: **`+6.0166165e-9`** (`68×` `r13`'s own gain!). `0` cascades.
+  - Validation: `500,501` lines, `bad_rows=0`. Copied to `best/current_best.csv` (HOLD submit: **`-7.019e-7`** vs live `60509434` is below `1e-6` gate!).
+
 ## Current Best Score
 - **Live submitted LB (`60509434`, `r13`, `2026-12-26 16:58:40 UTC`)**: **`22.0472772550`** (`COMPLETE`, exact match to local `22.047277255007703`, diff `< 1e-10`, `-1.07506e-5` vs `60496151` `22.0472880056`)
-- **Local verified `best/current_best.csv` (`r13`, `500,501` lines)**: **`22.047277255007703`** (synced with live LB)
+- **Local verified `best/current_best.csv` (`r14`, `500,501` lines)**: **`22.04727655313124`** (held; `-7.019e-7` vs live `60509434`, below `1e-6` submit gate)
 - Previous local own-work delta (`r11` on `r10`): `-2.56277e-6` (`22.048107284062997`); total `r2..r13` own wins recorded in `provenance.json` / `CREDITS.md`
 - Leader (#1 Valentin Nikotin, `2026-12-26 14:22 UTC`): **`22.0205276772`** (#2 Tyler Vigen `22.0205311292`, #3 Cats and boxes `22.0205432100`, #4 `bbarclay6` `22.0207334661`)
 - Gap to leader (from `r13`): **`0.0267495778`**
