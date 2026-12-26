@@ -438,7 +438,8 @@ class FDMTwinPolicy(HBDPolicy):
                         low[grp] = np.minimum(l_a, comfort_low[grp])
                         engaged[a] = True
 
-        # Effective per-zone pull incorporates coupled neighbor + exterior heat flux when twin is active
+        # Effective per-zone pull & gain/tie aligned with the coupled twin when active
+        saved_gain = saved_tie = None
         if self.twin_active and self.t_mass is not None and self.t_wall is not None:
             u_ext, c_wall_m, c_mass_m2, g_mass_m2, u_int, q_on, q_off = self.theta
             dt = self.STEP_SECONDS
@@ -446,11 +447,21 @@ class FDMTwinPolicy(HBDPolicy):
             c_w_dt = np.where(self.has_ext, (c_wall_m * self.ext_len) / dt, 0.0)
             tot_w = c_w_dt + 2.0 * g_half
             inv_w = np.where(tot_w > 0.0, 1.0 / tot_w, 0.0)
-            q_ext = np.where(self.has_ext, g_half * ((g_half * inv_w) * out_mean + (c_w_dt * inv_w) * self.t_wall - (1.0 - g_half * inv_w) * estimate), 0.0)
-            q_nbr = (u_int * self.adj_area) @ estimate - (u_int * self.adj_area).sum(axis=1) * estimate
-            q_int = (q_on if now_flag else q_off) * self.area
-            # Subtract tie*mass_now so HBDPolicy._dispatch's pull = load + tie*mass_now reproduces exact net flux
-            load_eff = q_ext + q_nbr + q_int + (g_mass_m2 * self.area) * (self.t_mass - estimate) - self.coupling * (mass_now - estimate)
+            w_air_cpl = np.where(self.has_ext, g_half * (1.0 - g_half * inv_w), 0.0)
+            w_amb_dir = np.where(self.has_ext, g_half * g_half * inv_w, 0.0)
+            w_mass_term = np.where(self.has_ext, g_half * c_w_dt * inv_w, 0.0)
+            c_m_dt = (c_mass_m2 * self.area) / dt
+            g_m = g_mass_m2 * self.area
+            m_cpl = c_m_dt * g_m / np.maximum(c_m_dt + g_m, 1e-9)
+            k_int = u_int * self.adj_area
+            k_int_diag = k_int.sum(axis=1)
+            tie_eff = w_air_cpl + m_cpl + k_int_diag
+            q_fixed = w_amb_dir * out_mean + w_mass_term * self.t_wall + m_cpl * self.t_mass + (k_int @ estimate) + (q_on if now_flag else q_off) * self.area
+            # Inside _dispatch, pull = load + tie * mass_now, so pass load = q_fixed - tie_eff * mass_now
+            load_eff = q_fixed - tie_eff * mass_now
+            saved_gain, saved_tie = self.gain, self.coupling
+            self.gain = dt / self.c_air
+            self.coupling = tie_eff
         else:
             load_eff = self._mode_load(now_flag)
 
@@ -461,25 +472,29 @@ class FDMTwinPolicy(HBDPolicy):
         coil = np.zeros(self.nz, dtype=np.float64)
         any_chiller = False
 
-        for a, grp in enumerate(self.members):
-            if not grp.size:
-                continue
-            plan = self._dispatch(
-                grp, estimate[grp], low[grp], high[grp], load_eff[grp], mass_now[grp],
-                float(outside_vals[a]), water, max_flow[grp], bool(engaged[a]), bool(is_flush[a])
-            )
-            discrete[a] = plan["run"]
-            any_chiller = any_chiller or bool(plan["chiller_used"])
-            self.stats["ahu_on_steps" if plan["run"] else "ahu_off_steps"] = int(self.stats["ahu_on_steps" if plan["run"] else "ahu_off_steps"]) + 1
-            self.stats["shortfall_k"] = float(self.stats["shortfall_k"]) + plan["miss"]
-            nm = self.ahus[a]
-            continuous[self.sat_slot[a]] = encode_action(self.act_norm, f"{nm}_supply_air_temperature_setpoint", plan["setpoint"], 285.0, 305.0)
-            continuous[self.pressure_slot[a]] = encode_action(self.act_norm, f"{nm}_supply_air_static_pressure_setpoint", plan["pressure"], 0.0, 2000.0)
-            continuous[self.recirc_slot[a]] = encode_action(self.act_norm, f"{nm}_recirculation_percentage_command", plan["recirc"], 0.0, 1.0)
-            continuous[self.damper_slot[grp]] = encode_action(self.act_norm, "supply_air_damper_percentage_command", plan["damper"], 0.0, 1.0)
-            conductance[grp] = plan["conductance"]
-            supply[grp] = plan["supply"]
-            coil[grp] = plan["coil"]
+        try:
+            for a, grp in enumerate(self.members):
+                if not grp.size:
+                    continue
+                plan = self._dispatch(
+                    grp, estimate[grp], low[grp], high[grp], load_eff[grp], mass_now[grp],
+                    float(outside_vals[a]), water, max_flow[grp], bool(engaged[a]), bool(is_flush[a])
+                )
+                discrete[a] = plan["run"]
+                any_chiller = any_chiller or bool(plan["chiller_used"])
+                self.stats["ahu_on_steps" if plan["run"] else "ahu_off_steps"] = int(self.stats["ahu_on_steps" if plan["run"] else "ahu_off_steps"]) + 1
+                self.stats["shortfall_k"] = float(self.stats["shortfall_k"]) + plan["miss"]
+                nm = self.ahus[a]
+                continuous[self.sat_slot[a]] = encode_action(self.act_norm, f"{nm}_supply_air_temperature_setpoint", plan["setpoint"], 285.0, 305.0)
+                continuous[self.pressure_slot[a]] = encode_action(self.act_norm, f"{nm}_supply_air_static_pressure_setpoint", plan["pressure"], 0.0, 2000.0)
+                continuous[self.recirc_slot[a]] = encode_action(self.act_norm, f"{nm}_recirculation_percentage_command", plan["recirc"], 0.0, 1.0)
+                continuous[self.damper_slot[grp]] = encode_action(self.act_norm, "supply_air_damper_percentage_command", plan["damper"], 0.0, 1.0)
+                conductance[grp] = plan["conductance"]
+                supply[grp] = plan["supply"]
+                coil[grp] = plan["coil"]
+        finally:
+            if saved_gain is not None and saved_tie is not None:
+                self.gain, self.coupling = saved_gain, saved_tie
 
         if now_flag and any_chiller:
             self.last_day_needed_cooling = True
