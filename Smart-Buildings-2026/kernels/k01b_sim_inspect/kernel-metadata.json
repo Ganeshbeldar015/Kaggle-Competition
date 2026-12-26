@@ -1,0 +1,16 @@
+{
+  "id": "ganeshbeldar/sb26-k01b-sim-inspect",
+  "title": "sb26-k01b-sim-inspect",
+  "code_file": "k01b_sim_inspect.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": false,
+  "enable_internet": false,
+  "dataset_sources": [],
+  "competition_sources": [
+    "neurips-2026-smart-buildings"
+  ],
+  "kernel_sources": [],
+  "model_sources": []
+}

@@ -1,0 +1,64 @@
+"""Pure-NumPy unit tests for Sanitizer, GuardedPolicy, paired stats, and HBD smoke step."""
+
+import unittest
+
+import numpy as np
+
+from src.policy_hbd import HBDPolicy
+from src.safety import GuardedPolicy, sanitize_action
+from src.stats import lb_se_estimate, paired_summary
+from tests.test_metadata import _sample_meta
+
+
+class _BrokenPolicy:
+    def get_action(self, obs):
+        raise RuntimeError("boom")
+
+
+class TestSafetyAndStats(unittest.TestCase):
+    def test_sanitizer_clips_and_fixes_nan(self):
+        act = sanitize_action(
+            {"continuous_action": [np.nan, 5.0, -9.0], "discrete_action": [np.nan, 2, -1]},
+            n_continuous=3,
+            n_discrete=3,
+        )
+        np.testing.assert_allclose(act["continuous_action"], [-1.0, 1.0, -1.0])
+        np.testing.assert_array_equal(act["discrete_action"], [0, 1, 0])
+        self.assertEqual(act["continuous_action"].dtype, np.float32)
+        self.assertEqual(act["discrete_action"].dtype, np.int32)
+
+    def test_guarded_policy_failover(self):
+        gp = GuardedPolicy(_BrokenPolicy(), n_continuous=4, n_discrete=2, valve_slots=np.array([1, 3]))
+        out = gp.get_action(np.array([np.nan, 1.0, np.inf, 2.0]))
+        self.assertEqual(gp.guarded_steps, 1)
+        self.assertTrue(np.all(np.isfinite(out["continuous_action"])))
+
+    def test_paired_summary_and_se(self):
+        a = [0.008, 0.009, 0.010, 0.007]
+        b = [0.009, 0.010, 0.010, 0.008]
+        s = paired_summary(a, b, buildings=["b1", "b1", "b2", "b2"], n_halves=500, n_boot=500)
+        self.assertLess(s["mean_d"], 0.0)
+        self.assertEqual(s["wins"], 3)
+        self.assertEqual(s["ties"], 1)
+        self.assertAlmostEqual(lb_se_estimate(0.000176, 15, 30), 0.0000327, places=6)
+
+    def test_hbd_policy_smoke_both_modes(self):
+        meta = _sample_meta(reverse_keys=True)
+        obs = np.zeros(len(meta["observation_field_names"]), dtype=np.float32)
+        obs[0:3] = 290.0  # cold rooms
+        obs[3:5] = 265.0  # -8 C outside
+        obs[5] = 330.0
+        obs[6] = 1.0  # comfort_mode_now
+        obs[7] = 3.0  # num_occupants
+        for params in [{}, {"gain_clamp": (0.55, 1.80), "pump_safety": 1.001, "round_up_f32": True, "dispatch_polish": True, "night_flush": True, "occ_bayesian": True, "skip_last_cmd": True, "lead_trim_steps": 0.0, "per_ahu_lead": True, "holiday_safe_lead": True}]:
+            pol = HBDPolicy(meta, params=params)
+            for _ in range(5):
+                act = pol.get_action(obs)
+                self.assertEqual(act["continuous_action"].shape, (meta["n_continuous_action"],))
+                self.assertEqual(act["discrete_action"].shape, (meta["n_discrete_action"],))
+                self.assertTrue(np.all(np.isfinite(act["continuous_action"])))
+                self.assertTrue(np.all((act["continuous_action"] >= -1.0) & (act["continuous_action"] <= 1.0)))
+
+
+if __name__ == "__main__":
+    unittest.main()

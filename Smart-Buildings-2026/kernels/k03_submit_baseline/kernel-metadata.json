@@ -1,0 +1,16 @@
+{
+  "id": "ganeshbeldar/sb26-k03-submit-baseline",
+  "title": "sb26-k03-submit-baseline",
+  "code_file": "sb26_k03_submit_baseline.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": false,
+  "enable_internet": false,
+  "dataset_sources": [],
+  "competition_sources": [
+    "neurips-2026-smart-buildings"
+  ],
+  "kernel_sources": [],
+  "model_sources": []
+}
