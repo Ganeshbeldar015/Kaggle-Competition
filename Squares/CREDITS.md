@@ -65,6 +65,11 @@ This file separates **own work** from **public external data and code**, recordi
   - Author: Evan Daniel
   - Licence: **MIT** (compatible)
   - URL: `https://github.com/evand/square-packing`
+- **`avazaku/977-squares-the-cost-of-fixing-overlaps`** & **`avazaku/square-packing-999-squares-108-wide-lp-steps`** (Kaggle notebooks)
+  - Author: Sargis Khachatryan (`avazaku`)
+  - Licence: Public Kaggle notebook (**FLAG: verify explicit Apache 2.0 / CC BY 4.0 licence if claiming a prize**)
+  - Usage: `contact_step`, `clear_contacts`, and `damped_path` non-monotonic dual-copy trust-region SLP adapted in `kernels/phase4_cpu_round13/phase4_cpu_r13.py`.
+  - URL: `https://www.kaggle.com/code/avazaku/977-squares-the-cost-of-fixing-overlaps`
 - **Topic `772419` Christmas present (`n=341`)**
   - Author: Juhana Kammonen
   - Licence: Public forum post (**FLAG: verify explicit licence before prize submission**)
