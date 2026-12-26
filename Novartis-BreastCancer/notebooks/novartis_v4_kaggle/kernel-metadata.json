@@ -1,0 +1,17 @@
+{
+  "id": "ganeshbeldar/novartis-bc-v4-multidomain",
+  "title": "novartis-bc-v4-multidomain",
+  "code_file": "novartis_v4_kaggle.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": true,
+  "enable_gpu": false,
+  "enable_tpu": false,
+  "enable_internet": false,
+  "dataset_sources": [],
+  "competition_sources": [
+    "novartis-breastcancer"
+  ],
+  "kernel_sources": [],
+  "model_sources": []
+}

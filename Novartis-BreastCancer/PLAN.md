@@ -168,5 +168,5 @@ Instantiated from [`COMPETITION_STARTER.md`](../COMPETITION_STARTER.md). Follow 
 
 | Slot | Submission ID | Notebook / Pipeline | Local CV | Public LB | Selection Rationale |
 |---|---|---|---:|---:|---|
-| 1 — Best CV | *(ready to submit)* | `ganeshbeldar/novartis-bc-step8-v3-multiview` (`B4_rich_div_v2_ref`) | **`0.65142`** (Pooled `0.65319`) | TBD | Highest repeated CV + `P(>best)=0.736` on 65%-sized bootstrap; 8 families × 4 views (`cnt`, `rich`, `meddra`, `clean`) |
-| 2 — Best CV/LB Balance | *(ready to submit)* | `ganeshbeldar/novartis-bc-submit-slot2-safe` (`SLOT2_clean_safe_only`) | **`0.65005`** (Pooled `0.65171`, Thin50 `0.64944`) | TBD | Zero counts/QS/ECG/PriorRAD/MedDRA/artifacts; 6 families for lower `STUDYTYPE=2→1` shift and 35/65 shakeup risk |
+| 1 — Best CV | `60510665` (next upgrade: `v6` v1) | `ganeshbeldar/novartis-bc-v5-champions` v1 (`v6` `COMPLETE` & queued) | **`0.65456`** (Pool `0.65615`, TProxy `0.66848`) | **`0.70`** | Highest CV & Trial-Proxy; clean 4-model + RMST blend (`P(>B4)=0.792`, zero LB probing) |
+| 2 — Best CV/LB Balance | `60509671` (or `v6` `submission_7model_6fam.csv`) | `ganeshbeldar/novartis-bc-submit-slot2-safe` v1 | `0.65005` (Pool `0.65171`, Thin50 `0.64944`) | **`0.69`** | Zero counts/QS/ECG/PriorRAD/MedDRA/artifacts; maximal `STUDYTYPE=2→1` domain invariance |

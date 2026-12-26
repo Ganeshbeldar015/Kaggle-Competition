@@ -75,4 +75,14 @@
   - `CatBoostAFT` (`Normal`, `d=2`, native NaN, `baseline=median(log t)`): `0.64051` (`Thin50=0.64091`).
   - `LGBMAFTLogistic` (`d=1` stumps, native NaN): `0.63496`; `ExtraTreesDiscreteSurvival`: `0.63419`.
   - Final `B4_rich_div_v2_ref` (Slot 1): **`0.65142` CV / `0.65319` Pooled** (`d=+0.00123`, `P(>best)=0.736` on 65%-sized Private-LB resamples).
-  - Final `SLOT2_clean_safe_only` (Slot 2): **`0.65005` CV / `0.65171` Pooled / `0.64944` Thin50**.
+  - Final `SLOT2_clean_safe_only` (Slot 2, `LB=0.69`): **`0.65005` CV / `0.65171` Pooled / `0.64944` Thin50**.
+
+## Verified v4–v6 Breakthroughs (Live LB `0.69 → 0.70`, Zero External Data / Zero LB Probing)
+- **Registry vs Trial metric decomposition:** Public `0.72–0.73` notebooks report `~0.644` concordance on `STUDYTYPE=2` (registry), lower than our `0.65142` (`B4`, `LB=0.69`) and `0.65456` (`v5`, `LB=0.70`), meaning `STUDYTYPE=1` (clinical trials) scores substantially higher and dominates half the metric. A controlled A/B submission (`60509171` `B4` vs `60509671` `clean`) both scored `0.69`, confirming raw counts/QS/ECG/MedDRA added negligible trial lift on their own.
+- **Four high-impact gains verified on locked `5×5` CV + Trial-Proxy (`680/1146` complete-visit subset):**
+  1. **`ProbitScale` (inside-fold Rank-Gauss)** + **hyperbolic `fade(days, tau) = 1 / (1 + days / tau)`** (`0.0` naturally when no prior therapy, eliminating median-imputation collision) + liver/HR/PRO-reserve domain interactions.
+  2. **Undated shift-safe branch** (dropping `SAE/CTC/MH/CM/AEACNRIB/THERAPY*`): lifted `LandmarkAFT(T-99, logistic)` from `0.65087 → 0.65171` (single) and `0.65322` at tuned `l2=1.5` (`Pool=0.65452`).
+  3. **5-view modality dropout ensembling** (`5×full + 2×noVS + 1×noECG + 1×noQS1 + 1×noQS2` / 10): boosted `LandmarkAFT` `+0.00082` (`0.65171 → 0.65253`) and `PolyPairsKernel` `+0.00057` (`0.65197 → 0.65254`).
+  4. **`PolyPairsKernel`** (`K = L + 0.3 * L^2` dual logistic pairwise concordance loss) beat linear `q=0.0` by `+0.00131` and combined with `und_aft_5v_l1.5` + `v3_aft_log_cnt` to reach **`0.65456` CV / `0.65599` Pool / `0.66797` TProxy / `0.70` Live Public LB** (`P(>B4)=0.792`).
+- **Jackknife RMST pseudo-observations (`src/models/rmst_pseudo.py`, `tau=365/730/1095` post-Day-99):** `rmst_ridge_v3cnt` (`0.64429` alone) lifted Pooled OOF from `0.65599 → 0.65615` and Trial-Proxy from `0.66797 → 0.66848` at `8%` blend weight (`v6_4model_rmst`).
+- **Ideas tested and rejected:** `SplinePairs` (`0.627–0.637`), `v4_deepaft` on 202 wider probit cols (`0.630–0.635` vs `0.641` on lean `v3`), LB-probed negative blend weights (avoided to prevent 35/65 Private shakeup).

@@ -3,32 +3,22 @@
 Last updated: `2026-12-26`
 
 ## Status
-- Current phase: **Steps 1–8 Complete — Ready for Kaggle Code Competition Submission (`Slot 1` & `Slot 2`)**
-- Best local/Kaggle 5×5 RepeatedStratifiedKFold CV: **`0.65142` (`std = 0.0043`, Pooled OOF `= 0.65319`, `P(> best single) = 0.736`)**
-- Best single model CV: **`0.65043` (`std = 0.0043`, Pooled OOF `= 0.65204`)** — `LandmarkAFT(dist="logistic", l2=0.5, time_shift=99.0)` on `V04_with_cnt`
-- Safe domain-invariant CV (Slot 2 — zero counts, QS, ECG, PriorRAD, MedDRA, artifacts): **`0.65005` (`std = 0.0042`, Pooled OOF `= 0.65171`, `Thin50 = 0.64944`)**
-- Live Public LB: *(pending user click `Submit to Competition` on the two ready Kaggle Notebooks)*
-- Submissions used today: `0 / 3`
+- Current phase: **Live LB `0.70` achieved (`v5`, `0.65456` CV); `v6` final lean notebook `COMPLETE` & ready for next daily slot**
+- Best live Public LB: **`0.70`** (`60510665`, `ganeshbeldar/novartis-bc-v5-champions` v1 — zero external data, zero LB probing)
+- Best 5×5 RepeatedStratifiedKFold CV: **`0.65456`** (Pooled `0.65615`, Trial-Proxy `0.66848` in `v6_4model_rmst`)
+- Best single model CV: **`0.65322`** (Pooled `0.65452`, Trial-Proxy `0.66526`) — `und_aft_5v_l1.5` (`LandmarkAFT logistic T-99` + `ProbitScale` + `fade()` `v4` undated + 5-view modality dropout)
+- Submissions used today: **`3 / 3`** (daily quota reset tomorrow UTC)
 - Final deadline: `2027-03-18 23:59 UTC` (Merger/Entry: `2027-03-11 23:59 UTC`)
 
-## Ready Kaggle Notebooks (Private, `Internet OFF`, CPU `≤ 10 min`)
-- **Slot 1 (Best CV — `submission.csv` = `B4_rich_div_v2_ref`):** `ganeshbeldar/novartis-bc-step8-v3-multiview` (v2, `COMPLETE`) — `https://www.kaggle.com/code/ganeshbeldar/novartis-bc-step8-v3-multiview`
-- **Full Step 6b/7 Benchmark (50+ models, nested-CV simplex weights):** `ganeshbeldar/novartis-bc-step6-7-ensemble` (v2, `COMPLETE`) — `https://www.kaggle.com/code/ganeshbeldar/novartis-bc-step6-7-ensemble`
-- **Slot 2 (Best CV/LB Balance / Domain-Invariant):** `ganeshbeldar/novartis-bc-submit-slot2-safe` (standalone `submission.csv` = `SLOT2_clean_safe_only`) — pushed separately below
+## Live Submissions & Progression (5×5 RepeatedStratifiedKFold, seed=42)
 
-## Verified Progression Summary (5×5 RepeatedStratifiedKFold, seed=42)
-
-| Stage | Model / Change | Mean Repeat CV | Repeat Std | Pooled OOF | Notes |
-|---|---|---:|---:|---:|---|
-| Step 4 (initial, bug) | `m00_baseline_cox_l2_0.5` | `0.59197` | `0.0028` | `0.59416` | Index mismatch dropped all `train.csv` clinical columns |
-| Step 4 (fixed baseline) | `B04_base_all_with_art` | `0.62620` | `0.0025` | `0.62907` | Caught `E02==E03`, aligned `df.set_axis(uids)` |
-| Step 5 v2 | `F02_core_prior_ecog_vs` | `0.63903` | `0.0029` | `0.64181` | Dropped QS/ECG/PriorRAD/counts/artifacts (`Thin50=0.63929`) |
-| Step 5 v3 | `V04_pmed_psur_ecog_vs_v3_lean` | `0.64789` | `0.0041` | `0.64950` | Added de novo vs recurrent DFI, `PTMEDBRESP` one-hots, `lean_mode` |
-| Step 5 v4 | `V04_with_cnt` (`RidgeCoxPH l2=2.0`) | `0.64846` | `0.0041` | `0.64985` | Added `SAE/CTC/MH/CM` counts |
-| Step 6 (Kaggle v2) | `aft_logistic_cnt` (`T - 99.0`, `l2=0.5`) | **`0.65043`** | `0.0043` | **`0.65204`** | Day-99 landmark residual Log-Logistic AFT (non-PH) |
-| Step 6 (Kaggle v2) | `smooth_c_l1.0_t1.0_cnt` | `0.64931` | `0.0040` | `0.65052` | Direct smooth pairwise Harrell's C-index objective |
-| Step 6 (Kaggle v2) | `nn_deepaft_log_s0_cnt` (7 seeds) | `0.64119` | `0.0038` | `0.64479` | PyTorch Log-Logistic AFT MLP (no outer-val leakage) |
-| Step 6 (Kaggle v2) | `cat_aft_norm_d2_cnt` (5 seeds) | `0.64051` | `0.0048` | `0.64268` | CatBoost oblivious-tree AFT (`baseline=median(log t)`, native NaN) |
-| Step 7 (Kaggle v2) | `opt_fam1_r005` (nested-CV 9-family) | `0.65052` | `0.0043` | `0.65251` | `d=+0.00062`, `P(>best)=0.594` |
-| Step 8 (Kaggle v3) | **`B4_rich_div_v2_ref` (Slot 1)** | **`0.65142`** | `0.0043` | **`0.65319`** | **`d=+0.00123`, `P(>best)=0.736`** (8 diverse families + 4 views) |
-| Step 8 (Kaggle v3) | **`SLOT2_clean_safe_only` (Slot 2)** | **`0.65005`** | `0.0042` | **`0.65171`** | **`Thin50=0.64944`**, zero counts/QS/ECG/PriorRAD/MedDRA/artifacts |
+| Date | Milestone / Sub ID | Kaggle Notebook | Mean CV | Pooled OOF | Trial-Proxy | Public LB | Notes |
+|---|---|---|---:|---:|---:|---:|---|
+| 2026-12-26 | Step 4 (initial bug) | local `m00_baseline_cox` | `0.59197` | `0.59416` | — | — | `USUBJID` index mismatch dropped `train.csv` clinical cols |
+| 2026-12-26 | Step 4 (fixed baseline) | local `B04_base_all_with_art` | `0.62620` | `0.62907` | — | — | Fixed `df.set_axis(uids, axis=0)` |
+| 2026-12-26 | Step 5 v4 | local `V04_with_cnt` (`RidgeCox`) | `0.64846` | `0.64985` | — | — | `PriorMED+PriorSUR+ECOG+VS+counts`, `lean_mode` |
+| 2026-12-26 | **Sub `60509171` (Slot 1)** | `novartis-bc-step8-v3-multiview` v2 (`B4`) | `0.65142` | `0.65319` | `0.66647` | **`0.69`** | 8 families × 4 views (`cnt`, `rich`, `meddra`, `clean`) |
+| 2026-12-26 | **Sub `60509671` (A/B test)** | `novartis-bc-submit-slot2-safe` v1 | `0.65005` | `0.65171` | — | **`0.69`** | Zero counts/QS/ECG/PriorRAD/MedDRA/artifacts (`Thin50=0.64944`) |
+| 2026-12-26 | `v4` (`COMPLETE`) | `novartis-bc-v4-multidomain` v2 | `0.65260` | `0.65408` | `0.66523` | — | `ProbitScale` + `fade()` + `PolyPairs` + `undated` + 5-view (`und_aft_log_5view=0.65253`) |
+| 2026-12-26 | **Sub `60510665` (`v5`)** | **`novartis-bc-v5-champions` v1** | **`0.65456`** | **`0.65599`** | **`0.66797`** | **`0.70`** | `0.40 und_aft_5v_l1.5 + 0.25 und_poly_5v_l0.015 + 0.35 v3_aft_log_cnt` (`P(>B4)=0.792`) |
+| 2026-12-26 | **`v6` (`COMPLETE`, queued)** | **`novartis-bc-v6-final` v1** | **`0.65456`** | **`0.65615`** | **`0.66848`** | *(next slot)* | Lean fast (~3 min) `v6_4model_rmst` (`+8%` jackknife RMST Ridge) & `submission_7model_6fam.csv` backup |
