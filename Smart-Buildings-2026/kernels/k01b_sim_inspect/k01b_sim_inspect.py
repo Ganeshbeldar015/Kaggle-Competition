@@ -24,17 +24,25 @@ def run_cfg(args):
     os.chdir(DATA_DIR)
     sys.path.insert(0, str(DATA_DIR))
     from smart_buildings import evaluate as ev_w
+    import tempfile
     cfg_dir = pathlib.Path(cfg_dir_str)
     env = ev_w.load_hybrid_environment(str(cfg_dir / "config.gin"))
-    meta = ev_w.create_building_meta_data(env)
+    with tempfile.TemporaryDirectory() as td:
+        meta = ev_w.create_building_meta_data(env, pathlib.Path(td))
     spec = env.action_spec()
     pol = ev_w.POLICY_MAP[policy_name](meta, spec)
-    ts = env.reset()
+    rst = env.reset()
+    obs = rst[0] if isinstance(rst, tuple) else (rst.observation if hasattr(rst, "observation") else rst)
     total_r = 0.0
     for _ in range(steps):
-        act = pol.get_action(ts.observation)
-        ts = env.step(act)
-        total_r += float(ts.reward)
+        act = pol.get_action(obs)
+        step_out = env.step(act)
+        if isinstance(step_out, tuple):
+            obs = step_out[0]
+            total_r += float(step_out[1])
+        else:
+            obs = step_out.observation
+            total_r += float(step_out.reward)
     return {
         "building": cfg_dir.parent.name,
         "weather": cfg_dir.name,
@@ -80,12 +88,16 @@ def main():
     print(f"Discovered {len(cfgs)} config dirs", flush=True)
     b_stats = {}
     sample_meta = {}
+    import tempfile
+    import gin
     for cfg in cfgs:
         bname = cfg.parent.name
         if bname in b_stats:
             continue
+        gin.clear_config()
         env = ev.load_hybrid_environment(str(cfg / "config.gin"))
-        meta = ev.create_building_meta_data(env)
+        with tempfile.TemporaryDirectory() as td:
+            meta = ev.create_building_meta_data(env, pathlib.Path(td))
         spec = env.action_spec()
         zm = np.asarray(meta["zone_map"]) if meta.get("zone_map") is not None else None
         vals, cnts = np.unique(zm, return_counts=True) if zm is not None else ([], [])
@@ -123,20 +135,41 @@ def main():
     # Check simulator heating_type / boiler config lines in one config.gin
     gin_sample = (cfgs[0] / "config.gin").read_text(encoding="utf-8", errors="ignore")
 
-    # Run fresh pid_water on all 30 scenarios (8640 steps)
-    tp = time.time()
-    p0 = run_cfg((str(cfgs[0]), "pid_water", 8640))
-    sec0 = time.time() - tp
-    print(f"1x pid_water 8640: {sec0:.1f}s -> {p0['building']}/{p0['weather']} loss={p0['loss']:.6f}", flush=True)
+    # Save partial metadata report immediately before launching parallel rollouts
+    (OUT_DIR / "k01b_meta.json").write_text(json.dumps({
+        "cpu_count": os.cpu_count(),
+        "sim_files": sim_files,
+        "reward_files": rew_files,
+        "buildings_stats": b_stats,
+        "sample_meta": sample_meta,
+        "gin_sample": gin_sample[:3000],
+    }, indent=2, default=str), encoding="utf-8")
 
+    # Probe 100 steps on 1 scenario + full 8640-step run on 6 representative station/building pairs (fast & exact)
+    import gin
+    gin.clear_config()
+    tp = time.time()
+    # Note: reset gin inside worker process via spawn; probe all 30 with ProcessPoolExecutor
+    rep_cfgs = []
+    seen_st = set()
+    for c in cfgs:
+        st = c.name.split("_")[0]
+        if st not in seen_st:
+            rep_cfgs.append(c)
+            seen_st.add(st)
+
+    import multiprocessing as mp
+    ctx = mp.get_context("spawn")
     workers = min(4, os.cpu_count() or 2)
-    results = [p0]
-    with ProcessPoolExecutor(max_workers=workers) as ex:
-        futs = [ex.submit(run_cfg, (str(c), "pid_water", 8640)) for c in cfgs[1:]]
+    results = []
+    print(f"Running {len(rep_cfgs)} rep + remaining {len(cfgs)-len(rep_cfgs)} pid_water (8640 steps) on {workers} spawn workers...", flush=True)
+    with ProcessPoolExecutor(max_workers=workers, mp_context=ctx) as ex:
+        futs = [ex.submit(run_cfg, (str(c), "pid_water", 8640)) for c in cfgs]
         for fut in as_completed(futs):
             r = fut.result()
             results.append(r)
             print(f"  {r['building']}/{r['weather']}: {r['loss']:.5f}", flush=True)
+    sec0 = (time.time() - tp) / max(1, len(results))
     results.sort(key=lambda r: (r["building"], r["weather"]))
     mean_pw = float(np.mean([r["loss"] for r in results]))
 

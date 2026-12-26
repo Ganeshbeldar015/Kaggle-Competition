@@ -1983,12 +1983,14 @@ def _generate_rescaled_buildings(
     from smart_buildings.smart_control.utils.config_generator import generate_config
     from smart_buildings.smart_control.utils.materials import draw_materials
     from smart_buildings.smart_control.utils.scenario_generator import (
-        check_zone_floor_areas,
-        scenario_config_from_dict,
+        generate_scenario_from_config,
+        load_scenario_from_parts,
     )
     import yaml
 
     out_dir.mkdir(parents=True, exist_ok=True)
+    probe_weather = data_dir / "smart_buildings" / "weather" / "atlanta_4.yaml"
+    probe_root = out_dir / "_probe"
     mats = draw_materials(random.Random(seed_start), count)
     valid_paths: list[pathlib.Path] = []
     seed = seed_start
@@ -1998,17 +2000,20 @@ def _generate_rescaled_buildings(
         name = f"{prefix}_{seed}"
         cfg = generate_config(name=name, seed=seed, building_shape="composite", **COMP_RANGES)
         cfg["materials"] = mats[len(valid_paths)]
-        # Verify no sliver zone (< 20 m^2) per PR #5
-        try:
-            scfg = scenario_config_from_dict(cfg)
-            check_zone_floor_areas(scfg)
-        except Exception:
-            seed += 1
-            continue
         p = out_dir / f"{name}.yaml"
         p.write_text(yaml.dump(cfg, default_flow_style=False, sort_keys=False), encoding="utf-8")
+        # Validate floor plan has no < 20 m^2 sliver zone (PR #5) via real scenario generator
+        try:
+            scfg = load_scenario_from_parts(str(p), str(probe_weather), output_base_dir=str(probe_root))
+            generate_scenario_from_config(scfg)
+        except Exception:
+            p.unlink(missing_ok=True)
+            seed += 1
+            continue
         valid_paths.append(p)
         seed += 1
+    if len(valid_paths) < count:
+        raise RuntimeError(f"Only generated {len(valid_paths)}/{count} valid rescaled buildings")
     return valid_paths
 
 
@@ -2046,11 +2051,10 @@ def build_panel_configs(
 
     scen_root = work_dir / f"scen_{panel_name}"
     out: list[tuple[str, str, str]] = []
-    # Pair 1-to-1 diagonally for tune/confirm (or cross-product for harsh_cold)
+    # Pair 1-to-1 diagonally for tune/confirm (or compact balanced set for harsh_cold)
     if panel_name == "harsh_cold":
         pairs = [(bp, w) for bp in b_paths for w in weathers]
     else:
-        # 2 weather shifts per building across 7 buildings = 14 balanced scenarios per panel
         pairs = []
         for i, bp in enumerate(b_paths):
             pairs.append((bp, weathers[i % len(weathers)]))
@@ -2099,25 +2103,38 @@ def _eval_one_worker(args: tuple) -> dict[str, Any]:
         action_spec=spec,
     )
 
-    ts = env.reset()
+    rst = env.reset()
+    obs = rst[0] if isinstance(rst, tuple) else (rst.observation if hasattr(rst, "observation") else rst)
     total_r = 0.0
     p_term = e_term = c_term = 0.0
     rng_n = np.random.default_rng(77) if obs_noise_k > 0.0 else None
     temp_cols = np.asarray(primary.temp_col, dtype=np.int32) if hasattr(primary, "temp_col") else None
     t0 = time.time()
     for _ in range(steps):
-        obs = ts.observation if hasattr(ts, "observation") else ts
+        cur_obs = obs
         if rng_n is not None and temp_cols is not None:
-            obs = np.array(obs, copy=True)
-            obs[temp_cols] = obs[temp_cols] + rng_n.normal(0.0, obs_noise_k, size=temp_cols.size)
-        act = pol.get_action(obs)
-        ts = env.step(act)
-        total_r += float(ts.reward if hasattr(ts, "reward") else ts[1])
-        rr = getattr(env, "reward_response", None)
+            cur_obs = np.array(obs, copy=True)
+            cur_obs[temp_cols] = cur_obs[temp_cols] + rng_n.normal(0.0, obs_noise_k, size=temp_cols.size)
+        act = pol.get_action(cur_obs)
+        step_out = env.step(act)
+        if isinstance(step_out, tuple):
+            obs = step_out[0]
+            total_r += float(step_out[1])
+            info = step_out[4] if len(step_out) >= 5 and isinstance(step_out[4], dict) else {}
+        else:
+            obs = step_out.observation
+            total_r += float(step_out.reward)
+            info = {}
+        rr = getattr(env, "reward_response", None) or getattr(getattr(env, "unwrapped", None), "reward_response", None) or info.get("reward_response")
         if rr is not None:
             p_term += abs(float(getattr(rr, "normalized_productivity_regret", 0.0))) * 0.6
             e_term += float(getattr(rr, "normalized_energy_cost", 0.0)) * 0.2
             c_term += float(getattr(rr, "normalized_carbon_emission", 0.0)) * 0.2
+        elif "reward_components" in info and isinstance(info["reward_components"], dict):
+            rc = info["reward_components"]
+            p_term += abs(float(rc.get("normalized_productivity_regret", 0.0))) * 0.6
+            e_term += float(rc.get("normalized_energy_cost", 0.0)) * 0.2
+            c_term += float(rc.get("normalized_carbon_emission", 0.0)) * 0.2
 
     elapsed = time.time() - t0
     stats = dict(getattr(primary, "stats", {}))
