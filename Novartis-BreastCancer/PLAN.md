@@ -168,5 +168,5 @@ Instantiated from [`COMPETITION_STARTER.md`](../COMPETITION_STARTER.md). Follow 
 
 | Slot | Submission ID | Notebook / Pipeline | Local CV | Public LB | Selection Rationale |
 |---|---|---|---:|---:|---|
-| 1 — Best CV | `60510665` (next upgrade: `v6` v1) | `ganeshbeldar/novartis-bc-v5-champions` v1 (`v6` `COMPLETE` & queued) | **`0.65456`** (Pool `0.65615`, TProxy `0.66848`) | **`0.70`** | Highest CV & Trial-Proxy; clean 4-model + RMST blend (`P(>B4)=0.792`, zero LB probing) |
-| 2 — Best CV/LB Balance | `60509671` (or `v6` `submission_7model_6fam.csv`) | `ganeshbeldar/novartis-bc-submit-slot2-safe` v1 | `0.65005` (Pool `0.65171`, Thin50 `0.64944`) | **`0.69`** | Zero counts/QS/ECG/PriorRAD/MedDRA/artifacts; maximal `STUDYTYPE=2→1` domain invariance |
+| 1 — Best CV | *(submit after `00:00 UTC`)* | `ganeshbeldar/novartis-bc-v11-nested-final` v1 (`submission.csv`, `SLOT1_BALANCED_6FAM`) | **Nested `0.65687`** (`Pool=0.65854`, `Thin50=0.65569`, `TPrx=0.67324`, `Elig=0.66209`) | *(prev `v5`: **`0.70`**)* | Unbiased nested inner-4-fold `l2`, 6 families across `CORE_UND`/`CORE_FULL`/`DOM_UND`, `P(>single)=0.674` on 10,000× 65% bootstrap |
+| 2 — Best CV/LB Balance | *(submit after `00:00 UTC`)* | `ganeshbeldar/novartis-bc-v11-nested-final` v1 (`submission_slot2_pure_core.csv`, `PURE_COREU_eq3_aft_p2t_add`) | **Nested `0.65650`** (`Pool=0.65785`, `Thin50=0.65531`, `TPrx=0.67349`, `Elig=0.66129`) | *(prev `clean`: `0.69`)* | Equal `1/3` blend on pure 71-col `CORE_UND` (zero counts/therapy/`AEACNRIB`/`QS`/`ECG`/`PriorRAD`/`MedDRA`/artifacts/missing-flags) |
