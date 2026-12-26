@@ -14,7 +14,7 @@ def _strip_local_imports(code: str) -> str:
     """Inline-bundle helper: drop relative imports and __future__ annotations."""
     lines = []
     for ln in code.splitlines():
-        if re.match(r"^\s*from\s+\.(metadata|safety|stats|policy_hbd|policy_fdm_twin|policy_mpc_arx)\s+import\s+", ln):
+        if re.match(r"^\s*from\s+\.(metadata|safety|stats|policy_hbd|policy_fdm_twin|policy_mpc_arx|ab_harness)\s+import\s+", ln):
             continue
         if ln.strip() == "from __future__ import annotations":
             continue
@@ -91,6 +91,44 @@ class SubmissionPolicy(smart_buildings_inference_server.Policy):
         return self._guarded.get_action(obs)
 
 
+def make_ab_script(
+    modules: list[str],
+    panel_names: list[str],
+    policies: dict[str, str],
+    base_policy: str,
+    steps: int = 8640,
+    shuffle_meta: bool = False,
+    obs_noise_k: float = 0.0,
+    out_name: str = "ab_results.json",
+) -> str:
+    prefix = """from __future__ import annotations
+
+import os
+import sys
+from pathlib import Path
+_DATA_DIR = Path("/kaggle/input/competitions/neurips-2026-smart-buildings")
+if not (_DATA_DIR / "kaggle_evaluation").exists():
+    _DATA_DIR = next(p for p in Path("/kaggle/input").glob("*smart*") if (p / "kaggle_evaluation").exists())
+sys.path.insert(0, str(_DATA_DIR))
+sys.path.insert(0, str(_DATA_DIR / "kaggle_evaluation"))
+"""
+    bundle = build_bundle_code(modules)
+    tail = f"""
+if __name__ == "__main__":
+    run_ab_suite(
+        data_dir=_DATA_DIR,
+        out_file=Path("/kaggle/working/{out_name}"),
+        panel_names={panel_names!r},
+        policies={policies!r},
+        base_policy={base_policy!r},
+        steps={steps!r},
+        shuffle_meta={shuffle_meta!r},
+        obs_noise_k={obs_noise_k!r},
+    )
+"""
+    return prefix + "\n" + bundle + tail
+
+
 if __name__ == "__main__":
     smart_buildings_inference_server.SmartBuildingsInferenceServer(SubmissionPolicy).run(
         competition_data_folder=str(DATA_DIR)
@@ -106,6 +144,44 @@ if not (_DATA_DIR / "kaggle_evaluation").exists():
     _DATA_DIR = next(p for p in Path("/kaggle/input").glob("*smart*") if (p / "kaggle_evaluation").exists())
 sys.path.insert(0, str(_DATA_DIR))
 sys.path.insert(0, str(_DATA_DIR / "kaggle_evaluation"))
+"""
+    return prefix + "\n" + bundle + tail
+
+
+def make_ab_script(
+    modules: list[str],
+    panel_names: list[str],
+    policies: dict[str, str],
+    base_policy: str,
+    steps: int = 8640,
+    shuffle_meta: bool = False,
+    obs_noise_k: float = 0.0,
+    out_name: str = "ab_results.json",
+) -> str:
+    prefix = """from __future__ import annotations
+
+import os
+import sys
+from pathlib import Path
+_DATA_DIR = Path("/kaggle/input/competitions/neurips-2026-smart-buildings")
+if not (_DATA_DIR / "kaggle_evaluation").exists():
+    _DATA_DIR = next(p for p in Path("/kaggle/input").glob("*smart*") if (p / "kaggle_evaluation").exists())
+sys.path.insert(0, str(_DATA_DIR))
+sys.path.insert(0, str(_DATA_DIR / "kaggle_evaluation"))
+"""
+    bundle = build_bundle_code(modules)
+    tail = f"""
+if __name__ == "__main__":
+    run_ab_suite(
+        data_dir=_DATA_DIR,
+        out_file=Path("/kaggle/working/{out_name}"),
+        panel_names={panel_names!r},
+        policies={policies!r},
+        base_policy={base_policy!r},
+        steps={steps!r},
+        shuffle_meta={shuffle_meta!r},
+        obs_noise_k={obs_noise_k!r},
+    )
 """
     return prefix + "\n" + bundle + tail
 
