@@ -14,7 +14,7 @@ def _strip_local_imports(code: str) -> str:
     """Inline-bundle helper: drop relative imports and __future__ annotations."""
     lines = []
     for ln in code.splitlines():
-        if re.match(r"^\s*from\s+\.(metadata|safety|stats|policy_hbd|policy_fdm_twin|policy_mpc_arx|ab_harness)\s+import\s+", ln):
+        if re.match(r"^\s*from\s+\.(metadata|safety|stats|policy_hbd|policy_fdm_twin|policy_mpc_arx|ab_harness|cmaes_tuner)\s+import\s+", ln):
             continue
         if ln.strip() == "from __future__ import annotations":
             continue

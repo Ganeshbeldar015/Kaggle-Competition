@@ -485,6 +485,7 @@ class HBDPolicy:
         "lead_max_hours": 3.0,
         "lead_trim_steps": 3.0,       # 3.0 = 15 min early (A0); 0.0 = exact opening
         "lead_decay": 0.96,           # 0.92 tested in cold per-AHU ablation
+        "backload_preheat": False,    # True = float until exact lead, then full target (Pontryagin)
         "per_ahu_lead": False,
         "holiday_safe_lead": False,
         "skip_last_cmd": False,
@@ -509,6 +510,7 @@ class HBDPolicy:
         "occ_release_warm": 10.0,
         "occ_vote_exclude_released": False,
         "occ_bayes_odds": 1000.0,
+        "climate_regime": None,       # Optional {"threshold_c": -16.0, "hysteresis_k": 4.0, "cold": {...}, "mild": {...}}
     }
 
     PRESSURES = np.array([200.0, 260.0, 340.0, 450.0, 600.0, 800.0, 1100.0, 1500.0, 2000.0])
@@ -556,6 +558,8 @@ class HBDPolicy:
         self.morning_checked = True
         self.last_day_needed_cooling = False
         self.outside_ema: float | None = None
+        self.active_regime: str | None = None
+        self._base_cfg = dict(self.cfg)
         self.innovation: np.ndarray | None = None
         self.sensitivity: np.ndarray | None = None
         # Occupancy sensing
@@ -821,11 +825,19 @@ class HBDPolicy:
             lead = float(np.clip((cfg["lead_base_hours"] + cfg["lead_hours_per_k"] * max(gap, 0.0)) * scale, cfg["lead_min_hours"], cfg["lead_max_hours"]))
             if wait <= lead:
                 self.morning_checked = False
-                steps_left = max(1.0, wait * 12.0 - cfg["lead_trim_steps"])
-                l_a = np.where(estimate[grp] < comfort_low[grp], estimate[grp] + (comfort_low[grp] - estimate[grp]) / steps_left, comfort_low[grp])
-                h_a = np.where(estimate[grp] > comfort_high[grp], estimate[grp] - (estimate[grp] - comfort_high[grp]) / steps_left, comfort_high[grp])
-                low[grp] = np.minimum(l_a, comfort_low[grp])
-                high[grp] = np.maximum(h_a, comfort_high[grp])
+                if cfg["backload_preheat"]:
+                    # Pontryagin back-loaded heating: hold idle edge, then drive toward comfort_low
+                    # over a short final window so ventilation-tax losses stay minimal
+                    low[grp] = comfort_low[grp]
+                    steps_left = max(1.0, wait * 12.0 - cfg["lead_trim_steps"])
+                    h_a = np.where(estimate[grp] > comfort_high[grp], estimate[grp] - (estimate[grp] - comfort_high[grp]) / steps_left, comfort_high[grp])
+                    high[grp] = np.maximum(h_a, comfort_high[grp])
+                else:
+                    steps_left = max(1.0, wait * 12.0 - cfg["lead_trim_steps"])
+                    l_a = np.where(estimate[grp] < comfort_low[grp], estimate[grp] + (comfort_low[grp] - estimate[grp]) / steps_left, comfort_low[grp])
+                    h_a = np.where(estimate[grp] > comfort_high[grp], estimate[grp] - (estimate[grp] - comfort_high[grp]) / steps_left, comfort_high[grp])
+                    low[grp] = np.minimum(l_a, comfort_low[grp])
+                    high[grp] = np.maximum(h_a, comfort_high[grp])
                 engaged[a] = True
             elif (
                 cfg["night_flush"]
@@ -997,6 +1009,29 @@ class HBDPolicy:
             "coil": best_coil, "miss": best_miss, "chiller_used": mixed_best > best_sup + 0.1,
         }
 
+    def _apply_climate_regime(self) -> None:
+        reg = self._base_cfg.get("climate_regime")
+        if not reg or self.outside_ema is None:
+            return
+        thr_k = 273.15 + float(reg.get("threshold_c", -16.0))
+        hyst = float(reg.get("hysteresis_k", 4.0))
+        target = self.active_regime
+        if target is None:
+            target = "cold" if self.outside_ema < thr_k else "mild"
+        elif target == "cold" and self.outside_ema > thr_k + 0.5 * hyst:
+            target = "mild"
+        elif target == "mild" and self.outside_ema < thr_k - 0.5 * hyst:
+            target = "cold"
+        if target != self.active_regime:
+            self.active_regime = target
+            new_cfg = dict(self._base_cfg)
+            for k, v in reg.get(target, {}).items():
+                if k in self.DEFAULTS:
+                    new_cfg[k] = v
+            self.cfg = new_cfg
+            self.gain0 = self.STEP_SECONDS / (self.cfg["zone_j_per_m2k"] * self.area)
+            self.coupling = self.cfg["mass_w_per_m2k"] * self.area
+
     # --------------------------------------------------------------- action
     def get_action(self, obs: Any) -> dict[str, np.ndarray]:
         return self._decide(obs)
@@ -1021,6 +1056,7 @@ class HBDPolicy:
         out_mean = float(np.mean(outside))
         alpha_ema = 1.0 / (12.0 * 24.0)
         self.outside_ema = out_mean if self.outside_ema is None else (1.0 - alpha_ema) * self.outside_ema + alpha_ema * out_mean
+        self._apply_climate_regime()
 
         estimate = reading
         if self.applied:
