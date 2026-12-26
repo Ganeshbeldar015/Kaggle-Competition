@@ -19,6 +19,11 @@ Novartis-BreastCancer/outputs/
 Novartis-BreastCancer/submissions/
 Novartis-BreastCancer/logs/
 
+Smart-Buildings-2026/data/
+Smart-Buildings-2026/outputs/
+Smart-Buildings-2026/submissions/
+Smart-Buildings-2026/logs/
+
 # Secrets & credentials
 .env
 .env.*

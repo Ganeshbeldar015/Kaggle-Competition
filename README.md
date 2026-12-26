@@ -13,6 +13,7 @@ Source code, exact validators, experiment logs, workflow notebooks, and Kaggle k
 | **Santa 2026 — The Elf Calculator** | Register-constrained program synthesis / DAG optimization | Strict local referee, `v1–v4` constructive solvers, **41** Kaggle kernels (up to Round 28), **6** workflow notebooks | [Section below](#santa-2026--the-elf-calculator) |
 | **Squares in Squares** | Exact-certified geometric packing (`mpmath.iv`) | Live LB **`22.0472772550`** (`60509434`, `r13`); local verified **`22.04727655313124`** (`r14`, `2026-12-26`) | [Section below](#squares-in-squares) · [`STATE.md`](Squares/STATE.md) · [`RESEARCH.md`](Squares/RESEARCH.md) · [`CREDITS.md`](Squares/CREDITS.md) |
 | **Novartis — Breast Cancer Progression Prediction** | Right-censored clinical survival (early PFS, Day 0–99) | Live Public LB **`0.70`** (`60510665`, `v5`); unbiased Nested `5×5` CV **`0.65687`** (`v11`, `2026-12-27`) | [Section below](#novartis--breast-cancer-progression-prediction) · [`PLAN.md`](Novartis-BreastCancer/PLAN.md) · [`STATE.md`](Novartis-BreastCancer/STATE.md) · [`CREDITS.md`](Novartis-BreastCancer/CREDITS.md) |
+| **Smart Buildings (NeurIPS 2026)** | Cross-building zero-shot HVAC optimal control (hybrid discrete+continuous) | Research & docs complete; Kaggle CPU/GPU pipeline next (`2026-12-27`) | [`PLAN.md`](Smart-Buildings-2026/PLAN.md) · [`RESEARCH.md`](Smart-Buildings-2026/RESEARCH.md) · [`STATE.md`](Smart-Buildings-2026/STATE.md) · [`CREDITS.md`](Smart-Buildings-2026/CREDITS.md) |
 
 ---
 
@@ -39,6 +40,12 @@ Kaggle-Competition/
     ├── kernels/                            # 23 Kaggle kernels (Phase 1, 3, and 4 CPU rounds 2–15 + GPU)
     ├── notebooks/                          # 5 standalone Step 1–5 Kaggle notebooks
     └── STATE.md, RESEARCH.md, CREDITS.md, provenance.json
+└── Smart-Buildings-2026/
+    ├── src/                                # Order-invariant metadata, safety wrapper, HBD/FDM-Twin/MPC policies
+    ├── tests/                              # Lightweight pure-NumPy unit tests (zero local simulator compute)
+    ├── kernels/                            # Kaggle CPU/GPU kernels (EDA, OOD panel, A/B, CMA-ES, audits)
+    ├── notebooks/                          # Offline Kaggle submission notebooks
+    └── PLAN.md, RESEARCH.md, STATE.md, CREDITS.md
 ```
 
 ---
