@@ -1,0 +1,18 @@
+{
+  "id": "ganeshbeldar/santa-2026-gpu-swap-bench",
+  "title": "santa-2026-gpu-swap-bench",
+  "code_file": "gpu_swap_bench.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_tpu": false,
+  "enable_internet": false,
+  "dataset_sources": [
+    "alexchilton/santa-2026-rudolph-programs"
+  ],
+  "competition_sources": [
+    "santa-2026"
+  ],
+  "kernel_sources": []
+}

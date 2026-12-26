@@ -1,0 +1,27 @@
+{
+  "id": "ganeshbeldar/santa-2026-step4-benchmark",
+  "title": "santa-2026-step4-benchmark",
+  "code_file": "step4_bench.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": false,
+  "enable_tpu": false,
+  "enable_internet": false,
+  "dataset_sources": [
+    "jone520/santa-2026-123731-programs-and-search-source",
+    "xaxipirulazo/santa-2026-frontier-lineage-bank",
+    "fleongg/santa-2026-slow-cooling-engine-and-programs",
+    "alexchilton/santa-2026-rudolph-programs",
+    "ozertuu/santa-2026-sota-portfolio-programs",
+    "goodpjw2008/santa-2026-dag-lns-programs",
+    "sefacicek46/santa-2026-hyperwalk-programs-127988",
+    "georgymamarin/santa-2026-two-program-lineages",
+    "leoprovorov/santa-2026-ice-and-fire-programs",
+    "ghazarosbarseghyan91/santa-2026-program-pool"
+  ],
+  "competition_sources": [
+    "santa-2026"
+  ],
+  "kernel_sources": []
+}
