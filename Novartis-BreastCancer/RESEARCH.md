@@ -1,0 +1,78 @@
+# Novartis — Breast Cancer Progression Prediction — Research & EDA Notes
+
+## Clinical Context
+- Task: Early Progression-Free Survival (PFS) prediction (`PROGRESSDAY`, event `PROGRESS`) in metastatic breast cancer using patient history + first **99 days** of treatment (landmark at Day 99).
+- Metric: Domain-Stratified Harrell's C-index `0.5 * (C(STUDYTYPE=1) + C(STUDYTYPE=2))`, higher `prediction` = higher risk.
+- Split: `35% Public / 65% Private` stratified across `STUDYTYPE = 1` and `STUDYTYPE = 2`.
+
+## Verified Table Inventory & Target Summary (Step 2)
+
+| Table | Train Shape | Train Patients | Test Shape (dummy) | Key Notes |
+|---|---|---:|---|---|
+| `train.csv` / `test.csv` | `(1146, 295)` | `1146 / 1146` | `(6, 293)` | **Train has ONLY `STUDYTYPE=2` (real-world)**; dummy test has `3× STUDYTYPE=1`, `3× STUDYTYPE=2`. Cols only in train: `PROGRESS`, `PROGRESSDAY`. |
+| `ECG.csv` | `(2324, 9)` | `930 (81.2%)` | `(6, 9)` | `ECGDAY` in `[-236, 99]`. Outliers: `QTCFTIME` up to `952.9`, `QRSINTERV` `7–456`, `PRINTERV` `50–882`, `RRINTERV` `105–1680`. |
+| `ECOG.csv` | `(4311, 3)` | `1041 (90.8%)` | `(7, 3)` | `ECOGDAY` in `[0, 99]`, `ECOG` in `0..4`. Median ~4 visits/patient. |
+| `PriorMED.csv` | `(1180, 7)` | `622 (54.3%)` | `(4, 7)` | `PTMEDNAM (1..5)`, `PTMEDSET (1..3)`, `PTMEDBRESP (1..4)`, `PTMEDREAS (1..2)`, `START/END <= 78`. |
+| `PriorRAD.csv` | `(738, 5)` | `600 (52.4%)` | `(3, 5)` | `RADIOSET (1..3)`, `RADIOLOC (1..6)`, `START/END <= 41`. |
+| `PriorSUR.csv` | `(909, 3)` | `725 (63.3%)` | `(4, 3)` | `SURGERYDAY <= -5`, `SURGERYRESIDIS` (`0, 1, 98, 99` -> treat `98/99` as unknown). |
+| `QS1.csv` | `(1336, 5)` | `889 (77.6%)` | `(6, 5)` | `QSDAY` in `[-21, 99]`, `SCORE1` (13 levels, 0–100), `SCORE2` (0–100), `SCORE3` (0–94). |
+| `QS2.csv` | `(1335, 4)` | `887 (77.4%)` | `(6, 4)` | `QSDAY` in `[-35, 99]`, `SCORE4` (0–85), `SCORE5` (0–100). |
+| `VS.csv` | `(4632, 7)` | `1120 (97.7%)` | `(8, 7)` | `VSTESTDAY` in `[-75, 99]`, `HRTRATE`, `DIABP`, `SYSBP`, `WEIGHT`, `HEIGHT`. |
+
+- **Target (`PROGRESS`, `PROGRESSDAY`):**
+  - Events (`PROGRESS=1`): `606 / 1146` (`52.9%`), `min=100`, `p25=293.5`, `med=553.5`, `p75=915.8`, `max=2035`.
+  - Censored (`PROGRESS=0`): `540 / 1146` (`47.1%`), `min=100`, `p25=576.2`, `med=1424.0`, `p75=1773.8`, `max=2515`.
+  - **Landmark cutoff verified:** Zero timestamps `> 99` across all 8 sub-tables; zero `PROGRESSDAY <= 99`.
+  - `104` equal-time event groups (max `4`) -> use Efron ties in CoxPH; Harrell's C-index excludes `(1,1)` ties per spec.
+- **Data anomalies & coding hygiene:**
+  - `NaN` in `CTCSOC_*`/`CTCHLG_*` (`100%`), `MHSOC_*`/`MHHLG_*` (`100%`), and `SAESOC_*`/`SAEHLG_*` (`98.7%`) means **zero count** (`COUNT == 0`), zero partial NaNs inside a row.
+  - Special unknown codes: `HISTGRAD = 99`, `ETHNIC = 97/98`, `SURGERYRESIDIS = 98/99` must map to `NaN`/unknown, never numeric extremes.
+  - Unseen categories in dummy `test.csv`: `THERAPY5 = 1` (constant `0` in train), `STAGEINIT = 2` (train has `1,3,4,5,6,7,8`). Treat `STAGEINIT` ordinally; drop constant columns (`STUDYTYPE`, `THERAPY5`).
+  - `ECG` physiological outliers (`QTCFTIME=952.9`, `QRSINTERV=7`, `PRINTERV=882`, `RRINTERV=105`) need winsorizing + Fridericia check (`QT / (RR/1000)^(1/3)`).
+
+## Top Univariate Signals Found in EDA (Direction: >0.5 higher risk)
+- **Prior therapy timing (strongest biological signal — treatment-free interval / resistance):**
+  - `PriorMED.PTMEDSTARTDAY_max`: `C = 0.6127` (more recent = much higher risk!)
+  - `PriorMED.PTMEDENDDAY_max`: `C = 0.5900`
+  - `PriorRAD.RADIOENDDAY_max`: `C = 0.5894`, `RADIOSTARTDAY_max`: `C = 0.5837`
+  - `PriorSUR.SURGERYDAY_max`: `C = 0.5530`
+  - `PriorMED.PTMEDSET_max`: `C = 0.5491`, `PTMEDREAS_min`: `0.4498`, `has_PriorMED`: `0.5443`
+- **Disease burden & demographics:**
+  - `METALOC4`: `C = 0.5666` (likely visceral/liver metastasis — major prognostic site)
+  - `AGEGROUP`: `C = 0.4464` (older patients lower progression rate in this cohort; `AGEGROUP=2` highest `ev_rate=0.619`)
+  - `HISTGRAD`: `C = 0.5346` (monotone Grades 1→4: `0.413 → 0.532 → 0.585 → 0.800`)
+  - `THERAPY2`: `0.4742`, `THERAPY1`: `0.5221`
+- **Early longitudinal trajectories (Day 0–99):**
+  - `VS.SYSBP_mean`: `C = 0.4532` (higher SBP lower risk — correlates with age/non-cachexia)
+  - `ECOG`: `first=0.5162` vs `mean=0.5339` vs `last=0.5395` vs **`max=0.5402`** -> **early worsening (`max - first`, `last - first`) is stronger than baseline alone!**
+  - `QS1/QS2` (QoL vs Symptom polarity): `SCORE1 (0.465)`, `SCORE2 (0.462)`, `SCORE5 (0.464)` are **functional/QoL** (higher = better); `SCORE3 (0.530)`, `SCORE4 (0.529)` are **symptom burden** (higher = worse).
+  - `CMATC_37 (0.531)`, `CMATC_57 (0.529)`, `CMATC_59 (0.525)`, `CMCOUNT (0.522)`.
+
+## Domain-Shift & Artifact Audit (`STUDYTYPE=2 -> STUDYTYPE=1`)
+- Because **all 1,146 training patients are `STUDYTYPE=2` (real-world)**, any model over-relying on:
+  - Raw visit counts (`ECGDAY_count`, `ECOGDAY_count`, `VSTESTDAY_count`, `QSDAY_count`),
+  - Presence/missingness of optional sub-tables (`QS1`, `QS2`, `ECG`, `ECOG`),
+  - High-dimensional sparse `SAESOC`/`SAEHLG`/`CTCSOC`/`CTCHLG`/`MHSOC`/`MHHLG`/`CMATC` counts (263 columns on only 606 events!),
+  risks **overfitting `STUDYTYPE=2` reporting artifacts and degrading on `STUDYTYPE=1` (clinical trials)**.
+- Strategy:
+  1. Strong biological/prior-therapy/longitudinal-trajectory core features (`clinical_core`, `longitudinal_clean`).
+  2. Test sparse MedDRA/ATC blocks **separately** with strong L1/L2/SVD compression and strict CV gating.
+  3. Always evaluate **both** primary `5×5` RepeatedStratifiedKFold CV and a **shift stress test** (randomly dropping/thinning `ECG`, `QS1`, `QS2`, `VS`, `ECOG` visits to simulate completeness mismatch + removing count/presence artifacts).
+
+## Verified Modeling Findings (Steps 4–8, Kaggle Compute)
+- **Non-proportional hazards dominate metastatic breast cancer PFS:** Across identical folds and features (`V04_with_cnt`), Log-Logistic (`0.65043`) and Log-Normal (`0.64995`) AFT consistently beat proportional-hazards Weibull AFT (`0.64846`) and CoxPH (`0.64846`). Hazard ratios attenuate over time between rapid early progressors (liver/CNS mets, primary endocrine resistance) and long-term responders.
+- **Day-99 landmark shift matters for parametric AFT:** Modeling residual post-landmark survival `max(PROGRESSDAY - 99.0, 1.0)` improved `LandmarkAFT(logistic)` monotonically (`0 → 50 → 90 → 99`: `0.65012 → 0.65009 → 0.65029 → 0.65043`, `Pool=0.65204`) and `weibull` (`0.64773 → 0.64846`).
+- **Clinical feature curation beats wide raw tables:**
+  - Single-table gain over `main_core`: `PriorMED (+0.0076)`, `ECOG (+0.0066)`, `PriorSUR (+0.0041)`, compressed `QS` polarity (`+0.0019`), whereas raw `QS`, raw `ECG`, raw `VS`, and `PriorRAD` hurt alone.
+  - Separating `de novo` (`STAGEINIT=8`, median `STAGEINITDAY=-32d`, `med_t=833d`) from `recurrent` (`STAGEINIT<8`, median `-2623d`, `med_t=717d`) plus non-monotone `PTMEDBRESP` one-hots (`2→80%`, `4→75%` vs `3→61%` event rate) and `lean_mode` jumped CV from `0.63903 → 0.64789` (and `0.64846` with counts).
+- **Sparse MedDRA/ATC orthogonal block audit (zero target peeking, Kaggle v3):**
+  - `CMATC_*` concomitant medications alone: `0.53007` (`corr=0.165` with clinical AFT) — real orthogonal signal.
+  - `MHSOC/MHHLG` alone: `0.51938` (`corr=0.048`).
+  - `SAESOC/CTCSOC` alone: `0.49429` — pure noise.
+  - L1-sparse `ElasticNetCoxPH` (`enet_cox_meddra`, `0.63851`) added **`+0.0005` to `+0.0010`** when blended at `0.08` weight into `B4_rich_div_v2_ref`, outperforming dense `MedDRA` AFT (`0.64098`).
+- **Tree & Neural diversity (zero outer-fold early-stopping leakage):**
+  - `DeepAFTMLP` (PyTorch Log-Logistic AFT, 7 seeds): `0.64119` (`Pool=0.64479`, `+0.0048` over earlier `DeepSurvMLP` `0.63635`).
+  - `CatBoostAFT` (`Normal`, `d=2`, native NaN, `baseline=median(log t)`): `0.64051` (`Thin50=0.64091`).
+  - `LGBMAFTLogistic` (`d=1` stumps, native NaN): `0.63496`; `ExtraTreesDiscreteSurvival`: `0.63419`.
+  - Final `B4_rich_div_v2_ref` (Slot 1): **`0.65142` CV / `0.65319` Pooled** (`d=+0.00123`, `P(>best)=0.736` on 65%-sized Private-LB resamples).
+  - Final `SLOT2_clean_safe_only` (Slot 2): **`0.65005` CV / `0.65171` Pooled / `0.64944` Thin50**.

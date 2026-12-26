@@ -1,0 +1,17 @@
+{
+  "id": "ganeshbeldar/novartis-bc-step6-7-ensemble",
+  "title": "novartis-bc-step6-7-ensemble",
+  "code_file": "novartis_step6_7_kaggle.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": true,
+  "enable_gpu": false,
+  "enable_tpu": false,
+  "enable_internet": false,
+  "dataset_sources": [],
+  "competition_sources": [
+    "novartis-breastcancer"
+  ],
+  "kernel_sources": [],
+  "model_sources": []
+}

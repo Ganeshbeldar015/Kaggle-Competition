@@ -1,0 +1,17 @@
+{
+  "id": "ganeshbeldar/novartis-bc-step8-v3-multiview",
+  "title": "novartis-bc-step8-v3-multiview",
+  "code_file": "novartis_step8_v3_kaggle.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": true,
+  "enable_gpu": false,
+  "enable_tpu": false,
+  "enable_internet": false,
+  "dataset_sources": [],
+  "competition_sources": [
+    "novartis-breastcancer"
+  ],
+  "kernel_sources": [],
+  "model_sources": []
+}
