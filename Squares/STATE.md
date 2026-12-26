@@ -87,18 +87,30 @@ Last updated: 2026-12-26 (Steps 1–5 `/goal` Complete)
 - [x] **Step 2 Research (`RESEARCH.md`, updated `2026-12-26`)**: surveyed DS7, `jlevy/squares`, `GeiserX`, `evand`, `goodpjw2008` `22.04729`, `avazaku/977-squares-the-cost-of-fixing-overlaps`, licence flags (`prvsiyan` CC BY-SA 4.0, `lucifer19` `other`, `joegun` unverified), `Minuii` 404, Kaggle compute limits; disclosed `kaggle competitions pages` CLI did not return full HTML bodies.
 - [x] **Step 3 Mathematical Analysis (`sis-step3-math-analysis`, `18.1s`)**: `48` proven optimal skipped (`31` `k^2`, `9` DS7, `8` follow-up), `952` open; `mean_lock_frac_open = 0.0716`, `498` with known LB gap (`sum_known_lb_gap_score = 0.01768049922631104`); generated disjoint `tune_30` and `holdout_50` (`step3_split_30_50.json`).
 - [x] **Step 4 Method Benchmark (`sis-step4-method-benchmark`, `551.5s`, `tune_30` × `20s/run`)**: `0` wins across all 6 methods against the tight `22.047288` frontier (`a_sa_xy_angle`: `17,241` sweeps, `0` err; `b_lbfgs_shrink`: `36,947` restarts, `0` err; `c_neighbor_transfer`: `1` pre-check `cand_S - S0 = -1.54e-11` on `n=38` infeasible/rejected; `d_structured_starts`: `+0.171..+0.714` above `S0`; `e_polish_slp_slsqp`: `300` `nm_steps`, `0` `lp_steps`, `4` broadcast/alloc errors on `n=18,30,38,40`; `f_hopper_balanced_sqrt`: `18/30` applicable, `81,318` trials, `1` prom on `n=18`, `0` wins).
-  - [ ] `sis-step4-gpu-vs-cpu` (T4 vs 4-CPU Numba benchmark): **QUEUED** on Kaggle as of `2026-12-26 12:34 UTC`.
+  - [x] `sis-step4-gpu-vs-cpu` (Tesla T4 × 2 vs 4-CPU Numba, float64 `batch=32, iters=100`, **`step4_gpu_vs_cpu.json`**):
+    - `n=50`: CPU `0.0708s` (`451.74` traj/s) vs GPU `0.1003s` (`318.99` traj/s) -> **`0.71×`** (CPU faster)
+    - `n=200`: CPU `0.1364s` (`234.59` traj/s) vs GPU `0.1007s` (`317.88` traj/s) -> **`1.36×`**
+    - `n=500`: CPU `0.2727s` (`117.34` traj/s) vs GPU `0.1405s` (`227.82` traj/s) -> **`1.94×`** (raw penalty speed only; CPU exact LP Hopper/SLP still wins on tight basins).
 - [x] **Step 5 Out-of-Sample Holdout Validation (`sis-step5-holdout-validation` v2, `662.3s`)**:
   - v1 failed at 37s with `KeyError: 1058` from `alexchilton/couzo_big.csv`; fixed in v2 with `if n not in SIDE: continue` + `square_id` bounds + filename provenance + separate `pub_post_total` / `prior_own_merge_gain`.
   - Baseline `goodpjw2008`: `22.04728800420211` -> `+9` public merges (`alexchilton` / `jinusun`, verbatim `mpmath.iv` certified) -> **`22.04728792602855`** (`public_merge_gain = 7.817356006967202e-8`).
   - `prior_own_merge_gain = 0.0`, **`own_work_holdout_gain = 0.0`** across `50` disjoint held-out `n` × `3` seeds (`150` jobs, `0` errors, `425,735` Hopper trials: `balanced_sqrt` `272,534` trials / `0` prom / `0` wins; `uniform_loose` `153,201` trials / `1` prom on `n=39 s=303` / `0` wins).
   - Saved verified `22.04728792602855` CSV (`500,501` lines) to `best/current_best.csv` (HOLD submit: `-7.96e-8` vs live LB `< 1e-6` gate).
-- Idea queued for future round (`r13`): Sargis Khachatryan (`avazaku/977-squares-the-cost-of-fixing-overlaps`, `2026-12-26 10:13 UTC`) — **non-monotonic SLP** (follow LP proposals through temporary overlap growth while scoring a separate repaired copy at each step), plus topology-changing search for `k^2+1` roots (`730, 785`, etc.) to close the `0.02675` leader gap.
+- [x] **Phase 4 Round 13 (CPU, `sis-phase4-cpu-r13`, `3037.8s`, `0` errors): WIN (`22.047277255007703`)!!**
+  - Merged latest `goodpjw2008` (`12:35 UTC`, `22.047277255097114`) + `7` from `alexchilton/best_current.csv` + `1` from `jinusun` (`+1.190e-12`).
+  - **Own non-monotonic SLP (`avazaku` method, Phase A, `35` jobs, `4/4` `est_dS > 1e-12` converted = `100%`!)**:
+    - `n=730` (`27^2+1`): `27.509202425658714` (`+7.718e-11`, `a_r006_s20_ad`)
+    - `n=626` (`25^2+1`): `25.51168241371169` (`+1.006e-11`, `a_r002_s24+chain2`)
+    - `n=417`: `20.893937587950848` (`+9.842e-13`, `t_r002_s30`)
+    - Total own gain: **`+8.8220986e-11`** (exact `mpmath.iv` certified after `repr(float)` round-trip).
+  - Phase B (`16` `k^2+1` transfer/del-1/`hop_slp` jobs, `0` errors): `0` wins, `0` cascades.
+  - Beats live LB `60496151` (`22.0472880056`) by **`-1.07506e-5`** (`10.7×` above `1e-6` gate); passed `500,501`-line / `0`-bad-row check; copied to `best/current_best.csv` and submitting (`3/10` today UTC).
+- Fresh public updates seen `2026-12-26 13:29–16:36 UTC` (not yet pulled into `r14`): `alexchilton` (`16:36`), `seddiktrk` (`16:10`), `leoprovorov` (`15:30`), `proamari` (`15:15`), `prvsiyan` (`15:14`, CC BY-SA 4.0 flag), `goodpjw2008` (`14:52`), `alessandrodaldossi` (`14:34`), `jinusun` (`13:29`).
 
 ## Current Best Score
-- **Live submitted LB (`60496151`, `C5` public union)**: **`22.0472880056`** (previous today `60477690`: `22.0478621939`; previous `2026-12-25` `60455864`: `22.0482254929`)
-- **Local verified `best/current_best.csv` (Step 5 v2 public union, `500,501` lines)**: **`22.04728792602855`** (held; `-7.96e-8` vs live LB, below `1e-6` submit gate)
-- Previous local own-work delta (`r11` on `r10`): `-2.56277e-6` (`22.048107284062997`); total `r2..r11` own wins recorded in `provenance.json` / `CREDITS.md`
-- Leader (#1 Valentin Nikotin, `2026-12-26 11:11 UTC`): **`22.0205360909`** (#2 Cats and boxes `22.0205432100`, #3 Tyler Vigen `22.0205445610`, #4 Maika Namuo `22.0207363108`)
-- Gap to leader (from live LB): **`0.0267519147`**
-- Submissions today (`2026-12-26 UTC`): `2 / 10` used (`8` remaining; keep `>=5` in reserve -> up to `3` gated submissions left today)
+- **Live submitted LB (`60496151`, `C5` public union)**: **`22.0472880056`** (pending `r13` upload confirmation for `22.0472772550`)
+- **Local verified `best/current_best.csv` (`r13`, `500,501` lines)**: **`22.047277255007703`** (`-1.07506e-5` vs `60496151`)
+- Previous local own-work delta (`r11` on `r10`): `-2.56277e-6` (`22.048107284062997`); total `r2..r13` own wins recorded in `provenance.json` / `CREDITS.md`
+- Leader (#1 Valentin Nikotin, `2026-12-26 14:22 UTC`): **`22.0205276772`** (#2 Tyler Vigen `22.0205311292`, #3 Cats and boxes `22.0205432100`, #4 `bbarclay6` `22.0207334661`)
+- Gap to leader (from `r13`): **`0.0267495778`**
+- Submissions today (`2026-12-26 UTC`): `2 / 10` confirmed (`r13` uploading as `3 / 10`, leaving `7` remaining / `2` usable under `>=5` reserve)

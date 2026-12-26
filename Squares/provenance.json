@@ -344,6 +344,33 @@
       "method": "Weight-optimized balanced_sqrt Hopper (MU=1e-5, alpha=0.5, floor=0.10, max_bar=18)",
       "kernel": "ganeshbeldar/sis-phase4-cpu-r11",
       "date": "2026-12-26"
+    },
+    {
+      "n": 730,
+      "new_L": 27.509202425658714,
+      "delta_total_score": -7.718e-11,
+      "method": "Non-monotonic dual-copy SLP (a_r006_s20_ad, adapted from avazaku)",
+      "kernel": "ganeshbeldar/sis-phase4-cpu-r13",
+      "verified": "exact mpmath.iv ok after repr(float) round-trip",
+      "date": "2026-12-26"
+    },
+    {
+      "n": 626,
+      "new_L": 25.51168241371169,
+      "delta_total_score": -1.006e-11,
+      "method": "Non-monotonic dual-copy SLP (a_r002_s24+chain2, adapted from avazaku)",
+      "kernel": "ganeshbeldar/sis-phase4-cpu-r13",
+      "verified": "exact mpmath.iv ok after repr(float) round-trip",
+      "date": "2026-12-26"
+    },
+    {
+      "n": 417,
+      "new_L": 20.893937587950848,
+      "delta_total_score": -9.842e-13,
+      "method": "Non-monotonic dual-copy SLP (t_r002_s30, adapted from avazaku)",
+      "kernel": "ganeshbeldar/sis-phase4-cpu-r13",
+      "verified": "exact mpmath.iv ok after repr(float) round-trip",
+      "date": "2026-12-26"
     }
   ]
 }

@@ -76,6 +76,11 @@ This file separates **own work** from **public external data and code**, recordi
   - URL: `https://www.kaggle.com/competitions/squares-in-squares/discussion/772419`
 
 ## Own Work
+- **Phase 4 R13 Non-Monotonic SLP wins (`sis-phase4-cpu-r13`, `+8.822e-11` own delta on `goodpjw2008` `12:35` + `alexchilton`/`jinusun` `22.0472772551`)**:
+  - `n=730` (`27^2+1`): `27.509202425658714` (`+7.718e-11`, `a_r006_s20_ad`)
+  - `n=626` (`25^2+1`): `25.51168241371169` (`+1.006e-11`, `a_r002_s24+chain2`)
+  - `n=417`: `20.893937587950848` (`+9.842e-13`, `t_r002_s30`)
+  - Public merges retained verbatim in `r13`: `goodpjw2008` (`12:35 UTC`, `22.047277255097114`), `7` from `alexchilton/best_current.csv`, `1` from `jinusun` (`+1.190e-12`).
 - **Phase 4 R11 Weight Optimization wins (`sis-phase4-cpu-r11`, `balanced_sqrt` `337×` baseline, `-2.56277e-6` own delta on `r10`)**:
   - `n=689`: `26.7419792521 -> 26.7419172009` (`-2.364e-6`)
   - `n=806`: `28.8407545215 -> 28.8407522857` (`-7.873e-8`)
