@@ -45,6 +45,7 @@ This file separates **own work** from **public external data and code**, recordi
   - Author: Alex Chilton
   - Licence: **Apache 2.0** (compatible)
   - URL: `https://www.kaggle.com/datasets/alexchilton/squares-in-squares-starter-kit`
+  - Usage: `r12` merged `32` sizes from `best_current.csv` (`+0.00081926`); Step 5 v2 merged `9` sizes across `alexchilton` CSVs / `jinusun` (`+7.817e-8`, verbatim `mpmath.iv` certified).
 - **`prvsiyan/a-square-deal-research-to-verified-packings`** & **`prvsiyan/squares-verified-best-of-1105`**
   - Author: `prvsiyan`
   - Licence: Code **Apache 2.0**; dataset `squares-verified-best-of-1105` is **CC BY-SA 4.0** (**FLAG: incompatible ShareAlike for CC BY 4.0 / Apache 2.0 winner terms**)

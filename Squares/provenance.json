@@ -84,6 +84,15 @@
       "license": "Apache 2.0 / CC BY 4.0 (keep NOTICE file)",
       "winner_compatible": true,
       "note": "Not copied yet; if any code/packing is reused, copy NOTICE and retain attribution."
+    },
+    {
+      "id": "alexchilton_starter_kit",
+      "category": "public",
+      "url": "https://www.kaggle.com/datasets/alexchilton/squares-in-squares-starter-kit",
+      "author": "Alex Chilton",
+      "license": "Apache 2.0",
+      "winner_compatible": true,
+      "note": "r12 merged 32 sizes from best_current.csv (+0.00081926); Step 5 v2 merged 9 public sizes across alexchilton CSVs / jinusun (+7.817356e-8) over goodpjw2008 to reach 22.04728792602855 (0 own wins in Step 5 holdout)."
     }
   ],
   "own_improvements": [

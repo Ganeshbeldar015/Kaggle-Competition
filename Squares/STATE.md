@@ -1,6 +1,6 @@
 # Project State: Kaggle `squares-in-squares`
 
-Last updated: 2026-12-25 (Phase 0 -> Phase 1)
+Last updated: 2026-12-26 (Steps 1–5 `/goal` Complete)
 
 ## Compute Rule (IMPORTANT)
 - User instructed: **"not anyhting run on my system use the kaggle cpmpute"**
@@ -79,12 +79,26 @@ Last updated: 2026-12-25 (Phase 0 -> Phase 1)
     - #5 `baseline` (stock `sq_engine.py`): `-7.2594e-9` (`3/4` wins, `prom_rate=0.007%`)
   - Stage B (`balanced_sqrt`, 2×240s on 8 targets) added wins on `689, 806, 977, 976, 853, 414` -> `22.048107284062997`. `tight_eps` below `3e-12`: `0` gains (drop).
   - Note: NOT submitted (live LB `60496151` from `C5` is already **`22.0472880056`**). Merged into `r12`!
-- [ ] **Phase 4 Round 12 (CPU, `sis-phase4-cpu-r12`): RUNNING** — merges `r11` + `goodpjw2008` `22.04729` (CC BY 4.0) + `alexchilton` (Apache 2.0) + `jinusun` (CC BY 4.0), runs `transplant` on fresh donors (`295, 966, 704, 759, 687, ...`), applies **2-phase Curriculum Hopper** (`balanced_sqrt` 60% -> `mu0_focus` 40% with early-exit on stale `promising=0` targets), removes dead `tight_eps`, and cascades L-lift/delete/corner-box!
-- Idea queued for `r13`: Sargis Khachatryan (`avazaku/977-squares-the-cost-of-fixing-overlaps`, `2026-12-26 10:13 UTC`) — **non-monotonic SLP** (follow LP proposals through temporary overlap growth while scoring a separate repaired copy at each step).
+- [x] **Phase 4 Round 12 (CPU, `sis-phase4-cpu-r12`): COMPLETE (`1974.1s`)** — merged `r11` + `alexchilton/best_current.csv` (`32` sizes, `+0.00081926`) + `goodpjw2008` `22.04729` (`13` sizes, `+1.96e-8`) -> `22.047288004201047`. `252,367` `st1` (`balanced_sqrt`, `0` prom) + `124,429` `st2` (`MU=0.0` focus, `17` prom on `n=977`, **`0` wins**) -> `own_wins=0`, `cascades=0`. Re-confirmed `MU=0.0` causes false positives inside Hopper!
+- [x] **Step 1 Baseline & Validator (`sis-step1-baseline-validator` v2, `610.4s`)**:
+  - `grid_baseline_total = 28.937669916550586`; `best_verified_total = 22.047288004201118` (`500,500` rows, `437` grids + `563` non-grid, **`0` rejected** on both `goodpjw2008` `563/563` and `r11` `7/7`).
+  - v1 failed `470/563` because `_PLAIN_DECIMAL` missed exponent `([eE][+-]?\d+)?`; fixed in v2 to match `official_metric.py`.
+  - Confirmed `n=5` raw 17-digit trap (`overlap certified 0,4`) and `n=5` `eps=1e-12` (`ok`, `L=2.7071067811875476`).
+- [x] **Step 2 Research (`RESEARCH.md`, updated `2026-12-26`)**: surveyed DS7, `jlevy/squares`, `GeiserX`, `evand`, `goodpjw2008` `22.04729`, `avazaku/977-squares-the-cost-of-fixing-overlaps`, licence flags (`prvsiyan` CC BY-SA 4.0, `lucifer19` `other`, `joegun` unverified), `Minuii` 404, Kaggle compute limits; disclosed `kaggle competitions pages` CLI did not return full HTML bodies.
+- [x] **Step 3 Mathematical Analysis (`sis-step3-math-analysis`, `18.1s`)**: `48` proven optimal skipped (`31` `k^2`, `9` DS7, `8` follow-up), `952` open; `mean_lock_frac_open = 0.0716`, `498` with known LB gap (`sum_known_lb_gap_score = 0.01768049922631104`); generated disjoint `tune_30` and `holdout_50` (`step3_split_30_50.json`).
+- [x] **Step 4 Method Benchmark (`sis-step4-method-benchmark`, `551.5s`, `tune_30` × `20s/run`)**: `0` wins across all 6 methods against the tight `22.047288` frontier (`a_sa_xy_angle`: `17,241` sweeps, `0` err; `b_lbfgs_shrink`: `36,947` restarts, `0` err; `c_neighbor_transfer`: `1` pre-check `cand_S - S0 = -1.54e-11` on `n=38` infeasible/rejected; `d_structured_starts`: `+0.171..+0.714` above `S0`; `e_polish_slp_slsqp`: `300` `nm_steps`, `0` `lp_steps`, `4` broadcast/alloc errors on `n=18,30,38,40`; `f_hopper_balanced_sqrt`: `18/30` applicable, `81,318` trials, `1` prom on `n=18`, `0` wins).
+  - [ ] `sis-step4-gpu-vs-cpu` (T4 vs 4-CPU Numba benchmark): **QUEUED** on Kaggle as of `2026-12-26 12:34 UTC`.
+- [x] **Step 5 Out-of-Sample Holdout Validation (`sis-step5-holdout-validation` v2, `662.3s`)**:
+  - v1 failed at 37s with `KeyError: 1058` from `alexchilton/couzo_big.csv`; fixed in v2 with `if n not in SIDE: continue` + `square_id` bounds + filename provenance + separate `pub_post_total` / `prior_own_merge_gain`.
+  - Baseline `goodpjw2008`: `22.04728800420211` -> `+9` public merges (`alexchilton` / `jinusun`, verbatim `mpmath.iv` certified) -> **`22.04728792602855`** (`public_merge_gain = 7.817356006967202e-8`).
+  - `prior_own_merge_gain = 0.0`, **`own_work_holdout_gain = 0.0`** across `50` disjoint held-out `n` × `3` seeds (`150` jobs, `0` errors, `425,735` Hopper trials: `balanced_sqrt` `272,534` trials / `0` prom / `0` wins; `uniform_loose` `153,201` trials / `1` prom on `n=39 s=303` / `0` wins).
+  - Saved verified `22.04728792602855` CSV (`500,501` lines) to `best/current_best.csv` (HOLD submit: `-7.96e-8` vs live LB `< 1e-6` gate).
+- Idea queued for future round (`r13`): Sargis Khachatryan (`avazaku/977-squares-the-cost-of-fixing-overlaps`, `2026-12-26 10:13 UTC`) — **non-monotonic SLP** (follow LP proposals through temporary overlap growth while scoring a separate repaired copy at each step), plus topology-changing search for `k^2+1` roots (`730, 785`, etc.) to close the `0.02675` leader gap.
 
 ## Current Best Score
 - **Live submitted LB (`60496151`, `C5` public union)**: **`22.0472880056`** (previous today `60477690`: `22.0478621939`; previous `2026-12-25` `60455864`: `22.0482254929`)
-- Local own-work verified (`r11`): `22.048107284062997` (merging into `r12` on top of `22.04729`)
-- Leader (#1 Valentin Nikotin, `2026-12-26 08:51 UTC`): `22.0205432099` (#2 Cats and boxes `22.0205432100`, #3 Tyler Vigen `22.0205445610`)
-- Gap to leader: **`0.0267447957`**
+- **Local verified `best/current_best.csv` (Step 5 v2 public union, `500,501` lines)**: **`22.04728792602855`** (held; `-7.96e-8` vs live LB, below `1e-6` submit gate)
+- Previous local own-work delta (`r11` on `r10`): `-2.56277e-6` (`22.048107284062997`); total `r2..r11` own wins recorded in `provenance.json` / `CREDITS.md`
+- Leader (#1 Valentin Nikotin, `2026-12-26 11:11 UTC`): **`22.0205360909`** (#2 Cats and boxes `22.0205432100`, #3 Tyler Vigen `22.0205445610`, #4 Maika Namuo `22.0207363108`)
+- Gap to leader (from live LB): **`0.0267519147`**
 - Submissions today (`2026-12-26 UTC`): `2 / 10` used (`8` remaining; keep `>=5` in reserve -> up to `3` gated submissions left today)
