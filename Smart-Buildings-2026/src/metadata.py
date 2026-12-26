@@ -75,6 +75,29 @@ def extract_floor_components(
     grid = np.asarray(zone_map)
     if grid.ndim != 2 or grid.size == 0 or grid.size > 6_000_000:
         return fallback, None, None
+    # Case 1: explicit integer room-ID labels in zone_map (room_N -> pixel == N)
+    room_nums = []
+    for i, z in enumerate(zones):
+        m = re.search(r"(\d+)$", z)
+        room_nums.append(int(m.group(1)) if m else (i + 1))
+    uniq = set(np.unique(grid).tolist())
+    matched = sum(1 for rn in room_nums if rn > 0 and rn in uniq)
+    if matched == n and len(uniq) > 2:
+        label = np.zeros(grid.shape, dtype=np.int32)
+        areas = fallback.copy()
+        room_to_tag: list[tuple[int, int]] = []
+        for i, rn in enumerate(room_nums):
+            mask = grid == rn
+            cnt = int(np.sum(mask))
+            if cnt > 0:
+                tag = i + 1
+                label[mask] = tag
+                areas[i] = max(4.0, cell_area_m2 * cnt)
+                room_to_tag.append((i, tag))
+            else:
+                room_to_tag.append((i, -1))
+        return areas, label, room_to_tag
+    # Case 2: binary floor plan (0 = interior room, non-zero = wall/exterior)
     interior = grid == 0
     rows, cols = grid.shape
     label = np.zeros(grid.shape, dtype=np.int32)

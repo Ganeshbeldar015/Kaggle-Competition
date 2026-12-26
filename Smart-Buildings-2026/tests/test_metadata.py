@@ -76,6 +76,27 @@ class TestMetadata(unittest.TestCase):
         decoded = 0.0 + (float(np.float32(enc_up)) + 1.0) * 20.0 / 2.0
         self.assertGreaterEqual(decoded, val - 1e-9)
 
+    def test_extract_floor_components_both_encodings(self):
+        from src.metadata import extract_floor_components
+        zones = ["VAV_1", "VAV_2", "VAV_10"]
+        # Case 1: explicit integer room-ID map (e.g. room_1=1, room_2=2, room_10=10)
+        zmap_ids = np.zeros((10, 12), dtype=np.int32)
+        zmap_ids[1:5, 1:4] = 1
+        zmap_ids[1:5, 5:8] = 2
+        zmap_ids[6:9, 1:7] = 10
+        areas, lab, rtt = extract_floor_components(zmap_ids, zones, cell_area_m2=0.04)
+        self.assertIsNotNone(lab)
+        self.assertEqual(len(rtt), 3)
+        self.assertAlmostEqual(areas[0], 4.0)  # min clamp 4.0 m^2
+        # Case 2: binary 0-interior map (3 rooms separated by 1s)
+        zmap_bin = np.ones((20, 40), dtype=np.int32)
+        zmap_bin[1:19, 1:11] = 0
+        zmap_bin[1:19, 13:25] = 0
+        zmap_bin[1:19, 27:39] = 0
+        areas2, lab2, _ = extract_floor_components(zmap_bin, zones, cell_area_m2=0.04)
+        self.assertIsNotNone(lab2)
+        self.assertGreater(areas2[2], areas2[0])
+
 
 if __name__ == "__main__":
     unittest.main()
