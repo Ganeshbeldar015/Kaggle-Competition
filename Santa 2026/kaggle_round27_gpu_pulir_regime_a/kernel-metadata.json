@@ -1,0 +1,24 @@
+{
+  "id": "ganeshbeldar/santa-2026-round27-gpu-pulir-regime-a",
+  "title": "santa-2026-round27-gpu-pulir-regime-a",
+  "code_file": "santa2026_round27_pulir.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_tpu": false,
+  "enable_internet": false,
+  "dataset_sources": [
+    "xaxipirulazo/santa-2026-frontier-lineage-bank",
+    "jone520/santa-2026-123731-programs-and-search-source",
+    "alexchilton/santa-2026-rudolph-programs",
+    "ozertuu/santa-2026-sota-portfolio-programs",
+    "goodpjw2008/santa-2026-dag-lns-programs",
+    "georgymamarin/santa-2026-two-program-lineages",
+    "royalacecat/santa-2026-fusion-frontier-data"
+  ],
+  "competition_sources": [
+    "santa-2026"
+  ],
+  "kernel_sources": []
+}
