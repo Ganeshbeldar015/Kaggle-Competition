@@ -195,6 +195,12 @@ def build_panel_configs(
         b_c1 = _generate_rescaled_buildings(data_dir, work_dir / "b_tw1", 6600, 2, "ood_tw1", occ_override=1)
         b_paths = [b_c2[0], b_c2[1], b_c1[0], b_c1[1]]
         weathers = ["minneapolis_1", "fairbanks_3", "minneapolis_2", "denver_1"]
+    elif panel_name == "cmaes_tune_4":
+        # Strictly disjoint OOD-Tune panel for Step 6 Family D (cold shoulder, spring, hot humid, tropical)
+        b_c2 = _generate_rescaled_buildings(data_dir, work_dir / "b_ct2", 7100, 2, "ood_ct2", occ_override=2)
+        b_c1 = _generate_rescaled_buildings(data_dir, work_dir / "b_ct1", 7200, 2, "ood_ct1", occ_override=1)
+        b_paths = [b_c2[0], b_c1[0], b_c2[1], b_c1[1]]
+        weathers = ["minneapolis_8", "minneapolis_3", "atlanta_4", "singapore_2"]
     else:
         raise ValueError(f"Unknown panel: {panel_name}")
 
@@ -202,7 +208,7 @@ def build_panel_configs(
     out: list[tuple[str, str, str]] = []
     if panel_name == "harsh_cold":
         pairs = [(bp, w) for bp in b_paths for w in weathers]
-    elif panel_name in ("confirm_6", "confirm_4_k08", "cap2_winter_4", "true_winter_4"):
+    elif panel_name in ("confirm_6", "confirm_4_k08", "cap2_winter_4", "true_winter_4", "cmaes_tune_4"):
         pairs = list(zip(b_paths, weathers))
     else:
         pairs = []
