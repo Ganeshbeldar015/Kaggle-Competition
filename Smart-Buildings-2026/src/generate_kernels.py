@@ -57,7 +57,11 @@ def main() -> None:
     M16 = {**M8, "mass_w_per_m2k": 16.0}
     B5_P = {"electric_weight": 1.95, "hw_idle": 310.0, "hw_active": 322.0, "mass_w_per_m2k": 8.0, "occ_bayesian_multi": True}
 
-    targets = set(sys.argv[1:]) or {"k04", "k05", "k06", "k07", "k08", "k09", "k10", "k11"}
+    A12 = {**A7, "hw_adaptive": True, "electric_weight": 1.95, "hw_idle": 310.0, "heating_p_polish": True}
+    A13 = {**A12, "mass_w_per_m2k": 5.0, "occ_bayesian_all_temps": True, "occ_max_spread": 0.40}
+    A14 = {**A13, "lead_max_hours": 4.5}
+
+    targets = set(sys.argv[1:]) or {"k04", "k05", "k06", "k07", "k08", "k09", "k10", "k11", "k12"}
 
     if "k04" in targets:
         # k04: Family A progressive isolated ablations on strictly unseen rescaled OOD-Confirm (14 scenarios, 30 days)
@@ -200,6 +204,24 @@ def main() -> None:
         )
         p11 = write_kaggle_kernel(KERNELS / "k11_mass_and_fdm_ab", "sb26-k11-mass-and-fdm-ab", "sb26-k11-mass-and-fdm-ab", code_k11)
         print(f"wrote {p11}")
+
+    if "k12" in targets:
+        # k12: True deep-winter unused panel (-18.3 to -24.4 C mins, k01e-verified) testing hw_adaptive, mass_w=5.0, cold Bayes, lead_max=4.5
+        code_k12 = make_ab_script(
+            modules=mods,
+            panel_names=["true_winter_4"],
+            policies={
+                "A3_base": f"HBDPolicy(building_meta_data, action_spec, params={A3!r})",
+                "A12_hwadapt": f"HBDPolicy(building_meta_data, action_spec, params={A12!r})",
+                "A13_m5_cold": f"HBDPolicy(building_meta_data, action_spec, params={A13!r})",
+                "A14_lead45": f"HBDPolicy(building_meta_data, action_spec, params={A14!r})",
+            },
+            base_policy="A3_base",
+            steps=8640,
+            out_name="k12_true_winter_ab.json",
+        )
+        p12 = write_kaggle_kernel(KERNELS / "k12_true_winter_ab", "sb26-k12-true-winter-ab", "sb26-k12-true-winter-ab", code_k12)
+        print(f"wrote {p12}")
 
 
 if __name__ == "__main__":
