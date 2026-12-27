@@ -120,8 +120,8 @@ class FDMTwinPolicy(HBDPolicy):
         6.5e4,    # 2: interior slab/mass capacity per m^2 floor [J/(m^2 K)]
         5.0,      # 3: room-to-mass coupling conductance per m^2 floor [W/(m^2 K)]
         2.60,     # 4: inter-zone partition U-value [W/(m^2 K)]
-        15.0,     # 5: occupied uniform internal gain [W/m^2]
-        2.5,      # 6: unoccupied standby internal gain [W/m^2]
+        10.0,     # 5: occupied uniform internal gain [W/m^2] (exact config.gin)
+        2.0,      # 6: unoccupied standby internal gain [W/m^2] (10.0 * 0.2)
     ], dtype=np.float64)
 
     THETA_LO = np.array([0.80, 1.5e5, 2.5e4, 4.0, 1.50, 0.0, 0.0], dtype=np.float64)
