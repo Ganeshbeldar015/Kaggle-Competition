@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import pathlib
+import sys
 
 from src.build_kernel import make_ab_script, write_kaggle_kernel
 
@@ -37,54 +38,83 @@ A3 = {
 def main() -> None:
     mods = ["metadata.py", "safety.py", "stats.py", "policy_hbd.py", "policy_fdm_twin.py", "policy_mpc_arx.py", "ab_harness.py"]
 
-    # k04: Family A progressive isolated ablations on strictly unseen rescaled OOD-Confirm (14 scenarios, 30 days)
-    code_k04 = make_ab_script(
-        modules=mods,
-        panel_names=["ood_confirm"],
-        policies={
-            "A0_base": f"HBDPolicy(building_meta_data, action_spec, params={A0!r})",
-            "A1_timing_clamp": f"HBDPolicy(building_meta_data, action_spec, params={A1!r})",
-            "A2_pump_polish": f"HBDPolicy(building_meta_data, action_spec, params={A2!r})",
-            "A3_flush_bayes": f"HBDPolicy(building_meta_data, action_spec, params={A3!r})",
-        },
-        base_policy="A0_base",
-        steps=8640,
-        out_name="k04_ab_family_a.json",
-    )
-    p4 = write_kaggle_kernel(KERNELS / "k04_ab_family_a", "sb26-k04-ab-family-a", "sb26-k04-ab-family-a", code_k04)
-    print(f"wrote {p4}")
+    A4 = {**A3, "electric_weight": 1.95, "hw_idle": 310.0}
+    A5 = {**A4, "hw_active": 350.0}
+    A6 = {**A5, "heating_p_polish": True}
+    B2_P = {"electric_weight": 1.95, "hw_active": 350.0, "hw_idle": 310.0, "heating_p_polish": True}
 
-    # k05: Head-to-head Family A3 vs Family B (FDM Twin) vs Family C (MPC-ARX) on OOD-Confirm + Harsh-Cold
-    code_k05 = make_ab_script(
-        modules=mods,
-        panel_names=["ood_confirm", "harsh_cold"],
-        policies={
-            "A3_hbd_full": f"HBDPolicy(building_meta_data, action_spec, params={A3!r})",
-            "B0_fdm_twin": "FDMTwinPolicy(building_meta_data, action_spec)",
-            "C0_mpc_arx": "MPCARXPolicy(building_meta_data, action_spec)",
-        },
-        base_policy="A3_hbd_full",
-        steps=8640,
-        out_name="k05_ab_families.json",
-    )
-    p5 = write_kaggle_kernel(KERNELS / "k05_ab_families", "sb26-k05-ab-families", "sb26-k05-ab-families", code_k05)
-    print(f"wrote {p5}")
+    targets = set(sys.argv[1:]) or {"k04", "k05", "k06", "k07"}
 
-    # k06: Fast exact-parity (zone_map loaded + BLAS=1) 6-climate unseen benchmark (18 full 30-day runs ~45-60 min)
-    code_k06 = make_ab_script(
-        modules=mods,
-        panel_names=["confirm_6"],
-        policies={
-            "A0_base": f"HBDPolicy(building_meta_data, action_spec, params={A0!r})",
-            "A3_hbd_full": f"HBDPolicy(building_meta_data, action_spec, params={A3!r})",
-            "B1_fdm_twin": "FDMTwinPolicy(building_meta_data, action_spec)",
-        },
-        base_policy="A0_base",
-        steps=8640,
-        out_name="k06_fast_parity_ab.json",
-    )
-    p6 = write_kaggle_kernel(KERNELS / "k06_fast_parity_ab", "sb26-k06-fast-parity-ab", "sb26-k06-fast-parity-ab", code_k06)
-    print(f"wrote {p6}")
+    if "k04" in targets:
+        # k04: Family A progressive isolated ablations on strictly unseen rescaled OOD-Confirm (14 scenarios, 30 days)
+        code_k04 = make_ab_script(
+            modules=mods,
+            panel_names=["ood_confirm"],
+            policies={
+                "A0_base": f"HBDPolicy(building_meta_data, action_spec, params={A0!r})",
+                "A1_timing_clamp": f"HBDPolicy(building_meta_data, action_spec, params={A1!r})",
+                "A2_pump_polish": f"HBDPolicy(building_meta_data, action_spec, params={A2!r})",
+                "A3_flush_bayes": f"HBDPolicy(building_meta_data, action_spec, params={A3!r})",
+            },
+            base_policy="A0_base",
+            steps=8640,
+            out_name="k04_ab_family_a.json",
+        )
+        p4 = write_kaggle_kernel(KERNELS / "k04_ab_family_a", "sb26-k04-ab-family-a", "sb26-k04-ab-family-a", code_k04)
+        print(f"wrote {p4}")
+
+    if "k05" in targets:
+        # k05: Head-to-head Family A3 vs Family B (FDM Twin) vs Family C (MPC-ARX) on OOD-Confirm + Harsh-Cold
+        code_k05 = make_ab_script(
+            modules=mods,
+            panel_names=["ood_confirm", "harsh_cold"],
+            policies={
+                "A3_hbd_full": f"HBDPolicy(building_meta_data, action_spec, params={A3!r})",
+                "B0_fdm_twin": "FDMTwinPolicy(building_meta_data, action_spec)",
+                "C0_mpc_arx": "MPCARXPolicy(building_meta_data, action_spec)",
+            },
+            base_policy="A3_hbd_full",
+            steps=8640,
+            out_name="k05_ab_families.json",
+        )
+        p5 = write_kaggle_kernel(KERNELS / "k05_ab_families", "sb26-k05-ab-families", "sb26-k05-ab-families", code_k05)
+        print(f"wrote {p5}")
+
+    if "k06" in targets:
+        # k06: Fast exact-parity (zone_map loaded + BLAS=1) 6-climate unseen benchmark (18 full 30-day runs ~45-60 min)
+        code_k06 = make_ab_script(
+            modules=mods,
+            panel_names=["confirm_6"],
+            policies={
+                "A0_base": f"HBDPolicy(building_meta_data, action_spec, params={A0!r})",
+                "A3_hbd_full": f"HBDPolicy(building_meta_data, action_spec, params={A3!r})",
+                "B1_fdm_twin": "FDMTwinPolicy(building_meta_data, action_spec)",
+            },
+            base_policy="A0_base",
+            steps=8640,
+            out_name="k06_fast_parity_ab.json",
+        )
+        p6 = write_kaggle_kernel(KERNELS / "k06_fast_parity_ab", "sb26-k06-fast-parity-ab", "sb26-k06-fast-parity-ab", code_k06)
+        print(f"wrote {p6}")
+
+    if "k07" in targets:
+        # k07: Exact config.gin physics upgrades (k01d-verified w_e=1.95, hw_idle=310, hw_active=350, heating_p_polish, FDM 10/2, MPC-ARX)
+        code_k07 = make_ab_script(
+            modules=mods,
+            panel_names=["confirm_6"],
+            policies={
+                "A4_w_idle": f"HBDPolicy(building_meta_data, action_spec, params={A4!r})",
+                "A5_hw350": f"HBDPolicy(building_meta_data, action_spec, params={A5!r})",
+                "A6_ppolish": f"HBDPolicy(building_meta_data, action_spec, params={A6!r})",
+                "B2_fdm_phys": f"FDMTwinPolicy(building_meta_data, action_spec, params={B2_P!r})",
+                "C1_mpc_arx": f"MPCARXPolicy(building_meta_data, action_spec, params={B2_P!r})",
+            },
+            base_policy="A4_w_idle",
+            steps=8640,
+            out_name="k07_physics_upgrades_ab.json",
+        )
+        p7 = write_kaggle_kernel(KERNELS / "k07_physics_upgrades_ab", "sb26-k07-physics-upgrades-ab", "sb26-k07-physics-upgrades-ab", code_k07)
+        print(f"wrote {p7}")
 
 
 if __name__ == "__main__":
