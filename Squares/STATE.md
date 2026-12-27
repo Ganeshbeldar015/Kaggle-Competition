@@ -136,7 +136,7 @@ Last updated: 2026-12-26 (Steps 1–5 `/goal` Complete)
   - Passed `500,501`-line / `bad_rows=0` gate (`-0.000815` vs `60509434`, `815×` above `1e-6` gate); copied to `best/current_best.csv` and uploading as `1/10` on `2026-12-27 UTC`.
 
 ## Current Best Score
-- **Live submitted LB (`60509434`, `r13`, `2026-12-26 16:58:40 UTC`)**: **`22.0472772550`** (`r17` submitted as **`60544764`** at `2026-12-27 07:42:31 UTC`, `PENDING`, expected **`22.0464622752`**)
-- **Local verified `best/current_best.csv` (`r17`, `500,501` lines)**: **`22.04646227519458`** (`-0.00081498` vs `60509434`)
-- Gap to leader (#1 `Valentin Nikotin`, `22.0204690848`, from `r17`): **`0.0259931904`**
+- **Live submitted LB (`60544764`, `r17`, `2026-12-27 07:42:31 UTC`)**: **`22.0464622751`** (`COMPLETE`, exact match to local `22.04646227519458`, diff `< 1e-10`, **`-0.0008149799`** vs `60509434` `22.0472772550`)
+- **Local verified `best/current_best.csv` (`r17`, `500,501` lines)**: **`22.04646227519458`** (synced with live LB)
+- Gap to leader (#1 `Valentin Nikotin`, `22.0204690848`, from `60544764`): **`0.0259931903`**
 - Submissions today (`2026-12-27 UTC`): `1 / 10` used (`9` remaining; `4` usable keeping `>=5` reserve)
