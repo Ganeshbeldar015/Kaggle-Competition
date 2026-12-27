@@ -3,7 +3,7 @@
 Last updated: `2026-12-27`
 
 ## Status Summary
-- **Current Step:** Step 4 **COMPLETE** — live baseline `60520723` (`E001 A0`) scored **Public LB `0.00958`** (`6.0×` better than `pid_water = 0.057872`, scorer latency `~6h 10m`). Step 5 (`A3` confirmed `3/3`, `-2.7%` to `-8.9%` on `k06_v1`) advancing to `E002` submission (`sb26-k03b-submit-a3`) while `k04/k05/k07/k08` finish.
+- **Current Step:** Step 5 (`k04_v1`) **BREAKTHROUGH** — `A3_flush_bayes` beat `A0_base` **`14/0/0` (`-5.95%`, `p_rev=0.0`, `CI=[-0.000259,-0.000139]`, `g=0`)** across all 6 stations on `OOD-Confirm` (`56` runs). `E001 A0` (`60520723`) = **Public LB `0.00958`**. `E002 A3` (`sb26-k03b-submit-a3`) now running on Kaggle. Next breakthrough: `occ_bayesian_multi` for `cap >= 2` (4/6 shipped buildings currently skipped by `occ_bayesian`).
 - **Entered:** Yes (`userHasEntered = True`, `userRank = 0`).
 - **Hard Cutoff:** `2027-01-15 17:59 UTC` (Kaggle API deadline; overview states `23:59 UTC`). Team merger deadline: `2027-01-03 23:59 UTC`.
 - **Compute Rule:** **Kaggle CPU/GPU kernels only.** Zero local simulator rollouts, building generation, CMA-ES, or neural training.
@@ -38,8 +38,8 @@ Last updated: `2026-12-27`
 | `2026-12-27` | `sb26-k01c-meta-probe` v1 | CPU | `config.gin`, `zone_map.npy`, `BLAS=1` speed | `300st=21.9s` | — | — | `COMPLETE` | Caught `cfg_dir` `zone_map` bug + `1.77×` `BLAS=1` speedup |
 | `2026-12-27` | `sb26-k01d-physics-probe` v2 | CPU | `room_dict`, reward rates, `pump.py`, `building_utils.py` | `w_e/w_g=1.948` | — | — | `COMPLETE` | Confirmed `cv2` row-major room match (6/6), `10/2 W/m²` gains |
 | `2026-12-27` | `sb26-k03-submit-baseline` v2 | CPU | Step 4 anchor (`A0` clean `HBDPolicy`) | `atlanta_2 = 0.002696` | **`0.00958`** | `60520723` | `COMPLETE` | `6.0×` better than `pid_water` (`0.057872`), `~6h 10m` scorer |
-| `2026-12-27` | `sb26-k03b-submit-a3` v1 | CPU | `E002 A3_hbd_full` (+ fixed `holiday_safe_lead`) | — | — | — | `QUEUED` | `k06_v1` `3/3` vs `A0` (`-2.7%` to `-8.9%`), blocked by 5-slot cap |
-| `2026-12-27` | `sb26-k04-ab-family-a` v1 | CPU | `A0..A3` on `OOD-Confirm` (`56` runs, *no `zone_map`*) | — | — | — | `RUNNING` | Legacy ref only (ran before `cfg_dir` fix) |
+| `2026-12-27` | `sb26-k03b-submit-a3` v1 | CPU | `E002 A3_hbd_full` (+ fixed `holiday_safe_lead`) | — | — | — | `RUNNING` | Pushed into slot freed by `k04` |
+| `2026-12-27` | `sb26-k04-ab-family-a` v1 | CPU | `A0..A3` on `OOD-Confirm` (`56` runs, *no `zone_map`*) | `A3=0.003140` vs `A0=0.003338` (`-5.95%`, `14/0/0`) | — | — | `COMPLETE` | `24176s`, `p_rev=0.0`, `g=0`, `minT=4.3C`; `cap=2` missed Bayes release! |
 | `2026-12-27` | `sb26-k05-ab-families` v1 | CPU | `A3` vs `B0` vs `C0` (`90` runs, *no `zone_map`*) | — | — | — | `RUNNING` | Legacy ref only (watch `9 h` cap!) |
 | `2026-12-27` | `sb26-k06-fast-parity-ab` v1 | CPU | `A0` vs `A3` vs `B1` (`confirm_6`, `18` runs, `BLAS=1`) | `A3<A0` 3/3 (-2.7 to -8.9%); `B1` 0.00194 vs 0.00092 on `fb_6` | — | — | `ERROR` | Corner-CV bug in `ood_c6_4409/4410`; fixed validator + `twin_bias` + `0.90*rc_rmse` gate |
 | `2026-12-27` | `sb26-k07-physics-upgrades-ab` v1 | CPU | `A4/A5/A6/B2/C1` on `confirm_6` (`30` runs) | — | — | — | `RUNNING` | Expect same corner-CV error on `4409/4410` (~145+ min) |
