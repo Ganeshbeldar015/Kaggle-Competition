@@ -1,0 +1,28 @@
+{
+  "id": "ganeshbeldar/santa-2026-round29-cpu-vsa3-fresh",
+  "title": "santa-2026-round29-cpu-vsa3-fresh",
+  "code_file": "santa2026_round29_vsa3.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": false,
+  "enable_tpu": false,
+  "enable_internet": false,
+  "dataset_sources": [
+    "alexchilton/santa-2026-rudolph-programs",
+    "ozertuu/santa-2026-sota-portfolio-programs",
+    "goodpjw2008/santa-2026-dag-lns-programs",
+    "georgymamarin/santa-2026-two-program-lineages",
+    "xaxipirulazo/santa-2026-frontier-lineage-bank",
+    "ghazarosbarseghyan91/santa-2026-program-pool",
+    "jone520/santa-2026-123731-programs-and-search-source"
+  ],
+  "competition_sources": [
+    "santa-2026"
+  ],
+  "kernel_sources": [
+    "ganeshbeldar/santa-2026-round26-gpu-pulir-gaps",
+    "ganeshbeldar/santa-2026-round27-gpu-pulir-regime-a",
+    "ganeshbeldar/santa-2026-round28-cpu-pulir-splice"
+  ]
+}
