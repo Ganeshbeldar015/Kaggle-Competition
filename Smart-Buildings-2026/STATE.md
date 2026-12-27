@@ -40,4 +40,5 @@ Last updated: `2026-12-27`
 | `2026-12-27` | `sb26-k03-submit-baseline` v2 | CPU | Step 4 anchor (`A0` clean `HBDPolicy`) | `atlanta_2 = 0.002696` | Pending | `60520723` | `PENDING` | `9.1×` better than live `pid_water` (`0.02458`) |
 | `2026-12-27` | `sb26-k04-ab-family-a` v1 | CPU | `A0..A3` on `OOD-Confirm` (`56` runs, *no `zone_map`*) | — | — | — | `RUNNING` | Legacy ref only (ran before `cfg_dir` fix) |
 | `2026-12-27` | `sb26-k05-ab-families` v1 | CPU | `A3` vs `B0` vs `C0` (`90` runs, *no `zone_map`*) | — | — | — | `RUNNING` | Legacy ref only (watch `9 h` cap!) |
-| `2026-12-27` | `sb26-k06-fast-parity-ab` v1 | CPU | `A0` vs `A3` vs `B1` (`confirm_6`, `18` runs, `BLAS=1`) | — | — | — | `RUNNING` | Real `zone_map` + exact `config.gin` priors |
+| `2026-12-27` | `sb26-k06-fast-parity-ab` v1 | CPU | `A0` vs `A3` vs `B1` (`confirm_6`, `18` runs, `BLAS=1`) | `A3<A0` 3/3 (-2.7 to -8.9%); `B1` 0.00194 vs 0.00092 on `fb_6` | — | — | `ERROR` | Corner-CV bug in `ood_c6_4409/4410`; fixed validator + `twin_bias` + `0.90*rc_rmse` gate |
+| `2026-12-27` | `sb26-k07-physics-upgrades-ab` v1 | CPU | `A4/A5/A6/B2/C1` on `confirm_6` (`30` runs) | — | — | — | `RUNNING` | Expect same corner-CV error on `4409/4410` (~115 min) |
