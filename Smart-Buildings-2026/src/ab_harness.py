@@ -263,7 +263,7 @@ def run_ab_suite(
 ) -> dict[str, Any]:
     """Run all policies across all panels in parallel spawn workers and compute paired stats."""
     t_start = time.time()
-    work_dir = pathlib.Path("/kaggle/working/_ood_work")
+    work_dir = pathlib.Path(tempfile.gettempdir()) / "_ood_work"  # keep 100 MB .npy maps out of Kaggle output downloads
     work_dir.mkdir(parents=True, exist_ok=True)
     workers = max_workers or min(4, os.cpu_count() or 2)
     ctx = mp.get_context("spawn")

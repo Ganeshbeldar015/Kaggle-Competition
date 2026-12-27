@@ -88,6 +88,8 @@ class HBDPolicy:
         "occ_release_warm": 10.0,
         "occ_vote_exclude_released": False,
         "occ_bayes_odds": 1000.0,
+        "occ_bayesian_multi": False,  # Exact per-zone seat-count posterior for cap >= 2 buildings
+        "occ_bayesian_all_temps": False,  # Allow Bayesian release below -5 C (cold-weather ablation)
         "climate_regime": None,       # Optional {"threshold_c": -16.0, "hysteresis_k": 4.0, "cold": {...}, "mild": {...}}
     }
 
@@ -146,6 +148,7 @@ class HBDPolicy:
         self.departures = np.zeros(n, dtype=np.int32)
         self.released = np.zeros(n, dtype=bool)
         self.seat_occ_prob = np.ones(n, dtype=np.float64)
+        self.seat_dist: np.ndarray | None = None
         self.peak = 0.0
         self.leaving = False
         self.day_off = False
@@ -239,6 +242,7 @@ class HBDPolicy:
             self.departures[:] = 0
             self.released[:] = False
             self.seat_occ_prob[:] = 1.0
+            self.seat_dist = None
             self.leaving = False
             self.day_off = False
             return
@@ -250,6 +254,7 @@ class HBDPolicy:
             self.day_off = True
             self.released[:] = False
             self.seat_occ_prob[:] = 1.0
+            self.seat_dist = None
         if change < 0.0:
             self.leaving = True
             self.stats["departures_seen"] = int(self.stats["departures_seen"]) + int(round(-change))
@@ -301,19 +306,34 @@ class HBDPolicy:
                 strict_ok = False
                 break
         cap = self._capacity()
+        if cfg["occ_bayesian_multi"] and cap >= 2 and (self.seat_dist is None or self.seat_dist.shape[1] != cap + 1):
+            sd = np.zeros((self.nz, cap + 1), dtype=np.float64)
+            rem = np.clip(cap - self.departures, 0, cap)
+            sd[np.arange(self.nz), rem] = 1.0
+            self.seat_dist = sd
+
         if strict_ok and int(credit.sum()) == moved and not np.any(self.departures + credit > cap):
             self.departures += credit
             self.stats["departures_credited"] = int(self.stats["departures_credited"]) + moved
+            if self.seat_dist is not None:
+                for z in np.flatnonzero(credit > 0):
+                    d_z = int(credit[z])
+                    shifted = np.zeros(cap + 1, dtype=np.float64)
+                    shifted[: cap + 1 - d_z] = self.seat_dist[z, d_z:]
+                    s_tot = float(shifted.sum())
+                    self.seat_dist[z] = shifted / s_tot if s_tot > 1e-12 else np.eye(1, cap + 1, 0)[0]
             new_rel = self.departures >= cap
             self.released |= new_rel
             self.seat_occ_prob[new_rel] = 0.0
             return
 
-        # Optional mild-weather single-seat Bayesian odds release + clear multi-departure rule
-        if not cfg["occ_bayesian"] or cap != 1:
+        # Optional Bayesian odds release (cap == 1, or generalized seat-count posterior when occ_bayesian_multi)
+        if not cfg["occ_bayesian"]:
+            return
+        if cap != 1 and not cfg["occ_bayesian_multi"]:
             return
         is_mild = self.outside_ema is not None and self.outside_ema > 268.15  # > -5 C
-        if not is_mild:
+        if not (is_mild or cfg["occ_bayesian_all_temps"]):
             return
         alive = np.flatnonzero(~self.released)
         if alive.size <= moved:
@@ -325,12 +345,54 @@ class HBDPolicy:
             top_k = ord_idx[-moved:]
             cutoff = float(vals[ord_idx[-moved - 1]])
             if float(np.min(vals[top_k])) > max(0.75, 3.0 * max(cutoff, 0.0)) and float(np.max(vals[top_k])) < 1.8:
-                self.departures[alive[top_k]] = 1
-                self.released[alive[top_k]] = True
-                self.seat_occ_prob[alive[top_k]] = 0.0
-                self.stats["departures_credited"] = int(self.stats["departures_credited"]) + moved
+                targets = alive[top_k]
+                if cap == 1:
+                    self.departures[targets] = 1
+                    self.released[targets] = True
+                    self.seat_occ_prob[targets] = 0.0
+                    self.stats["departures_credited"] = int(self.stats["departures_credited"]) + moved
+                elif self.seat_dist is not None:
+                    self.departures[targets] = np.minimum(self.departures[targets] + 1, cap)
+                    for z in targets:
+                        shifted = np.zeros(cap + 1, dtype=np.float64)
+                        shifted[:cap] = self.seat_dist[z, 1:]
+                        s_tot = float(shifted.sum())
+                        self.seat_dist[z] = shifted / s_tot if s_tot > 1e-12 else np.eye(1, cap + 1, 0)[0]
+                    new_rel = (self.departures >= cap) | (self.seat_dist[:, 0] > 1.0 - 1.0 / max(cfg["occ_bayes_odds"], 2.0))
+                    new_rel &= ~self.released
+                    if int(self.released.sum() + new_rel.sum()) < self.nz:
+                        self.released |= new_rel
+                    self.stats["departures_credited"] = int(self.stats["departures_credited"]) + moved
             return
-        # Single departure: soft Bayesian update weighted by seat occupancy probability
+        # Single departure: generalized seat-count Bayesian filter for cap >= 2
+        if cap >= 2 and self.seat_dist is not None:
+            s = max(sigma_p, 0.08)
+            counts_vec = np.arange(cap + 1, dtype=np.float64)
+            exp_occ = self.seat_dist[alive] @ counts_vec
+            ll = -0.5 * ((people[alive] - 1.0) / s) ** 2
+            ll -= np.max(ll)
+            w = np.maximum(exp_occ, 0.0) * np.exp(ll)
+            w_sum = float(np.sum(w))
+            if w_sum > 1e-12:
+                post_leave = w / w_sum
+                for idx_a, z in enumerate(alive):
+                    q = float(post_leave[idx_a])
+                    ec = float(exp_occ[idx_a])
+                    if q < 1e-9 or ec < 1e-9:
+                        continue
+                    leave_dist = np.zeros(cap + 1, dtype=np.float64)
+                    leave_dist[:cap] = (counts_vec[1:] * self.seat_dist[z, 1:]) / ec
+                    updated = (1.0 - q) * self.seat_dist[z] + q * leave_dist
+                    self.seat_dist[z] = updated / max(float(updated.sum()), 1e-12)
+                odds_need = cfg["occ_bayes_odds"] * max(1.0, 10.0 / max(1.0, count))
+                thresh_empty = 1.0 - 1.0 / (1.0 + odds_need)
+                rel_idx = alive[self.seat_dist[alive, 0] > thresh_empty]
+                if rel_idx.size > 0 and (int(self.released.sum()) + rel_idx.size) < self.nz:
+                    self.released[rel_idx] = True
+                    self.departures[rel_idx] = cap
+                    self.stats["departures_credited"] = int(self.stats["departures_credited"]) + int(rel_idx.size)
+            return
+        # Single departure (cap == 1): soft Bayesian update weighted by seat occupancy probability
         s = max(sigma_p, 0.08)
         ll = -0.5 * ((people[alive] - 1.0) / s) ** 2
         ll -= np.max(ll)

@@ -94,6 +94,31 @@ class TestSafetyAndStats(unittest.TestCase):
         self.assertEqual(r_pol["miss"], 0.0)
         self.assertLessEqual(r_pol["pressure"], r_base["pressure"])
 
+    def test_occ_bayesian_multi_cap2_conservation_and_release(self):
+        meta = _sample_meta(reverse_keys=False)
+        pol = HBDPolicy(meta, params={"occ_bayesian": True, "occ_bayesian_multi": True, "occ_min_samples": 1, "occ_bayes_odds": 20.0})
+        pol.outside_ema = 285.0  # mild weather
+        pol.samples = [1.0, 1.0, 1.0]
+        pol.peak = 6.0  # 3 zones * 2 seats
+        pol.count_2, pol.count_1 = 6.0, 5.0
+        pol.sensitivity = np.ones(3)
+        pol.innovation = np.array([-70.0, 0.0, 0.0])  # clear departure in zone 0
+        obs = np.zeros(len(meta["observation_field_names"]), dtype=np.float32)
+        obs[7] = 5.0
+        # Bypass strict match slightly so Bayesian filter handles departure 1 (1.58 > hi1=1.50, tol>0.42)
+        pol.innovation = np.array([-70.0 * 1.55, 0.0, 0.0])
+        pol._sense(obs)
+        self.assertFalse(pol.released[0])  # still 1 seat left
+        self.assertAlmostEqual(float((pol.seat_dist @ np.arange(3)).sum()), 5.0, places=5)
+        # Second departure in zone 0 -> should now cross empty threshold and release
+        pol.count_2, pol.count_1 = 5.0, 4.0
+        pol.innovation = np.array([-70.0 * 1.55, 0.0, 0.0])
+        obs[7] = 4.0
+        pol._sense(obs)
+        self.assertTrue(pol.released[0])
+        self.assertFalse(pol.released[1])
+        self.assertFalse(pol.released[2])
+
 
 if __name__ == "__main__":
     unittest.main()
