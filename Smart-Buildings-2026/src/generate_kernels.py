@@ -47,7 +47,12 @@ def main() -> None:
     A8 = {**A7, "occ_bayesian_all_temps": True}
     A9 = {**A8, "electric_weight": 1.95, "hw_idle": 310.0, "hw_active": 350.0, "heating_p_polish": True}
 
-    targets = set(sys.argv[1:]) or {"k04", "k05", "k06", "k07", "k08", "k09"}
+    A10_314 = {**A7, "electric_weight": 1.95, "hw_idle": 310.0, "hw_active": 314.0, "heating_p_polish": True}
+    A10_322 = {**A10_314, "hw_active": 322.0}
+    A10_332 = {**A10_314, "hw_active": 332.0}
+    B4_P = {"electric_weight": 1.95, "hw_idle": 310.0, "hw_active": 322.0, "heating_p_polish": True, "occ_bayesian_multi": True}
+
+    targets = set(sys.argv[1:]) or {"k04", "k05", "k06", "k07", "k08", "k09", "k10"}
 
     if "k04" in targets:
         # k04: Family A progressive isolated ablations on strictly unseen rescaled OOD-Confirm (14 scenarios, 30 days)
@@ -154,6 +159,24 @@ def main() -> None:
         )
         p9 = write_kaggle_kernel(KERNELS / "k09_cap2_and_cold_ab", "sb26-k09-cap2-and-cold-ab", "sb26-k09-cap2-and-cold-ab", code_k09)
         print(f"wrote {p9}")
+
+    if "k10" in targets:
+        # k10: hw_active sweep (314 vs 322 vs 332; 350 rejected 0/4 in k07) + gated FDMTwin B4 on cap2_winter_4
+        code_k10 = make_ab_script(
+            modules=mods,
+            panel_names=["cap2_winter_4"],
+            policies={
+                "A10_hw314": f"HBDPolicy(building_meta_data, action_spec, params={A10_314!r})",
+                "A10_hw322": f"HBDPolicy(building_meta_data, action_spec, params={A10_322!r})",
+                "A10_hw332": f"HBDPolicy(building_meta_data, action_spec, params={A10_332!r})",
+                "B4_fdm_322": f"FDMTwinPolicy(building_meta_data, action_spec, params={B4_P!r})",
+            },
+            base_policy="A10_hw322",
+            steps=8640,
+            out_name="k10_hw_and_fdm_ab.json",
+        )
+        p10 = write_kaggle_kernel(KERNELS / "k10_hw_and_fdm_ab", "sb26-k10-hw-and-fdm-ab", "sb26-k10-hw-and-fdm-ab", code_k10)
+        print(f"wrote {p10}")
 
 
 if __name__ == "__main__":
