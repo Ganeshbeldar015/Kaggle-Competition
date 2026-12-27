@@ -55,6 +55,7 @@ class HBDPolicy:
         "hw_active": 332.0,
         "hw_idle": 310.0,
         "hw_boost": 350.0,
+        "hw_adaptive": False,         # Scale active boiler setpoint with outside_ema (312..338 K)
         "empty_confirm_hours": 1.0,
         "lead_base_hours": 0.20,
         "lead_hours_per_k": 0.11,
@@ -793,7 +794,12 @@ class HBDPolicy:
                 self.boost_until = self.k + 36
             target = cfg["hw_idle"]
             if self.heat_clock < 24:
-                target = cfg["hw_boost"] if self.k < self.boost_until else cfg["hw_active"]
+                active_t = (
+                    float(np.clip(332.0 - 0.9 * (self.outside_ema - 270.0), 312.0, 338.0))
+                    if cfg["hw_adaptive"] and self.outside_ema is not None
+                    else cfg["hw_active"]
+                )
+                target = cfg["hw_boost"] if self.k < self.boost_until else active_t
             continuous[self.water_slot[0]] = encode_action(self.act_norm, "supply_water_temperature_setpoint", target, 310.0, 350.0)
 
         # Record delivered heat (conservative floor respecting valve/discharge caps)
