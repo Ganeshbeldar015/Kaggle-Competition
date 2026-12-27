@@ -1607,7 +1607,8 @@ for c in cfgs:
     meta = ev.create_building_meta_data(env, c)
     zones = sorted(meta["zone_action_indices"].keys(), key=natural_key)
     areas, label_map, r2t = extract_floor_components(meta["zone_map"], zones)
-    rdict = env.building.room_dict
+    sim = env.building.simulator
+    rdict = sim.building.room_dict
     exact_area_matches = 0
     exact_coord_matches = 0
     mismatches = []
@@ -1628,14 +1629,13 @@ for c in cfgs:
             mismatches.append({"zone": z, "true_area": round(true_area, 2), "pred_area": round(pred_area, 2), "tag": tag, "coord_ok": coord_ok})
     # Check AHU max_air_flow_rate & zone counts
     ahu_info = {}
-    ah = env.building.simulator._hvac.air_handler
+    ah = sim._hvac.air_handler
     ahus = ah.ahus if hasattr(ah, "ahus") else [ah]
     for a in ahus:
-        zs = env.building.simulator._hvac.get_zones_for_ahu(a.device_id()) if hasattr(env.building.simulator._hvac, "get_zones_for_ahu") else []
         ahu_info[a.device_id()] = {"max_flow": float(a.max_air_flow_rate), "cop": float(getattr(a, "_cooling_cop", -1.0))}
     # Compute ext/adj lengths & check boiler tank params
     ext_len, adj_len = extract_floor_topology(label_map, r2t, len(zones), areas)
-    hs = env.building.simulator._hvac.hot_water_system._heat_source
+    hs = sim._hvac.hot_water_system._heat_source
     # True exterior/adj counts from env.building._exterior_walls / room_dict
     topo_check[bname] = {
         "n_zones": len(zones),
@@ -1656,48 +1656,51 @@ for c in cfgs:
             "insul_t": float(getattr(hs, "_insulation_thickness", -1)),
             "conv_h": float(getattr(hs, "_convection_coefficient", -1)),
         },
-        "int_gain_w_m2": float(getattr(env.building.simulator, "_internal_gain_w_per_m2", -1)),
-        "int_gain_standby": float(getattr(env.building.simulator, "_internal_gain_standby_fraction", -1)),
-        "occ_sens_w": float(getattr(env.building.simulator, "_occupant_sensible_heat_w", -1)),
+        "int_gain_w_m2": float(getattr(sim, "_internal_gain_w_per_m2", -1)),
+        "int_gain_standby": float(getattr(sim, "_internal_gain_standby_fraction", -1)),
+        "occ_sens_w": float(getattr(sim, "_occupant_sensible_heat_w", -1)),
     }
 out["topo_check"] = topo_check
 
 # Also compute actual reward marginal elec/gas ratio from config!
 gin.clear_config()
 env0 = ev.load_hybrid_environment(str(cfgs[0] / "config.gin"))
-rf = env0._reward_function
-out["reward_meta"] = rf.json_metadata if hasattr(rf, "json_metadata") else {}
-ts0 = env0.building.simulator.current_timestamp
-ts1 = ts0 + __import__("pandas").Timedelta(300, unit="s")
-elec_cost_1k = float(rf._electricity_energy_cost.cost(ts0, ts1, 1000.0))
-elec_carb_1k = float(rf._electricity_energy_cost.carbon(ts0, ts1, 1000.0))
-gas_cost_1k = float(rf._natural_gas_energy_cost.cost(ts0, ts1, 1000.0))
-gas_carb_1k = float(rf._natural_gas_energy_cost.carbon(ts0, ts1, 1000.0))
-max_ec = float(rf._electricity_energy_cost.cost(ts0, ts1, rf._max_electricity_rate))
-max_gc = float(rf._natural_gas_energy_cost.cost(ts0, ts1, rf._max_natural_gas_rate))
-max_ecb = float(rf._electricity_energy_cost.carbon(ts0, ts1, rf._max_electricity_rate))
-max_gcb = float(rf._natural_gas_energy_cost.carbon(ts0, ts1, rf._max_natural_gas_rate))
-out["reward_rates"] = {
-    "elec_cost_per_kw": elec_cost_1k, "elec_carb_per_kw": elec_carb_1k,
-    "gas_cost_per_kw": gas_cost_1k, "gas_carb_per_kw": gas_carb_1k,
-    "max_ec": max_ec, "max_gc": max_gc, "max_ecb": max_ecb, "max_gcb": max_gcb,
-    "marginal_elec_w_per_loss": 0.2 * (elec_cost_1k / (max_ec + max_gc) + elec_carb_1k / (max_ecb + max_gcb)),
-    "marginal_gas_w_per_loss": 0.2 * (gas_cost_1k / (max_ec + max_gc) + gas_carb_1k / (max_ecb + max_gcb)),
-}
-out["reward_rates"]["elec_over_gas_weight"] = (
-    out["reward_rates"]["marginal_elec_w_per_loss"] / max(1e-18, out["reward_rates"]["marginal_gas_w_per_loss"])
-)
-# Sample electricity prices across 24 hours to check TOU
-tou = []
-for h in range(24):
-    t_a = ts0.normalize() + __import__("pandas").Timedelta(hours=h)
-    t_b = t_a + __import__("pandas").Timedelta(300, unit="s")
-    tou.append({"h": h, "ec": float(rf._electricity_energy_cost.cost(t_a, t_b, 1000.0)), "ecarb": float(rf._electricity_energy_cost.carbon(t_a, t_b, 1000.0)), "gc": float(rf._natural_gas_energy_cost.cost(t_a, t_b, 1000.0))})
-out["tou_24h"] = tou
+rf = getattr(env0, "_reward_function", None) or getattr(env0.building, "reward_function", None) or getattr(env0.building, "_reward_function", None) or getattr(env0, "reward_function", None)
+if rf is None:
+    out["env_attrs"] = [k for k in dir(env0) if not k.startswith("__")]
+    out["bldg_attrs"] = [k for k in dir(env0.building) if not k.startswith("__")]
+else:
+    out["reward_meta"] = rf.json_metadata if hasattr(rf, "json_metadata") else {}
+    ts0 = env0.building.simulator.current_timestamp
+    ts1 = ts0 + __import__("pandas").Timedelta(300, unit="s")
+    elec_cost_1k = float(rf._electricity_energy_cost.cost(ts0, ts1, 1000.0))
+    elec_carb_1k = float(rf._electricity_energy_cost.carbon(ts0, ts1, 1000.0))
+    gas_cost_1k = float(rf._natural_gas_energy_cost.cost(ts0, ts1, 1000.0))
+    gas_carb_1k = float(rf._natural_gas_energy_cost.carbon(ts0, ts1, 1000.0))
+    max_ec = float(rf._electricity_energy_cost.cost(ts0, ts1, rf._max_electricity_rate))
+    max_gc = float(rf._natural_gas_energy_cost.cost(ts0, ts1, rf._max_natural_gas_rate))
+    max_ecb = float(rf._electricity_energy_cost.carbon(ts0, ts1, rf._max_electricity_rate))
+    max_gcb = float(rf._natural_gas_energy_cost.carbon(ts0, ts1, rf._max_natural_gas_rate))
+    out["reward_rates"] = {
+        "elec_cost_per_kw": elec_cost_1k, "elec_carb_per_kw": elec_carb_1k,
+        "gas_cost_per_kw": gas_cost_1k, "gas_carb_per_kw": gas_carb_1k,
+        "max_ec": max_ec, "max_gc": max_gc, "max_ecb": max_ecb, "max_gcb": max_gcb,
+        "marginal_elec_w_per_loss": 0.2 * (elec_cost_1k / (max_ec + max_gc) + elec_carb_1k / (max_ecb + max_gcb)),
+        "marginal_gas_w_per_loss": 0.2 * (gas_cost_1k / (max_ec + max_gc) + gas_carb_1k / (max_ecb + max_gcb)),
+    }
+    out["reward_rates"]["elec_over_gas_weight"] = (
+        out["reward_rates"]["marginal_elec_w_per_loss"] / max(1e-18, out["reward_rates"]["marginal_gas_w_per_loss"])
+    )
+    tou = []
+    for h in range(24):
+        t_a = ts0.normalize() + __import__("pandas").Timedelta(hours=h)
+        t_b = t_a + __import__("pandas").Timedelta(300, unit="s")
+        tou.append({"h": h, "ec": float(rf._electricity_energy_cost.cost(t_a, t_b, 1000.0)), "ecarb": float(rf._electricity_energy_cost.carbon(t_a, t_b, 1000.0)), "gc": float(rf._natural_gas_energy_cost.cost(t_a, t_b, 1000.0))})
+    out["tou_24h"] = tou
 
 # Save
 out_path = pathlib.Path("/kaggle/working/k01d_physics_probe.json")
 out_path.write_text(json.dumps(out, indent=2), encoding="utf-8")
 print("WROTE", out_path, "bytes=", out_path.stat().st_size)
-print("ELEC_OVER_GAS_WEIGHT=", out["reward_rates"]["elec_over_gas_weight"])
+print("ELEC_OVER_GAS_WEIGHT=", out.get("reward_rates", {}).get("elec_over_gas_weight"))
 print("TOPO_SUMMARY=", {k: (v["exact_area_matches"], v["exact_coord_matches"], v["n_zones"], v["has_label_map"]) for k, v in topo_check.items()})
