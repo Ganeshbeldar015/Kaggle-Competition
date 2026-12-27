@@ -1,0 +1,32 @@
+{
+  "id": "ganeshbeldar/santa-2026-round44-cpu-splice-v30",
+  "title": "santa-2026-round44-cpu-splice-v30",
+  "code_file": "santa2026_round44_splice_v30.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": false,
+  "enable_tpu": false,
+  "enable_internet": false,
+  "dataset_sources": [
+    "jone520/santa-2026-123731-programs-and-search-source",
+    "alexchilton/santa-2026-rudolph-programs",
+    "ozertuu/santa-2026-sota-portfolio-programs",
+    "liyouyi/santa-2026-five-shorter-programs",
+    "goodpjw2008/santa-2026-dag-lns-programs",
+    "georgymamarin/santa-2026-two-program-lineages",
+    "zhurunda/santa-2026-verified-frontier-programs"
+  ],
+  "competition_sources": [
+    "santa-2026"
+  ],
+  "kernel_sources": [
+    "ganeshbeldar/santa-2026-round26-gpu-pulir-gaps",
+    "ganeshbeldar/santa-2026-round27-gpu-pulir-regime-a",
+    "ganeshbeldar/santa-2026-round28-cpu-pulir-splice",
+    "ganeshbeldar/santa-2026-round32-gpu-pulir-v21",
+    "ganeshbeldar/santa-2026-round35-gpu-pulir-v22",
+    "ganeshbeldar/santa-2026-round37-gpu-pulir-v24-gaps",
+    "ganeshbeldar/santa-2026-round39-gpu-pulir-v27"
+  ]
+}
