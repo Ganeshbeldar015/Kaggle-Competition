@@ -1,0 +1,26 @@
+{
+  "id": "ganeshbeldar/santa-2026-round34-cpu-triwalk-deep",
+  "title": "santa-2026-round34-cpu-triwalk-deep",
+  "code_file": "santa2026_round34_triwalk_deep.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": false,
+  "enable_tpu": false,
+  "enable_internet": false,
+  "dataset_sources": [
+    "goodpjw2008/santa-2026-dag-lns-programs",
+    "alexchilton/santa-2026-rudolph-programs",
+    "georgymamarin/santa-2026-two-program-lineages",
+    "ozertuu/santa-2026-sota-portfolio-programs",
+    "royalacecat/santa-2026-fusion-frontier-data",
+    "prvsiyan/santa-is-not-happy-programs",
+    "viktorbarbarich/santa-2026-value-graph-lns-programs"
+  ],
+  "competition_sources": [
+    "santa-2026"
+  ],
+  "kernel_sources": [
+    "ganeshbeldar/santa-2026-round28-cpu-pulir-splice"
+  ]
+}

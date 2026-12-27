@@ -1,0 +1,28 @@
+{
+  "id": "ganeshbeldar/santa-2026-round33-cpu-triwalk-v21",
+  "title": "santa-2026-round33-cpu-triwalk-v21",
+  "code_file": "santa2026_round33_triwalk.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": false,
+  "enable_tpu": false,
+  "enable_internet": false,
+  "dataset_sources": [
+    "jone520/santa-2026-123731-programs-and-search-source",
+    "goodpjw2008/santa-2026-dag-lns-programs",
+    "alexchilton/santa-2026-rudolph-programs",
+    "georgymamarin/santa-2026-two-program-lineages",
+    "ozertuu/santa-2026-sota-portfolio-programs",
+    "royalacecat/santa-2026-fusion-frontier-data",
+    "prvsiyan/santa-is-not-happy-programs"
+  ],
+  "competition_sources": [
+    "santa-2026"
+  ],
+  "kernel_sources": [
+    "ganeshbeldar/santa-2026-round26-gpu-pulir-gaps",
+    "ganeshbeldar/santa-2026-round27-gpu-pulir-regime-a",
+    "ganeshbeldar/santa-2026-round28-cpu-pulir-splice"
+  ]
+}
