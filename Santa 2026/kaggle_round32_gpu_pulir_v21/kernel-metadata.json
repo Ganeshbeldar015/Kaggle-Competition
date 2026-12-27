@@ -1,0 +1,26 @@
+{
+  "id": "ganeshbeldar/santa-2026-round32-gpu-pulir-v21",
+  "title": "santa-2026-round32-gpu-pulir-v21",
+  "code_file": "santa2026_round32_pulir.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_tpu": false,
+  "enable_internet": false,
+  "dataset_sources": [
+    "xaxipirulazo/santa-2026-frontier-lineage-bank",
+    "alexchilton/santa-2026-rudolph-programs",
+    "georgymamarin/santa-2026-two-program-lineages",
+    "goodpjw2008/santa-2026-dag-lns-programs",
+    "ozertuu/santa-2026-sota-portfolio-programs",
+    "royalacecat/santa-2026-fusion-frontier-data",
+    "prvsiyan/santa-is-not-happy-programs"
+  ],
+  "competition_sources": [
+    "santa-2026"
+  ],
+  "kernel_sources": [
+    "ganeshbeldar/santa-2026-round28-cpu-pulir-splice"
+  ]
+}
