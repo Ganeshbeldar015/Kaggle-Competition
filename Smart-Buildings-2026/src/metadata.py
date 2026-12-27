@@ -198,7 +198,10 @@ def parse_building_meta(building_meta_data: Mapping[str, Any]) -> dict[str, Any]
         pressure_slot = [int(ahu_actions[a].get("supply_air_static_pressure_setpoint", pressure_slot[i])) for i, a in enumerate(ahus)]
         recirc_slot = [int(ahu_actions[a].get("recirculation_percentage_command", recirc_slot[i])) for i, a in enumerate(ahus)]
 
-    areas, label_map, room_to_tag = extract_floor_components(meta.get("zone_map"), zones)
+    zmap = meta.get("zone_map")
+    if zmap is None:
+        zmap = meta.get("floor_plan")
+    areas, label_map, room_to_tag = extract_floor_components(zmap, zones)
     return {
         "n_continuous": int(meta["n_continuous_action"]),
         "n_discrete": int(meta["n_discrete_action"]),

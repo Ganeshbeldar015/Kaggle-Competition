@@ -124,14 +124,18 @@ def build_panel_configs(
     elif panel_name == "harsh_cold":
         b_paths = _generate_rescaled_buildings(data_dir, work_dir / "b_cold", 3300, 4, "ood_h")
         weathers = ["fairbanks_3", "fairbanks_6", "minneapolis_3", "minneapolis_7"]
+    elif panel_name == "confirm_6":
+        b_paths = _generate_rescaled_buildings(data_dir, work_dir / "b_c6", 4400, 6, "ood_c6")
+        weathers = ["fairbanks_6", "minneapolis_5", "denver_4", "atlanta_7", "phoenix_7", "singapore_5"]
     else:
         raise ValueError(f"Unknown panel: {panel_name}")
 
     scen_root = work_dir / f"scen_{panel_name}"
     out: list[tuple[str, str, str]] = []
-    # Pair 1-to-1 diagonally for tune/confirm (or compact balanced set for harsh_cold)
     if panel_name == "harsh_cold":
         pairs = [(bp, w) for bp in b_paths for w in weathers]
+    elif panel_name == "confirm_6":
+        pairs = list(zip(b_paths, weathers))
     else:
         pairs = []
         for i, bp in enumerate(b_paths):
@@ -159,8 +163,10 @@ def _eval_one_worker(args: tuple) -> dict[str, Any]:
 
     cfg_dir = pathlib.Path(cfg_dir_str)
     env = ev.load_hybrid_environment(str(cfg_dir / "config.gin"))
-    with tempfile.TemporaryDirectory() as td:
-        meta = ev.create_building_meta_data(env, pathlib.Path(td))
+    # Match kaggle_evaluation/gateway.py:328 so real floor_plan.npy & zone_map.npy load!
+    meta = ev.create_building_meta_data(env, cfg_dir)
+    if meta.get("zone_map") is None and meta.get("floor_plan") is None:
+        raise RuntimeError(f"Missing zone_map/floor_plan in metadata for {cfg_dir}")
     spec = env.action_spec()
 
     if shuffle_meta:

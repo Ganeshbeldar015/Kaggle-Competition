@@ -70,6 +70,22 @@ def main() -> None:
     p5 = write_kaggle_kernel(KERNELS / "k05_ab_families", "sb26-k05-ab-families", "sb26-k05-ab-families", code_k05)
     print(f"wrote {p5}")
 
+    # k06: Fast exact-parity (zone_map loaded + BLAS=1) 6-climate unseen benchmark (18 full 30-day runs ~45-60 min)
+    code_k06 = make_ab_script(
+        modules=mods,
+        panel_names=["confirm_6"],
+        policies={
+            "A0_base": f"HBDPolicy(building_meta_data, action_spec, params={A0!r})",
+            "A3_hbd_full": f"HBDPolicy(building_meta_data, action_spec, params={A3!r})",
+            "B1_fdm_twin": "FDMTwinPolicy(building_meta_data, action_spec)",
+        },
+        base_policy="A0_base",
+        steps=8640,
+        out_name="k06_fast_parity_ab.json",
+    )
+    p6 = write_kaggle_kernel(KERNELS / "k06_fast_parity_ab", "sb26-k06-fast-parity-ab", "sb26-k06-fast-parity-ab", code_k06)
+    print(f"wrote {p6}")
+
 
 if __name__ == "__main__":
     main()

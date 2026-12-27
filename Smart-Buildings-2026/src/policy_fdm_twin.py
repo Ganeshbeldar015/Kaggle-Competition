@@ -106,22 +106,31 @@ class FDMTwinPolicy(HBDPolicy):
 
     FLOOR_HEIGHT_M = 3.0
     WALL_THICKNESS_M = 0.20
-    # Base physical constants centered in smart_control/utils/materials.py ranges
+    # Exact config.gin constants (verified in k01c_probe.json)
+    AIR_CV_RHO_CP = 1.2 * 1005.0  # 1206.0 J/(m^3 K) -> 3618.0 J/(m^2 K) at 3 m
+    # Base physical constants centered in smart_control/utils/materials.py & config.gin ranges:
+    # 1/U_ext = 0.1/k_ext + 0.299 (k_ext in 0.15..0.55 -> U_ext in 1.03..2.08 W/m^2K)
+    # C_wall_m = 0.20 * 3.0 * rho_ext * cp_ext (rho_ext 350..2400, cp 840..1000 -> 1.76e5..1.44e6 J/mK)
+    # C_mass_m2 = 3.0 * rho_mass * 1000 (rho_mass 10..40 -> 30e3..120e3 J/m^2K)
+    # G_mass_m2 = k_mass / z = 15.0 / 3.0 = 5.0 W/m^2K (exact constant in config.gin!)
+    # U_int = k_int / 0.20 (k_int 0.45..0.60 -> 2.25..3.00 W/m^2K)
     THETA_INIT = np.array([
-        1.10,   # 0: facade U-value [W/(m^2 K)], range [0.5, 2.2]
-        1.8e5,  # 1: exterior wall thermal capacity per m length [J/(m K)]
-        2.2e4,  # 2: interior slab/mass capacity per m^2 floor [J/(m^2 K)]
-        10.0,   # 3: room-to-mass coupling conductance per m^2 floor [W/(m^2 K)]
-        2.20,   # 4: inter-zone partition U-value [W/(m^2 K)]
-        15.0,   # 5: occupied uniform internal gain [W/m^2]
-        2.0,    # 6: unoccupied standby internal gain [W/m^2]
+        1.45,     # 0: facade U-value [W/(m^2 K)]
+        5.1e5,    # 1: exterior wall thermal capacity per m length [J/(m K)]
+        6.5e4,    # 2: interior slab/mass capacity per m^2 floor [J/(m^2 K)]
+        5.0,      # 3: room-to-mass coupling conductance per m^2 floor [W/(m^2 K)]
+        2.60,     # 4: inter-zone partition U-value [W/(m^2 K)]
+        15.0,     # 5: occupied uniform internal gain [W/m^2]
+        2.5,      # 6: unoccupied standby internal gain [W/m^2]
     ], dtype=np.float64)
 
-    THETA_LO = np.array([0.25, 2.0e4, 4.0e3, 1.5, 0.30, 0.0, 0.0], dtype=np.float64)
-    THETA_HI = np.array([4.00, 1.5e6, 1.2e5, 45.0, 12.0, 45.0, 20.0], dtype=np.float64)
+    THETA_LO = np.array([0.80, 1.5e5, 2.5e4, 4.0, 1.50, 0.0, 0.0], dtype=np.float64)
+    THETA_HI = np.array([2.50, 1.6e6, 1.4e5, 6.5, 4.50, 40.0, 15.0], dtype=np.float64)
 
-    # Default HBD flags upgraded with proven Round-2 clean fixes
+    # Default HBD flags upgraded with proven Round-2 clean fixes + exact config.gin physics priors
     TWIN_BASE_PARAMS = {
+        "zone_j_per_m2k": 3618.0,
+        "mass_w_per_m2k": 5.0,
         "gain_clamp": (0.55, 1.80),
         "pump_safety": 1.001,
         "round_up_f32": True,
@@ -145,7 +154,7 @@ class FDMTwinPolicy(HBDPolicy):
         super().__init__(building_meta_data, action_spec, params=merged)
         self.ext_len, self.adj_len = extract_floor_topology(self.label_map, self.room_to_tag, self.nz, self.area)
         # Room air thermal capacity C_air = rho * cp * z * area [J/K]
-        self.c_air = np.maximum(self.AIR_WK * self.FLOOR_HEIGHT_M * self.area, 1.0e4)
+        self.c_air = np.maximum(self.AIR_CV_RHO_CP * self.FLOOR_HEIGHT_M * self.area, 1.0e4)
         self.ext_area = self.ext_len * self.FLOOR_HEIGHT_M
         self.adj_area = self.adj_len * self.FLOOR_HEIGHT_M
         self.has_ext = self.ext_area > 1e-6
@@ -165,6 +174,9 @@ class FDMTwinPolicy(HBDPolicy):
         self.stats["twin_active_steps"] = 0
         self.stats["twin_updates"] = 0
         self.stats["twin_rmse_k"] = 999.0
+        self.stats["has_topology"] = int(self.label_map is not None)
+        self.stats["area_mean_m2"] = round(float(np.mean(self.area)), 2)
+        self.stats["adj_nz"] = int(np.count_nonzero(self.adj_len) // 2)
 
     def reset(self) -> None:
         super().reset()

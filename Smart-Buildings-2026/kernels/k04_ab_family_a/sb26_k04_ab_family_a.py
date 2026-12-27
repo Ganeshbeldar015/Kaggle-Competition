@@ -1,6 +1,10 @@
 from __future__ import annotations
 
 import os
+os.environ.setdefault("OMP_NUM_THREADS", "1")
+os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
+os.environ.setdefault("MKL_NUM_THREADS", "1")
+os.environ.setdefault("NUMEXPR_NUM_THREADS", "1")
 import sys
 from pathlib import Path
 _DATA_DIR = Path("/kaggle/input/competitions/neurips-2026-smart-buildings")
@@ -209,7 +213,10 @@ def parse_building_meta(building_meta_data: Mapping[str, Any]) -> dict[str, Any]
         pressure_slot = [int(ahu_actions[a].get("supply_air_static_pressure_setpoint", pressure_slot[i])) for i, a in enumerate(ahus)]
         recirc_slot = [int(ahu_actions[a].get("recirculation_percentage_command", recirc_slot[i])) for i, a in enumerate(ahus)]
 
-    areas, label_map, room_to_tag = extract_floor_components(meta.get("zone_map"), zones)
+    zmap = meta.get("zone_map")
+    if zmap is None:
+        zmap = meta.get("floor_plan")
+    areas, label_map, room_to_tag = extract_floor_components(zmap, zones)
     return {
         "n_continuous": int(meta["n_continuous_action"]),
         "n_discrete": int(meta["n_discrete_action"]),
@@ -1276,22 +1283,31 @@ class FDMTwinPolicy(HBDPolicy):
 
     FLOOR_HEIGHT_M = 3.0
     WALL_THICKNESS_M = 0.20
-    # Base physical constants centered in smart_control/utils/materials.py ranges
+    # Exact config.gin constants (verified in k01c_probe.json)
+    AIR_CV_RHO_CP = 1.2 * 1005.0  # 1206.0 J/(m^3 K) -> 3618.0 J/(m^2 K) at 3 m
+    # Base physical constants centered in smart_control/utils/materials.py & config.gin ranges:
+    # 1/U_ext = 0.1/k_ext + 0.299 (k_ext in 0.15..0.55 -> U_ext in 1.03..2.08 W/m^2K)
+    # C_wall_m = 0.20 * 3.0 * rho_ext * cp_ext (rho_ext 350..2400, cp 840..1000 -> 1.76e5..1.44e6 J/mK)
+    # C_mass_m2 = 3.0 * rho_mass * 1000 (rho_mass 10..40 -> 30e3..120e3 J/m^2K)
+    # G_mass_m2 = k_mass / z = 15.0 / 3.0 = 5.0 W/m^2K (exact constant in config.gin!)
+    # U_int = k_int / 0.20 (k_int 0.45..0.60 -> 2.25..3.00 W/m^2K)
     THETA_INIT = np.array([
-        1.10,   # 0: facade U-value [W/(m^2 K)], range [0.5, 2.2]
-        1.8e5,  # 1: exterior wall thermal capacity per m length [J/(m K)]
-        2.2e4,  # 2: interior slab/mass capacity per m^2 floor [J/(m^2 K)]
-        10.0,   # 3: room-to-mass coupling conductance per m^2 floor [W/(m^2 K)]
-        2.20,   # 4: inter-zone partition U-value [W/(m^2 K)]
-        15.0,   # 5: occupied uniform internal gain [W/m^2]
-        2.0,    # 6: unoccupied standby internal gain [W/m^2]
+        1.45,     # 0: facade U-value [W/(m^2 K)]
+        5.1e5,    # 1: exterior wall thermal capacity per m length [J/(m K)]
+        6.5e4,    # 2: interior slab/mass capacity per m^2 floor [J/(m^2 K)]
+        5.0,      # 3: room-to-mass coupling conductance per m^2 floor [W/(m^2 K)]
+        2.60,     # 4: inter-zone partition U-value [W/(m^2 K)]
+        15.0,     # 5: occupied uniform internal gain [W/m^2]
+        2.5,      # 6: unoccupied standby internal gain [W/m^2]
     ], dtype=np.float64)
 
-    THETA_LO = np.array([0.25, 2.0e4, 4.0e3, 1.5, 0.30, 0.0, 0.0], dtype=np.float64)
-    THETA_HI = np.array([4.00, 1.5e6, 1.2e5, 45.0, 12.0, 45.0, 20.0], dtype=np.float64)
+    THETA_LO = np.array([0.80, 1.5e5, 2.5e4, 4.0, 1.50, 0.0, 0.0], dtype=np.float64)
+    THETA_HI = np.array([2.50, 1.6e6, 1.4e5, 6.5, 4.50, 40.0, 15.0], dtype=np.float64)
 
-    # Default HBD flags upgraded with proven Round-2 clean fixes
+    # Default HBD flags upgraded with proven Round-2 clean fixes + exact config.gin physics priors
     TWIN_BASE_PARAMS = {
+        "zone_j_per_m2k": 3618.0,
+        "mass_w_per_m2k": 5.0,
         "gain_clamp": (0.55, 1.80),
         "pump_safety": 1.001,
         "round_up_f32": True,
@@ -1315,7 +1331,7 @@ class FDMTwinPolicy(HBDPolicy):
         super().__init__(building_meta_data, action_spec, params=merged)
         self.ext_len, self.adj_len = extract_floor_topology(self.label_map, self.room_to_tag, self.nz, self.area)
         # Room air thermal capacity C_air = rho * cp * z * area [J/K]
-        self.c_air = np.maximum(self.AIR_WK * self.FLOOR_HEIGHT_M * self.area, 1.0e4)
+        self.c_air = np.maximum(self.AIR_CV_RHO_CP * self.FLOOR_HEIGHT_M * self.area, 1.0e4)
         self.ext_area = self.ext_len * self.FLOOR_HEIGHT_M
         self.adj_area = self.adj_len * self.FLOOR_HEIGHT_M
         self.has_ext = self.ext_area > 1e-6
@@ -1335,6 +1351,9 @@ class FDMTwinPolicy(HBDPolicy):
         self.stats["twin_active_steps"] = 0
         self.stats["twin_updates"] = 0
         self.stats["twin_rmse_k"] = 999.0
+        self.stats["has_topology"] = int(self.label_map is not None)
+        self.stats["area_mean_m2"] = round(float(np.mean(self.area)), 2)
+        self.stats["adj_nz"] = int(np.count_nonzero(self.adj_len) // 2)
 
     def reset(self) -> None:
         super().reset()
@@ -2105,14 +2124,18 @@ def build_panel_configs(
     elif panel_name == "harsh_cold":
         b_paths = _generate_rescaled_buildings(data_dir, work_dir / "b_cold", 3300, 4, "ood_h")
         weathers = ["fairbanks_3", "fairbanks_6", "minneapolis_3", "minneapolis_7"]
+    elif panel_name == "confirm_6":
+        b_paths = _generate_rescaled_buildings(data_dir, work_dir / "b_c6", 4400, 6, "ood_c6")
+        weathers = ["fairbanks_6", "minneapolis_5", "denver_4", "atlanta_7", "phoenix_7", "singapore_5"]
     else:
         raise ValueError(f"Unknown panel: {panel_name}")
 
     scen_root = work_dir / f"scen_{panel_name}"
     out: list[tuple[str, str, str]] = []
-    # Pair 1-to-1 diagonally for tune/confirm (or compact balanced set for harsh_cold)
     if panel_name == "harsh_cold":
         pairs = [(bp, w) for bp in b_paths for w in weathers]
+    elif panel_name == "confirm_6":
+        pairs = list(zip(b_paths, weathers))
     else:
         pairs = []
         for i, bp in enumerate(b_paths):
@@ -2140,8 +2163,10 @@ def _eval_one_worker(args: tuple) -> dict[str, Any]:
 
     cfg_dir = pathlib.Path(cfg_dir_str)
     env = ev.load_hybrid_environment(str(cfg_dir / "config.gin"))
-    with tempfile.TemporaryDirectory() as td:
-        meta = ev.create_building_meta_data(env, pathlib.Path(td))
+    # Match kaggle_evaluation/gateway.py:328 so real floor_plan.npy & zone_map.npy load!
+    meta = ev.create_building_meta_data(env, cfg_dir)
+    if meta.get("zone_map") is None and meta.get("floor_plan") is None:
+        raise RuntimeError(f"Missing zone_map/floor_plan in metadata for {cfg_dir}")
     spec = env.action_spec()
 
     if shuffle_meta:
