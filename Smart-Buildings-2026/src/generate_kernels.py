@@ -52,7 +52,12 @@ def main() -> None:
     A10_332 = {**A10_314, "hw_active": 332.0}
     B4_P = {"electric_weight": 1.95, "hw_idle": 310.0, "hw_active": 322.0, "heating_p_polish": True, "occ_bayesian_multi": True}
 
-    targets = set(sys.argv[1:]) or {"k04", "k05", "k06", "k07", "k08", "k09", "k10"}
+    M8 = {**A7, "electric_weight": 1.95, "hw_idle": 310.0, "hw_active": 322.0, "mass_w_per_m2k": 8.0}
+    M12 = {**M8, "mass_w_per_m2k": 12.0}
+    M16 = {**M8, "mass_w_per_m2k": 16.0}
+    B5_P = {"electric_weight": 1.95, "hw_idle": 310.0, "hw_active": 322.0, "mass_w_per_m2k": 8.0, "occ_bayesian_multi": True}
+
+    targets = set(sys.argv[1:]) or {"k04", "k05", "k06", "k07", "k08", "k09", "k10", "k11"}
 
     if "k04" in targets:
         # k04: Family A progressive isolated ablations on strictly unseen rescaled OOD-Confirm (14 scenarios, 30 days)
@@ -177,6 +182,24 @@ def main() -> None:
         )
         p10 = write_kaggle_kernel(KERNELS / "k10_hw_and_fdm_ab", "sb26-k10-hw-and-fdm-ab", "sb26-k10-hw-and-fdm-ab", code_k10)
         print(f"wrote {p10}")
+
+    if "k11" in targets:
+        # k11: Test effective lumped mass_w_per_m2k (8 vs 12 vs 16) + fixed FDMTwin B5 (fallback mass_w=8.0) on confirm_4_k08
+        code_k11 = make_ab_script(
+            modules=mods,
+            panel_names=["confirm_4_k08"],
+            policies={
+                "M8_base": f"HBDPolicy(building_meta_data, action_spec, params={M8!r})",
+                "M12_heavy": f"HBDPolicy(building_meta_data, action_spec, params={M12!r})",
+                "M16_heavier": f"HBDPolicy(building_meta_data, action_spec, params={M16!r})",
+                "B5_fdm_m8": f"FDMTwinPolicy(building_meta_data, action_spec, params={B5_P!r})",
+            },
+            base_policy="M8_base",
+            steps=8640,
+            out_name="k11_mass_and_fdm_ab.json",
+        )
+        p11 = write_kaggle_kernel(KERNELS / "k11_mass_and_fdm_ab", "sb26-k11-mass-and-fdm-ab", "sb26-k11-mass-and-fdm-ab", code_k11)
+        print(f"wrote {p11}")
 
 
 if __name__ == "__main__":

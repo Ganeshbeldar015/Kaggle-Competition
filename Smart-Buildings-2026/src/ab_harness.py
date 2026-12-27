@@ -179,6 +179,10 @@ def build_panel_configs(
     elif panel_name == "confirm_6":
         b_paths = _generate_rescaled_buildings(data_dir, work_dir / "b_c6", 4400, 6, "ood_c6")
         weathers = ["fairbanks_6", "minneapolis_5", "denver_4", "atlanta_7", "phoenix_7", "singapore_5"]
+    elif panel_name == "confirm_4_k08":
+        all_b = _generate_rescaled_buildings(data_dir, work_dir / "b_c6", 4400, 6, "ood_c6")
+        b_paths = [all_b[0], all_b[2], all_b[4], all_b[5]]  # 4400, 4407, 4410, 4412
+        weathers = ["fairbanks_6", "denver_4", "phoenix_7", "singapore_5"]
     elif panel_name == "cap2_winter_4":
         cold2 = _pick_coldest_unused_weathers(sb, count=2)
         b_c2 = _generate_rescaled_buildings(data_dir, work_dir / "b_cap2", 5500, 2, "ood_w2", occ_override=2)
@@ -192,7 +196,7 @@ def build_panel_configs(
     out: list[tuple[str, str, str]] = []
     if panel_name == "harsh_cold":
         pairs = [(bp, w) for bp in b_paths for w in weathers]
-    elif panel_name in ("confirm_6", "cap2_winter_4"):
+    elif panel_name in ("confirm_6", "confirm_4_k08", "cap2_winter_4"):
         pairs = list(zip(b_paths, weathers))
     else:
         pairs = []

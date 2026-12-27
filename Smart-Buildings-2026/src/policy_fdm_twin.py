@@ -129,8 +129,8 @@ class FDMTwinPolicy(HBDPolicy):
 
     # Default HBD flags upgraded with proven Round-2 clean fixes + exact config.gin physics priors
     TWIN_BASE_PARAMS = {
-        "zone_j_per_m2k": 3618.0,
-        "mass_w_per_m2k": 5.0,
+        "zone_j_per_m2k": 3620.0,
+        "mass_w_per_m2k": 8.0,  # HBD fallback includes partition/facade mass; twin theta[3] stays 5.0 slab conductance
         "gain_clamp": (0.55, 1.80),
         "pump_safety": 1.001,
         "round_up_f32": True,
