@@ -38,9 +38,10 @@ Last updated: `2026-12-27`
 | `2026-12-27` | `sb26-k01c-meta-probe` v1 | CPU | `config.gin`, `zone_map.npy`, `BLAS=1` speed | `300st=21.9s` | — | — | `COMPLETE` | Caught `cfg_dir` `zone_map` bug + `1.77×` `BLAS=1` speedup |
 | `2026-12-27` | `sb26-k01d-physics-probe` v2 | CPU | `room_dict`, reward rates, `pump.py`, `building_utils.py` | `w_e/w_g=1.948` | — | — | `COMPLETE` | Confirmed `cv2` row-major room match (6/6), `10/2 W/m²` gains |
 | `2026-12-27` | `sb26-k03-submit-baseline` v2 | CPU | Step 4 anchor (`A0` clean `HBDPolicy`) | `atlanta_2 = 0.002696` | **`0.00958`** | `60520723` | `COMPLETE` | `6.0×` better than `pid_water` (`0.057872`), `~6h 10m` scorer |
-| `2026-12-27` | `sb26-k03b-submit-a3` v1 | CPU | `E002 A3_hbd_full` (+ fixed `holiday_safe_lead`) | — | — | — | `RUNNING` | Pushed into slot freed by `k04` |
+| `2026-12-27` | `sb26-k03b-submit-a3` v1 | CPU | `E002 A3_hbd_full` (+ fixed `holiday_safe_lead`) | `atlanta_2 = 0.002530` | Pending | `60540065` | `PENDING` | `-6.15%` vs `E001` (`-21.86` vs `-23.30`), `791s` |
 | `2026-12-27` | `sb26-k04-ab-family-a` v1 | CPU | `A0..A3` on `OOD-Confirm` (`56` runs, *no `zone_map`*) | `A3=0.003140` vs `A0=0.003338` (`-5.95%`, `14/0/0`) | — | — | `COMPLETE` | `24176s`, `p_rev=0.0`, `g=0`, `minT=4.3C`; `cap=2` missed Bayes release! |
 | `2026-12-27` | `sb26-k05-ab-families` v1 | CPU | `A3` vs `B0` vs `C0` (`90` runs, *no `zone_map`*) | — | — | — | `RUNNING` | Legacy ref only (watch `9 h` cap!) |
 | `2026-12-27` | `sb26-k06-fast-parity-ab` v1 | CPU | `A0` vs `A3` vs `B1` (`confirm_6`, `18` runs, `BLAS=1`) | `A3<A0` 3/3 (-2.7 to -8.9%); `B1` 0.00194 vs 0.00092 on `fb_6` | — | — | `ERROR` | Corner-CV bug in `ood_c6_4409/4410`; fixed validator + `twin_bias` + `0.90*rc_rmse` gate |
-| `2026-12-27` | `sb26-k07-physics-upgrades-ab` v1 | CPU | `A4/A5/A6/B2/C1` on `confirm_6` (`30` runs) | — | — | — | `RUNNING` | Expect same corner-CV error on `4409/4410` (~145+ min) |
+| `2026-12-27` | `sb26-k07-physics-upgrades-ab` v1 | CPU | `A4/A5/A6/B2/C1` on `confirm_6` (`30` runs) | — | — | — | `RUNNING` | Expect same corner-CV error on `4409/4410` |
 | `2026-12-27` | `sb26-k08-safe-parity-ab` v1 | CPU | `A3` vs `A6` vs gated `B3` (`confirm_6`, `18` runs) | — | — | — | `RUNNING` | `load_hybrid_environment` validated + incremental save |
+| `2026-12-27` | `sb26-k09-cap2-and-cold-ab` v1 | CPU | `A3/A7/A8/A9` on `cap2_winter_4` (`16` runs, `/tmp`) | — | — | — | `RUNNING` | Tests `cap>=2` Bayes, cold Bayes, `w_e=1.95`/`hw350`/`heating_p_polish` |
