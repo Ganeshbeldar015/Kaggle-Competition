@@ -65,7 +65,11 @@ def main() -> None:
     A16 = {**A15, "lead_max_hours": 10.0, "hw_adaptive_max": 348.0}
     A17 = {**A16, "engage_idle_miss": True}
 
-    targets = set(sys.argv[1:]) or {"k04", "k05", "k06", "k07", "k08", "k09", "k10", "k11", "k12", "k14"}
+    A18 = {**A15, "lead_hours_per_k": 0.16}
+    A19 = {**A15, "lead_hours_per_k": 0.22}
+    A20 = {**A15, "exact_recirc": True}
+
+    targets = set(sys.argv[1:]) or {"k04", "k05", "k06", "k07", "k08", "k09", "k10", "k11", "k12", "k14", "k15"}
 
     if "k04" in targets:
         # k04: Family A progressive isolated ablations on strictly unseen rescaled OOD-Confirm (14 scenarios, 30 days)
@@ -244,6 +248,24 @@ def main() -> None:
         )
         p14 = write_kaggle_kernel(KERNELS / "k14_winter_recovery_ab", "sb26-k14-winter-recovery-ab", "sb26-k14-winter-recovery-ab", code_k14)
         print(f"wrote {p14}")
+
+    if "k15" in targets:
+        # k15: Pre-heat ramp slope (denver_1 stayed at maxD=5.12K w/ 0.11) + exact PR #3 damper-weighted T_rec
+        code_k15 = make_ab_script(
+            modules=mods,
+            panel_names=["true_winter_4"],
+            policies={
+                "A15_lead6": f"HBDPolicy(building_meta_data, action_spec, params={A15!r})",
+                "A18_lhpk16": f"HBDPolicy(building_meta_data, action_spec, params={A18!r})",
+                "A19_lhpk22": f"HBDPolicy(building_meta_data, action_spec, params={A19!r})",
+                "A20_exact_rec": f"HBDPolicy(building_meta_data, action_spec, params={A20!r})",
+            },
+            base_policy="A15_lead6",
+            steps=8640,
+            out_name="k15_lead_and_recirc_ab.json",
+        )
+        p15 = write_kaggle_kernel(KERNELS / "k15_lead_and_recirc_ab", "sb26-k15-lead-and-recirc-ab", "sb26-k15-lead-and-recirc-ab", code_k15)
+        print(f"wrote {p15}")
 
 
 if __name__ == "__main__":

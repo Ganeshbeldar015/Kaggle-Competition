@@ -73,6 +73,7 @@ class HBDPolicy:
         "round_up_f32": False,
         "dispatch_polish": False,     # Stage-2 continuous SAT + exact economizer r*
         "heating_p_polish": False,    # Stage-2b continuous 1D static pressure polish on heating steps
+        "exact_recirc": False,        # 1-pass PR #3 damper-weighted return-air T_rec fixed point
         "night_flush": False,         # Climate-gated cool outdoor-air mass flushing
         "flush_hours": 6.0,
         "flush_stop_h": 0.4,
@@ -625,6 +626,21 @@ class HBDPolicy:
         best_cost = float(cost[best])
         best_p, best_s, best_r = float(p[best]), float(s[best]), float(r[best])
         best_cond, best_sup, best_coil, best_miss = cond[best], float(supply[best, 0]), coil[best], float(miss[best].sum())
+
+        # Optional 1-pass exact PR #3 damper-weighted return-air temperature fixed point
+        if cfg["exact_recirc"]:
+            tot_c = float(np.sum(best_cond))
+            if tot_c > 1e-6:
+                back2 = float(np.sum(best_cond * temp) / tot_c)
+                if abs(back2 - back) > 0.2:
+                    back = back2
+                    cost, cond, supply, coil, miss = self._eval_candidates(
+                        p, s, r, temp, low, high, need_low, need_high, gain, tie, pull, back, outside, water, max_flow
+                    )
+                    best = int(np.argmin(cost))
+                    best_cost = float(cost[best])
+                    best_p, best_s, best_r = float(p[best]), float(s[best]), float(r[best])
+                    best_cond, best_sup, best_coil, best_miss = cond[best], float(supply[best, 0]), coil[best], float(miss[best].sum())
 
         # Stage-2 continuous cooling & exact economizer recirculation polish (only when coil-free)
         if cfg["dispatch_polish"] and float(best_coil.sum()) < 1.0:
