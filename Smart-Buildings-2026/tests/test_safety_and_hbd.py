@@ -59,6 +59,41 @@ class TestSafetyAndStats(unittest.TestCase):
                 self.assertTrue(np.all(np.isfinite(act["continuous_action"])))
                 self.assertTrue(np.all((act["continuous_action"] >= -1.0) & (act["continuous_action"] <= 1.0)))
 
+    def test_holiday_safe_lead_and_heating_p_polish(self):
+        meta = _sample_meta(reverse_keys=True)
+        obs = np.zeros(len(meta["observation_field_names"]), dtype=np.float32)
+        obs[0:3] = 280.0  # very cold morning so estimate stays below comfort even after 1 step of heating
+        obs[3:5] = 250.0  # -23 C outside
+        obs[5] = 332.0
+        obs[6] = 1.0
+        obs[7] = 0.0  # empty holiday morning
+        obs[8] = 1.0  # hod_sin(6:00)
+        obs[9] = 0.0  # hod_cos(6:00)
+        pol = HBDPolicy(meta, params={"holiday_safe_lead": True, "heating_p_polish": True})
+        pol.morning_checked = False
+        pol._decide(obs)
+        self.assertFalse(pol.morning_checked)
+        self.assertAlmostEqual(pol.lead_scale, 1.0)
+        obs[7] = 3.0  # occupied cold morning
+        act = pol._decide(obs)
+        self.assertTrue(pol.morning_checked)
+        self.assertGreater(pol.lead_scale, 1.0)
+        self.assertTrue(np.all(np.isfinite(act["continuous_action"])))
+
+        # Verify heating_p_polish finds a pressure <= coarse grid with zero comfort miss
+        p_base = HBDPolicy(meta, params={"heating_p_polish": False})
+        p_pol = HBDPolicy(meta, params={"heating_p_polish": True})
+        grp = p_base.members[0]
+        kw = dict(
+            group=grp, temp=np.full(grp.size, 293.0), low=np.full(grp.size, 294.1),
+            high=np.full(grp.size, 297.0), load=np.full(grp.size, -500.0), mass=np.full(grp.size, 293.0),
+            outside=250.0, water=332.0, max_flow=np.full(grp.size, 2.0), engaged=True, flush=False,
+        )
+        r_base = p_base._dispatch(**kw)
+        r_pol = p_pol._dispatch(**kw)
+        self.assertEqual(r_pol["miss"], 0.0)
+        self.assertLessEqual(r_pol["pressure"], r_base["pressure"])
+
 
 if __name__ == "__main__":
     unittest.main()

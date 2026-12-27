@@ -69,6 +69,7 @@ class HBDPolicy:
         "pump_safety": 1.03,          # 1.001 tested with round_up_f32
         "round_up_f32": False,
         "dispatch_polish": False,     # Stage-2 continuous SAT + exact economizer r*
+        "heating_p_polish": False,    # Stage-2b continuous 1D static pressure polish on heating steps
         "night_flush": False,         # Climate-gated cool outdoor-air mass flushing
         "flush_hours": 6.0,
         "flush_stop_h": 0.4,
@@ -364,17 +365,21 @@ class HBDPolicy:
         if now:
             elapsed = (hour - self.day_start) % 24.0
             empty = np.isfinite(count) and count == 0.0 and elapsed >= cfg["empty_confirm_hours"]
-            if not self.morning_checked and elapsed < 0.5 and (not cfg["holiday_safe_lead"] or not empty):
-                if cfg["per_ahu_lead"]:
-                    for a, grp in enumerate(self.members):
-                        if not grp.size:
-                            continue
-                        late = float(np.max(np.maximum(self.comfort[0] - estimate[grp], estimate[grp] - self.comfort[1])))
-                        self.ahu_lead_scale[a] = float(np.clip(self.ahu_lead_scale[a] * (1.3 if late > 0.25 else cfg["lead_decay"]), 0.5, 4.0))
+            if not self.morning_checked and elapsed < 0.5:
+                # Defer lead update while building is empty so holidays don't inflate lead_scale
+                if cfg["holiday_safe_lead"] and np.isfinite(count) and count == 0.0:
+                    pass
                 else:
-                    late = float(np.max(np.maximum(self.comfort[0] - estimate, estimate[grp_idx] - self.comfort[1]))) if (grp_idx := slice(None)) else 0.0
-                    self.lead_scale = float(np.clip(self.lead_scale * (1.3 if late > 0.25 else cfg["lead_decay"]), 0.5, 4.0))
-                self.morning_checked = True
+                    if cfg["per_ahu_lead"]:
+                        for a, grp in enumerate(self.members):
+                            if not grp.size:
+                                continue
+                            late = float(np.max(np.maximum(self.comfort[0] - estimate[grp], estimate[grp] - self.comfort[1])))
+                            self.ahu_lead_scale[a] = float(np.clip(self.ahu_lead_scale[a] * (1.3 if late > 0.25 else cfg["lead_decay"]), 0.5, 4.0))
+                    else:
+                        late = float(np.max(np.maximum(self.comfort[0] - estimate, estimate - self.comfort[1])))
+                        self.lead_scale = float(np.clip(self.lead_scale * (1.3 if late > 0.25 else cfg["lead_decay"]), 0.5, 4.0))
+                    self.morning_checked = True
             if empty:
                 return idle_low, idle_high, now, np.zeros(self.na, dtype=bool), np.zeros(self.na, dtype=bool)
             # Skip final command of day (1-step delay means it only lands after closing)
@@ -574,6 +579,24 @@ class HBDPolicy:
                 best_cost = float(c2[j])
                 best_p, best_s, best_r = float(p2[j]), float(s2[j]), float(r2[j])
                 best_cond, best_sup, best_coil, best_miss = cd2[j], float(sp2[j, 0]), cl2[j], float(m2[j].sum())
+
+        # Stage-2b: 1D continuous static-pressure polish on pure heating steps (closes 30-36% grid gaps)
+        if cfg["heating_p_polish"] and float(best_coil.sum()) > 1.0 and best_miss < 1e-4:
+            idx_p = int(np.searchsorted(self.PRESSURES, best_p))
+            lo_p = float(self.PRESSURES[idx_p - 1]) if idx_p > 0 else self.PRESSURE_FLOOR
+            if best_p > lo_p + 1.0:
+                p_grid = np.linspace(lo_p, best_p, 9)
+                s_grid = np.full_like(p_grid, 305.0)
+                r_grid = np.full_like(p_grid, self.RECIRCULATION_CAP)
+                c3, cd3, sp3, cl3, m3 = self._eval_candidates(
+                    p_grid, s_grid, r_grid, temp, low, high, need_low, need_high, gain, tie, pull, back, outside, water, max_flow
+                )
+                feasible = (m3.sum(axis=1) <= best_miss + 1e-5) & (c3 < best_cost)
+                if np.any(feasible):
+                    j3 = int(np.argmin(np.where(feasible, c3, np.inf)))
+                    best_cost = float(c3[j3])
+                    best_p, best_s, best_r = float(p_grid[j3]), 305.0, self.RECIRCULATION_CAP
+                    best_cond, best_sup, best_coil, best_miss = cd3[j3], float(sp3[j3, 0]), cl3[j3], float(m3[j3].sum())
 
         if cost_off <= best_cost:
             return off
