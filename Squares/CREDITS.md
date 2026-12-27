@@ -76,6 +76,16 @@ This file separates **own work** from **public external data and code**, recordi
   - URL: `https://www.kaggle.com/competitions/squares-in-squares/discussion/772419`
 
 ## Own Work
+- **Phase 4 R17 Fresh 2026-12-27 Frontier SLP Polish (`sis-phase4-cpu-r17`, `+2.392e-9` own delta on `goodpjw2008` `03:04` + `alexchilton` `04:37` + `r16` `22.0464622776`)**:
+  - `n=852`: `29.678529289234266` (`+6.598e-10`, `it2_r0.0008_tilt`)
+  - `n=912`: `30.684298823798322` (`+4.839e-10`, `it2_r0.0004_tilt`)
+  - `n=976`: `31.716189125986915` (`+4.402e-10`, `it5_r0.0008_tilt`)
+  - `n=978`: `31.74379571296321` (`+3.678e-10`, `it4_r0.0008_tilt`)
+  - `n=759`: `27.96450751935339` (`+2.329e-10`, `it4_r0.0008_tilt`)
+  - `n=857`: `29.750401636476873` (`+1.442e-10`, `it2_r0.0008_tilt`)
+  - `n=913`: `30.69664148179138` (`+6.220e-11`, `it1_r0.0008_tilt`)
+  - `n=640`: `25.78078336949672` (`+9.833e-13`, `a_r006_s24_ad`)
+  - Public merges retained verbatim in `r17`: `80` upgrades (`goodpjw2008` `03:04 UTC` + `alexchilton` `04:37 UTC`, `+0.0008150`).
 - **Phase 4 R16 Fine Tilted SLP Convergence + Remainder 82 Sweep (`sis-phase4-cpu-r16`, `+1.445e-10` own delta on `r15` `22.0472765522`)**:
   - `n=730` (`27^2+1`): `27.50920241840686` (`+6.964e-11`, `it8_r0.0008_tilt`; 4th consecutive round shrinking!)
   - `n=799`: `28.750306934321117` (`+5.411e-11`, `it6_r0.0004_tilt`)

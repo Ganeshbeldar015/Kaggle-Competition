@@ -128,10 +128,15 @@ Last updated: 2026-12-26 (Steps 1–5 `/goal` Complete)
   - Verified `500,501`-line CSV copied to `best/current_best.csv` (HOLD submit: **`-7.029e-7`** vs `60509434`, below `1e-6` gate).
   - Note: `alexchilton/squares-in-squares-starter-kit` updated at `2026-12-26 22:38 UTC` (4 min after `r16` started; not yet merged).
 
+- [x] **Phase 4 Round 17 (`sis-phase4-cpu-r17`, GPU slot 4 CPUs, `2730.5s`, `0` errors): HUGE `-0.000815` JUMP (`22.04646227519458`)!!**
+  - Merged `goodpjw2008` (`2026-12-27 03:04 UTC`, `22.04646`) + `alexchilton` (`04:37 UTC`, `76` merges) + `jinusun` -> `22.04646227808589` (`+0.0008150` public jump: `n=602` `+2.68e-4`, `n=653` `+1.86e-4`, `n=413` `+1.25e-4`, `n=547` `+1.12e-4`, `n=378` `+4.71e-5`, `n=553` `+3.62e-5`, `n=412` `+1.58e-5`, `n=966` `+1.15e-5`, ...).
+  - Retained `6` prior own wins from `r16` (`+4.993e-10`).
+  - **Phase A (`34` jobs, `8` new `mpmath.iv`-certified own SLP wins, `+2.392e-9`)**: `n=852` (`+6.598e-10`), `n=912` (`+4.839e-10`), `n=976` (`+4.402e-10`), `n=978` (`+3.678e-10`), `n=759` (`+2.329e-10`), `n=857` (`+1.442e-10`), `n=913` (`+6.220e-11`), `n=640` (`+9.833e-13`).
+  - Phase B (`16` `balanced_sqrt` Hopper jobs, `0` errors): `0` wins, `0` promising. Cascades: `0`.
+  - Passed `500,501`-line / `bad_rows=0` gate (`-0.000815` vs `60509434`, `815×` above `1e-6` gate); copied to `best/current_best.csv` and uploading as `1/10` on `2026-12-27 UTC`.
+
 ## Current Best Score
-- **Live submitted LB (`60509434`, `r13`, `2026-12-26 16:58:40 UTC`)**: **`22.0472772550`** (`COMPLETE`, exact match to local `22.047277255007703`, diff `< 1e-10`, `-1.07506e-5` vs `60496151` `22.0472880056`)
-- **Local verified `best/current_best.csv` (`r16`, `500,501` lines)**: **`22.047276552058147`** (held; `-7.029e-7` vs live `60509434`, below `1e-6` submit gate)
-- Previous local own-work delta (`r11` on `r10`): `-2.56277e-6` (`22.048107284062997`); total `r2..r13` own wins recorded in `provenance.json` / `CREDITS.md`
-- Leader (#1 Valentin Nikotin, `2026-12-26 20:52 UTC`): **`22.0204690848`** (#2 Tyler Vigen `22.0205311292`, #3 Cats and boxes `22.0205432100`, #4 Brandon Barclay `22.0206338222`)
-- Gap to leader (from `r15`): **`0.0268074674`**
-- Submissions today (`2026-12-26 UTC`): `3 / 10` used (`7` remaining; keep `>=5` in reserve -> `2` usable left today)
+- **Live submitted LB (`60509434`, `r13`, `2026-12-26 16:58:40 UTC`)**: **`22.0472772550`** (`r17` submitted as **`60544764`** at `2026-12-27 07:42:31 UTC`, `PENDING`, expected **`22.0464622752`**)
+- **Local verified `best/current_best.csv` (`r17`, `500,501` lines)**: **`22.04646227519458`** (`-0.00081498` vs `60509434`)
+- Gap to leader (#1 `Valentin Nikotin`, `22.0204690848`, from `r17`): **`0.0259931904`**
+- Submissions today (`2026-12-27 UTC`): `1 / 10` used (`9` remaining; `4` usable keeping `>=5` reserve)
