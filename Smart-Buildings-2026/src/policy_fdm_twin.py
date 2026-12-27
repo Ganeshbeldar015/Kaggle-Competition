@@ -164,6 +164,7 @@ class FDMTwinPolicy(HBDPolicy):
         self.theta = self.THETA_INIT.copy()
         self.t_mass: np.ndarray | None = None
         self.t_wall: np.ndarray | None = None
+        self.twin_bias = np.zeros(self.nz, dtype=np.float64)
         self.twin_history: list[tuple[np.ndarray, np.ndarray, float, np.ndarray, np.ndarray, np.ndarray, bool, float]] = []
         self.twin_rmse = 999.0
         self.rc_rmse = 999.0
@@ -204,7 +205,7 @@ class FDMTwinPolicy(HBDPolicy):
         g_half = 2.0 * g_ext_total
         c_w_dt = np.where(self.has_ext, (c_wall_m * self.ext_len) / dt, 0.0)
         tot_w = c_w_dt + 2.0 * g_half
-        inv_w = np.where(tot_w > 0.0, 1.0 / tot_w, 0.0)
+        inv_w = np.where(tot_w > 0.0, 1.0 / np.maximum(tot_w, 1e-12), 0.0)
         # Eliminated wall diagonal & forcing coefficients
         w_air_cpl = np.where(self.has_ext, g_half * (1.0 - g_half * inv_w), 0.0)
         w_amb_dir = np.where(self.has_ext, g_half * g_half * inv_w, 0.0)
@@ -231,6 +232,7 @@ class FDMTwinPolicy(HBDPolicy):
         mode_on: bool,
         theta: np.ndarray,
         ops: tuple | None = None,
+        use_bias: bool = True,
     ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
         """Single coupled implicit backward-Euler step (exact air-side diagonal elimination)."""
         if ops is None:
@@ -238,7 +240,7 @@ class FDMTwinPolicy(HBDPolicy):
         base_mat, w_amb_dir, w_mass_term, c_air_dt, m_cpl, states = ops
         m_ret, m_gain, w_g_inv, w_c_inv = states
 
-        q_int = (theta[5] if mode_on else theta[6]) * self.area
+        q_int = (theta[5] if mode_on else theta[6]) * self.area + (self.twin_bias if use_bias else 0.0)
         rhs = c_air_dt * t_air + m_cpl * t_mass + w_mass_term * t_wall + w_amb_dir * t_amb + q_coil + q_int + g_air * t_sa
         # Add air-side diagonal conductance (g_air * T_next moved to LHS)
         mat = base_mat.copy()
@@ -259,7 +261,7 @@ class FDMTwinPolicy(HBDPolicy):
         n_pts = 0
         for rec in window:
             _, t_obs_next, t_amb, q_coil, g_air, t_sa, mode_on, occ = rec
-            t_pred, t_m, t_w = self._twin_step_vec(t_a, t_m, t_w, q_coil, g_air, t_sa, t_amb, mode_on, theta, ops=ops)
+            t_pred, t_m, t_w = self._twin_step_vec(t_a, t_m, t_w, q_coil, g_air, t_sa, t_amb, mode_on, theta, ops=ops, use_bias=False)
             # Re-anchor lightly to avoid long-horizon drift biasing 1-step gradient while keeping mass/wall intact
             e = np.clip(t_obs_next - t_pred, -3.0, 3.0)
             w = empty_weight if occ <= 0.5 else 0.5
@@ -310,8 +312,13 @@ class FDMTwinPolicy(HBDPolicy):
         self.twin_rmse = 0.6 * self.twin_rmse + 0.4 * best_rmse if self.twin_rmse < 900.0 else best_rmse
         self.stats["twin_rmse_k"] = round(float(self.twin_rmse), 6)
 
-        # Activate twin when causal fit beats RC model or is tightly accurate (< 0.08 K)
-        self.twin_active = bool(self.twin_rmse < 0.08 and (self.twin_rmse <= 1.25 * max(self.rc_rmse, 0.005) or self.rc_rmse > 900.0))
+        # Only activate twin after >= 2 online fits AND strictly beating closed-loop RC observer
+        self.twin_active = bool(
+            self.twin_updates >= 2
+            and self.twin_rmse < 0.08
+            and self.rc_rmse < 900.0
+            and self.twin_rmse <= 0.90 * max(self.rc_rmse, 0.005)
+        )
 
     def _twin_observe(self, reading: np.ndarray, out_mean: float) -> tuple[np.ndarray | None, np.ndarray | None]:
         """Step twin forward with the lagged action and return (innovation, sensitivity)."""
@@ -336,10 +343,11 @@ class FDMTwinPolicy(HBDPolicy):
         rmse_step = float(np.sqrt(np.mean(err * err)))
         self.twin_rmse = rmse_step if self.twin_rmse > 900.0 else (0.95 * self.twin_rmse + 0.05 * rmse_step)
         self.stats["twin_rmse_k"] = round(float(self.twin_rmse), 6)
-
-        # Diagonal sensitivity approximation for 70 W departure test
+        # Closed-loop residual integrator (prevents steady-state droop against 294.0 K comfort edge)
         base_mat, _, _, _, _, _ = ops
         diag = np.diag(base_mat) + cond
+        self.twin_bias = np.clip(self.twin_bias + 0.35 * err * diag, -50.0 * self.area, 50.0 * self.area)
+        # Diagonal sensitivity approximation for 70 W departure test
         sens = 1.0 / np.maximum(diag, 1e-6)
         self.twin_last_pred = pred
         self.twin_last_out = out_mean
@@ -434,11 +442,12 @@ class FDMTwinPolicy(HBDPolicy):
             max_flow[known] = np.where(np.isfinite(listed) & (listed > 0.01) & (listed < 100.0), listed, 2.0)
         water = decode_kelvin(self.obs_norm, obs_arr[self.water_col], "supply_water_temperature_sensor", 330.0) if self.water_col is not None else 330.0
 
-        # Twin-assisted optimal-start refinement on unoccupied morning steps
+        # Twin-assisted optimal-start refinement on unoccupied morning steps (noise-adaptive margin)
         if self.twin_active and not now_flag:
             wait = hours_to_start(hour, day, self.day_start)
             if 0.0 < wait <= self.cfg["lead_max_hours"]:
-                comfort_low = np.full(self.nz, self.comfort[0] + cfg["base_margin"])
+                margin = np.clip(cfg["base_margin"] + cfg["margin_sigma"] * self.noise, cfg["base_margin"], cfg["max_margin"])
+                comfort_low = self.comfort[0] + margin
                 for a, grp in enumerate(self.members):
                     if not grp.size or not np.any(estimate[grp] < comfort_low[grp]):
                         continue
@@ -458,7 +467,7 @@ class FDMTwinPolicy(HBDPolicy):
             g_half = 2.0 * u_ext * self.ext_area
             c_w_dt = np.where(self.has_ext, (c_wall_m * self.ext_len) / dt, 0.0)
             tot_w = c_w_dt + 2.0 * g_half
-            inv_w = np.where(tot_w > 0.0, 1.0 / tot_w, 0.0)
+            inv_w = np.where(tot_w > 0.0, 1.0 / np.maximum(tot_w, 1e-12), 0.0)
             w_air_cpl = np.where(self.has_ext, g_half * (1.0 - g_half * inv_w), 0.0)
             w_amb_dir = np.where(self.has_ext, g_half * g_half * inv_w, 0.0)
             w_mass_term = np.where(self.has_ext, g_half * c_w_dt * inv_w, 0.0)
@@ -468,7 +477,10 @@ class FDMTwinPolicy(HBDPolicy):
             k_int = u_int * self.adj_area
             k_int_diag = k_int.sum(axis=1)
             tie_eff = w_air_cpl + m_cpl + k_int_diag
-            q_fixed = w_amb_dir * out_mean + w_mass_term * self.t_wall + m_cpl * self.t_mass + (k_int @ estimate) + (q_on if now_flag else q_off) * self.area
+            q_fixed = (
+                w_amb_dir * out_mean + w_mass_term * self.t_wall + m_cpl * self.t_mass
+                + (k_int @ estimate) + (q_on if now_flag else q_off) * self.area + self.twin_bias
+            )
             # Inside _dispatch, pull = load + tie * mass_now, so pass load = q_fixed - tie_eff * mass_now
             load_eff = q_fixed - tie_eff * mass_now
             saved_gain, saved_tie = self.gain, self.coupling

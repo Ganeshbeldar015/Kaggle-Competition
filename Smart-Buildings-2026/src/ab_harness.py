@@ -80,10 +80,14 @@ def _generate_rescaled_buildings(
         cfg["materials"] = mats[len(valid_paths)]
         p = out_dir / f"{name}.yaml"
         p.write_text(yaml.dump(cfg, default_flow_style=False, sort_keys=False), encoding="utf-8")
-        # Validate floor plan has no < 20 m^2 sliver zone (PR #5) via real scenario generator
+        # Validate floor plan has no < 20 m^2 sliver zone (PR #5) AND builds cleanly in FiniteDifferenceSolver
         try:
+            import gin as _gin
+            from smart_buildings import evaluate as _ev
             scfg = load_scenario_from_parts(str(p), str(probe_weather), output_base_dir=str(probe_root))
-            generate_scenario_from_config(scfg)
+            res = generate_scenario_from_config(scfg)
+            _gin.clear_config()
+            _ev.load_hybrid_environment(str(pathlib.Path(res["output_dir"]) / "config.gin"))
         except Exception:
             p.unlink(missing_ok=True)
             seed += 1
@@ -162,12 +166,20 @@ def _eval_one_worker(args: tuple) -> dict[str, Any]:
     from smart_buildings import evaluate as ev
 
     cfg_dir = pathlib.Path(cfg_dir_str)
-    env = ev.load_hybrid_environment(str(cfg_dir / "config.gin"))
-    # Match kaggle_evaluation/gateway.py:328 so real floor_plan.npy & zone_map.npy load!
-    meta = ev.create_building_meta_data(env, cfg_dir)
-    if meta.get("zone_map") is None and meta.get("floor_plan") is None:
-        raise RuntimeError(f"Missing zone_map/floor_plan in metadata for {cfg_dir}")
-    spec = env.action_spec()
+    try:
+        env = ev.load_hybrid_environment(str(cfg_dir / "config.gin"))
+        # Match kaggle_evaluation/gateway.py:328 so real floor_plan.npy & zone_map.npy load!
+        meta = ev.create_building_meta_data(env, cfg_dir)
+        if meta.get("zone_map") is None and meta.get("floor_plan") is None:
+            raise RuntimeError(f"Missing zone_map/floor_plan in metadata for {cfg_dir}")
+        spec = env.action_spec()
+    except Exception as exc:
+        return {
+            "building": building, "weather": weather, "station": weather.split("_")[0],
+            "policy": policy_name, "steps": 0, "loss": float("nan"),
+            "comfort_loss": 0.0, "energy_loss": 0.0, "carbon_loss": 0.0,
+            "guarded_steps": 0, "elapsed_sec": 0.0, "error": repr(exc), "stats": {},
+        }
 
     if shuffle_meta:
         rng_m = random.Random(12345)
@@ -280,18 +292,30 @@ def run_ab_suite(
             for fut in as_completed(futs):
                 r = fut.result()
                 rows.append(r)
-                print(
-                    f"  [{pname}] {r['policy']:18s} {r['building']}/{r['weather']:13s} "
-                    f"loss={r['loss']:.5f} (C={r['comfort_loss']:.5f} E={r['energy_loss']:.5f} K={r['carbon_loss']:.5f}) "
-                    f"minT={r['stats'].get('min_zone_temp_k', 0)-273.15:5.1f}C g={r['guarded_steps']} {r['elapsed_sec']:.1f}s",
-                    flush=True,
-                )
+                twin_note = ""
+                if "twin_rmse_k" in r.get("stats", {}):
+                    twin_note = f" tw={r['stats'].get('twin_active_steps', 0)}/{r['stats'].get('twin_rmse_k', 999):.3f}K topo={r['stats'].get('has_topology', '?')}"
+                if "error" in r:
+                    print(f"  [{pname}] {r['policy']:18s} {r['building']}/{r['weather']:13s} ERROR={r['error']}", flush=True)
+                else:
+                    print(
+                        f"  [{pname}] {r['policy']:18s} {r['building']}/{r['weather']:13s} "
+                        f"loss={r['loss']:.5f} (C={r['comfort_loss']:.5f} E={r['energy_loss']:.5f} K={r['carbon_loss']:.5f}) "
+                        f"minT={r['stats'].get('min_zone_temp_k', 0)-273.15:5.1f}C g={r['guarded_steps']} {r['elapsed_sec']:.1f}s{twin_note}",
+                        flush=True,
+                    )
+                # Persist partial results incrementally so a late failure never loses completed runs
+                out_file.write_text(json.dumps({**suite, "_partial_panel": pname, "_partial_rows": rows}, indent=2, default=str), encoding="utf-8")
 
-        # Paired summaries vs base_policy
+        # Paired summaries vs base_policy (skip any errored scenario across all policies for fair pairing)
+        ok_rows = [r for r in rows if "error" not in r and np.isfinite(r["loss"])]
         by_pol: dict[str, dict[tuple[str, str], dict[str, Any]]] = {}
-        for r in rows:
+        for r in ok_rows:
             by_pol.setdefault(r["policy"], {})[(r["building"], r["weather"])] = r
-        keys = sorted(by_pol[base_policy].keys())
+        keys = sorted(set.intersection(*(set(by_pol.get(pn, {}).keys()) for pn in policies))) if policies else []
+        if not keys:
+            suite["panels"][pname] = {"n_scenarios": 0, "elapsed_sec": round(time.time() - tp, 1), "summaries": {}, "rows": rows}
+            continue
         base_losses = [by_pol[base_policy][k]["loss"] for k in keys]
         bldgs = [k[0] for k in keys]
         summaries: dict[str, Any] = {}

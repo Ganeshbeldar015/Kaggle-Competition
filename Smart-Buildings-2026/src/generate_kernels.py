@@ -43,7 +43,7 @@ def main() -> None:
     A6 = {**A5, "heating_p_polish": True}
     B2_P = {"electric_weight": 1.95, "hw_active": 350.0, "hw_idle": 310.0, "heating_p_polish": True}
 
-    targets = set(sys.argv[1:]) or {"k04", "k05", "k06", "k07"}
+    targets = set(sys.argv[1:]) or {"k04", "k05", "k06", "k07", "k08"}
 
     if "k04" in targets:
         # k04: Family A progressive isolated ablations on strictly unseen rescaled OOD-Confirm (14 scenarios, 30 days)
@@ -115,6 +115,23 @@ def main() -> None:
         )
         p7 = write_kaggle_kernel(KERNELS / "k07_physics_upgrades_ab", "sb26-k07-physics-upgrades-ab", "sb26-k07-physics-upgrades-ab", code_k07)
         print(f"wrote {p7}")
+
+    if "k08" in targets:
+        # k08: Validated confirm_6 (load_hybrid_environment guard + incremental save) comparing A3 vs A6 vs gated B3
+        code_k08 = make_ab_script(
+            modules=mods,
+            panel_names=["confirm_6"],
+            policies={
+                "A3_hbd_full": f"HBDPolicy(building_meta_data, action_spec, params={A3!r})",
+                "A6_ppolish": f"HBDPolicy(building_meta_data, action_spec, params={A6!r})",
+                "B3_fdm_gated": f"FDMTwinPolicy(building_meta_data, action_spec, params={B2_P!r})",
+            },
+            base_policy="A3_hbd_full",
+            steps=8640,
+            out_name="k08_safe_parity_ab.json",
+        )
+        p8 = write_kaggle_kernel(KERNELS / "k08_safe_parity_ab", "sb26-k08-safe-parity-ab", "sb26-k08-safe-parity-ab", code_k08)
+        print(f"wrote {p8}")
 
 
 if __name__ == "__main__":
