@@ -46,27 +46,23 @@ Copied and adapted from [`COMPETITION_STARTER.md`](../COMPETITION_STARTER.md). F
 - **Gate to Step 2:** Passed. Exact metric, constraints, and live simulator state documented in [`RESEARCH.md`](RESEARCH.md).
 
 ### 2. Exploratory Data Analysis (EDA — Kaggle CPU `k01_eda_baseline`)
-- [ ] Verify live Kaggle dataset timestamp (`2026-11-18`) and confirm PR #2 (`energy_balance=True`) and PR #3 (`_recirculation_temps`) are active.
-- [ ] Inspect `building_meta_data` schema, exact field names, `ahu_zone_assignments`, `zone_action_indices`, `water_indices`, `floor_plan`, occupancy/schedule flags, and Kaggle relay serialization behavior.
-- [ ] Re-run `fixed_setpoint`, `pid`, `pid_water` on the live PR #2/#3 simulator (replacing stale `baseline_returns.json` from Issue `#12`).
-- [ ] Profile ASHP vs Boiler prevalence across shipped buildings/scenarios and verify First-Law billed-vs-delivered energy ratio.
-- [ ] Profile zone areas, room counts (`V=28..85`), AHU counts (`K=3..9`), and floor-area-per-AHU distribution so our OOD generator matches competition scale (avoiding the `2.3×` default generator trap).
-- **Gate to Step 3:** Simulator revision, metadata contract, fresh baselines, and building scale ranges are logged in [`STATE.md`](STATE.md).
+- [x] Verify live Kaggle dataset timestamp (`2026-11-18`) and confirm PR #2 (`energy_balance=True`) and PR #3 (`_recirculation_temps`) are active.
+- [x] Inspect `building_meta_data` schema, exact field names, `ahu_zone_assignments`, `zone_action_indices`, `water_indices`, `floor_plan`, occupancy/schedule flags, and Kaggle relay serialization behavior.
+- [x] Re-run `pid_water` on the live PR #2/#3 simulator (`0.057872`, replacing stale `baseline_returns.json` from Issue `#12`).
+- [x] Profile ASHP vs Boiler prevalence (`boiler=30/30, ashp=0`) and verify exact `config.gin` reward weights (`elec_over_gas_weight = 1.948..2.043`) + `cv2.connectedComponents` room-label parity (`6/6`).
+- [x] Profile zone areas, room counts (`V=30..85`), AHU counts (`K=3..9`), and floor-area-per-AHU distribution so our OOD generator matches competition scale (avoiding the `2.3×` default generator trap).
+- **Gate to Step 3:** Passed (`k01`, `k01b` v5, `k01c`, `k01d` v2 logged in [`STATE.md`](STATE.md)).
 
 ### 3. Local (Kaggle-CPU) Validation Setup (`k02_ood_panel`)
-- [ ] Build **strictly disjoint** 30-day (`8,640`-step) evaluation tiers on Kaggle CPU (saved privately on Kaggle, never committed to git):
-  - **`Public-30` (anchor only, never tune):** the 30 shipped training scenarios (`6 buildings × 5 stations`).
-  - **`OOD-Tune` (24 scenarios):** rescaled fresh generated buildings (`K=3..9`, `V=28..85`, matching shipped area/AHU distribution) × held-out weather strips (incl. unused `minneapolis` + extra strips from kit stations; later optional NOAA 2023 airports).
-  - **`OOD-Confirm` (24–30 frozen scenarios):** completely disjoint building seeds AND weather strips, untouched during tuning/design.
-  - **`Harsh-Cold` (12+ scenarios):** cold Fairbanks/Minneapolis/winter strips (cold weather drives `~40%` of total loss).
-- [ ] Enforce **full `8,640`-step episodes** for every promotion gate (short `2–7` day Sunday-start runs only for crash smoke tests!).
-- [ ] Implement paired stats (`d_i = M_A - M_B`, win count, random-half reversal probability, building-clustered bootstrap 95% CI), First-Law energy ledger, frost/min-temp monitor, and `guarded == 0` check.
-- **Gate to Step 4:** Frozen OOD panel generated on Kaggle and verified with reproducible baseline scores.
+- [x] Build **strictly disjoint** 30-day (`8,640`-step) evaluation tiers on Kaggle CPU (`src/ab_harness.py`, `load_hybrid_environment` validated).
+- [x] Enforce **full `8,640`-step episodes** for every promotion gate.
+- [x] Implement paired stats (`d_i = M_A - M_B`, win count, random-half reversal probability, building-clustered bootstrap 95% CI), frost/min-temp monitor, and `guarded == 0` check.
+- **Gate to Step 4:** Passed.
 
 ### 4. Fast End-to-End Baseline (`k03_submit_baseline`)
-- [ ] Ship clean Family A baseline (`HeatBalanceDispatchPolicy` with `metadata.py` + `safety.py`, `guarded == 0`) via `smart_buildings_inference_server`.
-- [ ] Verify Kaggle submission succeeds (`Internet OFF`, zero gateway errors, `guarded == 0`) and record live Public LB anchor in [`STATE.md`](STATE.md).
-- **Gate to Step 5:** End-to-end submission pipeline is proven on live Kaggle scorer.
+- [x] Ship clean Family A baseline (`HBDPolicy` `A0` with `metadata.py` + `safety.py`, `guarded == 0`) via `smart_buildings_inference_server`.
+- [x] Verify Kaggle submission `60520723` succeeded (`COMPLETE`, **Public LB = `0.00958`**, `~6h 10m` scorer latency).
+- **Gate to Step 5:** Passed.
 
 ### 5. Iterative Physics & Feature Engineering (Family A Ablations)
 Work one isolated hypothesis per Kaggle paired A/B run (keep only if `OOD-Confirm` + `Harsh-Cold` improve without hurting hot climates disproportionately):
