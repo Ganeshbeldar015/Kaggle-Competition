@@ -69,7 +69,11 @@ def main() -> None:
     A19 = {**A15, "lead_hours_per_k": 0.22}
     A20 = {**A15, "exact_recirc": True}
 
-    targets = set(sys.argv[1:]) or {"k04", "k05", "k06", "k07", "k08", "k09", "k10", "k11", "k12", "k14", "k15"}
+    A21 = {**A15, "exact_comfort_price": True}
+    A22 = {**A21, "occ_bayesian_all_temps": True}
+    A23 = {**A22, "occ_release_cold": 4.9}
+
+    targets = set(sys.argv[1:]) or {"k04", "k05", "k06", "k07", "k08", "k09", "k10", "k11", "k12", "k14", "k15", "k16"}
 
     if "k04" in targets:
         # k04: Family A progressive isolated ablations on strictly unseen rescaled OOD-Confirm (14 scenarios, 30 days)
@@ -266,6 +270,24 @@ def main() -> None:
         )
         p15 = write_kaggle_kernel(KERNELS / "k15_lead_and_recirc_ab", "sb26-k15-lead-and-recirc-ab", "sb26-k15-lead-and-recirc-ab", code_k15)
         print(f"wrote {p15}")
+
+    if "k16" in targets:
+        # k16: Exact k01d marginal comfort-to-gas pricing (433,031*(K/4)*occ_z/tot_occ) + cold Bayes (mass_w=8.0) + occ_release_cold=4.9
+        code_k16 = make_ab_script(
+            modules=mods,
+            panel_names=["true_winter_4"],
+            policies={
+                "A15_base": f"HBDPolicy(building_meta_data, action_spec, params={A15!r})",
+                "A21_exact_cp": f"HBDPolicy(building_meta_data, action_spec, params={A21!r})",
+                "A22_cp_alltemp": f"HBDPolicy(building_meta_data, action_spec, params={A22!r})",
+                "A23_cp_rel49": f"HBDPolicy(building_meta_data, action_spec, params={A23!r})",
+            },
+            base_policy="A15_base",
+            steps=8640,
+            out_name="k16_exact_reward_ab.json",
+        )
+        p16 = write_kaggle_kernel(KERNELS / "k16_exact_reward_ab", "sb26-k16-exact-reward-ab", "sb26-k16-exact-reward-ab", code_k16)
+        print(f"wrote {p16}")
 
 
 if __name__ == "__main__":

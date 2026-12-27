@@ -40,6 +40,8 @@ class HBDPolicy:
     DEFAULTS: dict[str, Any] = {
         "electric_weight": 1.9,
         "comfort_w_per_k": 30000.0,
+        "exact_comfort_price": False,  # Exact k01d-verified marginal regret/gas W/K during occupied steps
+        "exact_comfort_scale": 1.0,
         "zone_j_per_m2k": 3620.0,
         "mass_w_per_m2k": 8.0,
         "mass_rate": 0.022,
@@ -505,6 +507,12 @@ class HBDPolicy:
         return low, high, now, engaged, is_flush
 
     # ------------------------------------------------------------- dispatch
+    def _comfort_cost(self, miss: np.ndarray, zone_w: np.ndarray) -> np.ndarray:
+        """Exact linear (<= 5 K) + quadratic (> 5 K) regret cost per candidate row."""
+        lin = np.minimum(miss, 5.0)
+        exc = np.maximum(miss - 5.0, 0.0)
+        return ((lin + (exc * exc) / 5.0) * zone_w[None, :]).sum(axis=1)
+
     def _eval_candidates(
         self,
         p: np.ndarray,
@@ -522,6 +530,7 @@ class HBDPolicy:
         outside: float,
         water: float,
         max_flow: np.ndarray,
+        zone_w: np.ndarray | None = None,
     ) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
         cfg = self.cfg
         mixed = r * back + (1.0 - r) * outside
@@ -556,7 +565,8 @@ class HBDPolicy:
         fan = air / self.AIR_WK * np.maximum(p, self.PRESSURE_FLOOR) / self.FAN_EFFICIENCY * (2.0 - r)
         chiller = air * np.maximum(mixed - supply[:, 0], 0.0) / self.COOLING_COP
         # Slight penalty for high pressure when heating-only forces freezing air through waiting zones
-        cost = cfg["electric_weight"] * (fan + chiller) + coil.sum(axis=1) + cfg["comfort_w_per_k"] * miss.sum(axis=1)
+        zw = zone_w if zone_w is not None else np.full(temp.size, cfg["comfort_w_per_k"], dtype=np.float64)
+        cost = cfg["electric_weight"] * (fan + chiller) + coil.sum(axis=1) + self._comfort_cost(miss, zw)
         return cost, cond, supply, coil, miss
 
     def _dispatch(
@@ -572,8 +582,10 @@ class HBDPolicy:
         max_flow: np.ndarray,
         engaged: bool,
         flush: bool,
+        zone_w: np.ndarray | None = None,
     ) -> dict[str, Any]:
         cfg = self.cfg
+        zw = zone_w if zone_w is not None else np.full(group.size, cfg["comfort_w_per_k"], dtype=np.float64)
         gain = self.gain[group]
         tie = self.coupling[group]
         pull = load + tie * mass
@@ -581,7 +593,7 @@ class HBDPolicy:
         need_high = (high - temp) / gain + tie * high - pull
         floating = (temp + gain * pull) / (1.0 + gain * tie)
         miss_off = np.maximum(low - floating, 0.0) + np.maximum(floating - high, 0.0)
-        cost_off = cfg["comfort_w_per_k"] * float(miss_off.sum())
+        cost_off = float(self._comfort_cost(miss_off[None, :], zw)[0])
         off = {
             "run": 0, "pressure": 0.0, "setpoint": 305.0, "recirc": self.RECIRCULATION_CAP,
             "damper": np.full(group.size, self.DAMPER_FLOOR), "conductance": np.zeros(group.size),
@@ -620,7 +632,7 @@ class HBDPolicy:
             # Pure heating regime: cap static pressure candidates slightly if not hitting comfort shortfall
             pass
         cost, cond, supply, coil, miss = self._eval_candidates(
-            p, s, r, temp, low, high, need_low, need_high, gain, tie, pull, back, outside, water, max_flow
+            p, s, r, temp, low, high, need_low, need_high, gain, tie, pull, back, outside, water, max_flow, zone_w=zw
         )
         best = int(np.argmin(cost))
         best_cost = float(cost[best])
@@ -635,7 +647,7 @@ class HBDPolicy:
                 if abs(back2 - back) > 0.2:
                     back = back2
                     cost, cond, supply, coil, miss = self._eval_candidates(
-                        p, s, r, temp, low, high, need_low, need_high, gain, tie, pull, back, outside, water, max_flow
+                        p, s, r, temp, low, high, need_low, need_high, gain, tie, pull, back, outside, water, max_flow, zone_w=zw
                     )
                     best = int(np.argmin(cost))
                     best_cost = float(cost[best])
@@ -660,7 +672,7 @@ class HBDPolicy:
             s2 = np.concatenate([ss.ravel(), se])
             r2 = np.concatenate([rr.ravel(), r_eco])
             c2, cd2, sp2, cl2, m2 = self._eval_candidates(
-                p2, s2, r2, temp, low, high, need_low, need_high, gain, tie, pull, back, outside, water, max_flow
+                p2, s2, r2, temp, low, high, need_low, need_high, gain, tie, pull, back, outside, water, max_flow, zone_w=zw
             )
             j = int(np.argmin(c2))
             if float(c2[j]) < best_cost and float(m2[j].sum()) <= best_miss + 1e-6:
@@ -677,7 +689,7 @@ class HBDPolicy:
                 s_grid = np.full_like(p_grid, 305.0)
                 r_grid = np.full_like(p_grid, self.RECIRCULATION_CAP)
                 c3, cd3, sp3, cl3, m3 = self._eval_candidates(
-                    p_grid, s_grid, r_grid, temp, low, high, need_low, need_high, gain, tie, pull, back, outside, water, max_flow
+                    p_grid, s_grid, r_grid, temp, low, high, need_low, need_high, gain, tie, pull, back, outside, water, max_flow, zone_w=zw
                 )
                 feasible = (m3.sum(axis=1) <= best_miss + 1e-5) & (c3 < best_cost)
                 if np.any(feasible):
@@ -768,12 +780,24 @@ class HBDPolicy:
         coil = np.zeros(self.nz, dtype=np.float64)
         any_chiller = False
 
+        # Exact k01d-verified marginal comfort-to-gas W/K during occupied scored steps (keep 30k for preheat ramps)
+        zone_w_all = np.full(self.nz, cfg["comfort_w_per_k"], dtype=np.float64)
+        if cfg["exact_comfort_price"] and now_flag and self.count_col is not None:
+            tot_occ = float(obs[self.count_col])
+            if np.isfinite(tot_occ) and tot_occ > 0.5:
+                cap = float(self._capacity())
+                w_base = 433030.8 * (max(1, self.na) / 4.0) * float(cfg["exact_comfort_scale"]) / tot_occ
+                # Keep full cap weight on non-released zones; avoid underpricing unexpected occupants
+                occ_z = np.full(self.nz, cap, dtype=np.float64)
+                zone_w_all = w_base * occ_z
+
         for a, grp in enumerate(self.members):
             if not grp.size:
                 continue
             plan = self._dispatch(
                 grp, estimate[grp], low[grp], high[grp], load[grp], mass_now[grp],
-                float(outside[a]), water, max_flow[grp], bool(engaged[a]), bool(is_flush[a])
+                float(outside[a]), water, max_flow[grp], bool(engaged[a]), bool(is_flush[a]),
+                zone_w=zone_w_all[grp],
             )
             discrete[a] = plan["run"]
             any_chiller = any_chiller or bool(plan["chiller_used"])

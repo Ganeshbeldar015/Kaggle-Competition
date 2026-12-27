@@ -1,0 +1,16 @@
+{
+  "id": "ganeshbeldar/sb26-k16-exact-reward-ab",
+  "title": "sb26-k16-exact-reward-ab",
+  "code_file": "sb26_k16_exact_reward_ab.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": false,
+  "enable_internet": false,
+  "dataset_sources": [],
+  "competition_sources": [
+    "neurips-2026-smart-buildings"
+  ],
+  "kernel_sources": [],
+  "model_sources": []
+}

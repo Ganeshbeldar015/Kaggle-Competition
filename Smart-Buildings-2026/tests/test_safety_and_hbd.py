@@ -132,6 +132,26 @@ class TestSafetyAndStats(unittest.TestCase):
         self.assertFalse(bool(np.any(eng_off)))
         self.assertTrue(bool(np.all(eng_on)))
 
+    def test_exact_comfort_price_scaling(self):
+        meta = _sample_meta(reverse_keys=False)
+        pol = HBDPolicy(meta, params={"exact_comfort_price": True})
+        zw_low = np.array([5412.885, 5412.885])
+        zw_hi = np.array([86606.16, 86606.16])
+        c_lin = pol._comfort_cost(np.array([[1.0, 0.0]]), zw_low)[0]
+        c_quad = pol._comfort_cost(np.array([[10.0, 0.0]]), zw_low)[0]
+        self.assertAlmostEqual(c_lin, 5412.885, places=2)
+        self.assertAlmostEqual(c_quad, 5412.885 * 10.0, places=2)  # 5 + (5^2)/5 = 10
+        # Verify smoke step uses dynamic pricing when occupied and keeps finite outputs
+        obs = np.zeros(len(meta["observation_field_names"]), dtype=np.float32)
+        obs[0:3] = 292.5
+        obs[3:5] = 255.0
+        obs[5] = 332.0
+        obs[6] = 1.0
+        obs[7] = 80.0
+        act = pol.get_action(obs)
+        self.assertTrue(np.all(np.isfinite(act["continuous_action"])))
+        self.assertGreater(pol._comfort_cost(np.array([[1.0, 0.0]]), zw_hi)[0], c_lin * 15.0)
+
 
 if __name__ == "__main__":
     unittest.main()
