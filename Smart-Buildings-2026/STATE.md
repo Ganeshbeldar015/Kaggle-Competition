@@ -3,7 +3,7 @@
 Last updated: `2026-12-27`
 
 ## Status Summary
-- **Current Step:** Step 5 (`k04_v1`) **BREAKTHROUGH** — `A3_flush_bayes` beat `A0_base` **`14/0/0` (`-5.95%`, `p_rev=0.0`, `CI=[-0.000259,-0.000139]`, `g=0`)** across all 6 stations on `OOD-Confirm` (`56` runs). `E001 A0` (`60520723`) = **Public LB `0.00958`**. `E002 A3` (`sb26-k03b-submit-a3`) now running on Kaggle. Next breakthrough: `occ_bayesian_multi` for `cap >= 2` (4/6 shipped buildings currently skipped by `occ_bayesian`).
+- **Current Step:** Step 5/6 — **`E002 A3` (`60540065`) = Public LB `0.00923`** (`-0.00035`, `-3.65%` vs `E001 A0 = 0.00958`, `10.6× SE`!). `k12_v1` (`true_winter_4`) matched LB scale (`A3 = 0.009607`), **`A12_hwadapt` won `4/0/0` (`0.009590`, `-0.17%`)**, rejected `mass_w=5.0 + cold Bayes` (`0/0/4`, `+0.91%`), and exposed `-14.9 °C` weekend freeze (`sf=403k K`) on `minneapolis_1`! Launching `k14_winter_recovery_ab` + `E003 A12` submission.
 - **Entered:** Yes (`userHasEntered = True`, `userRank = 0`).
 - **Hard Cutoff:** `2027-01-15 17:59 UTC` (Kaggle API deadline; overview states `23:59 UTC`). Team merger deadline: `2027-01-03 23:59 UTC`.
 - **Compute Rule:** **Kaggle CPU/GPU kernels only.** Zero local simulator rollouts, building generation, CMA-ES, or neural training.
@@ -39,7 +39,8 @@ Last updated: `2026-12-27`
 | `2026-12-27` | `sb26-k01d-physics-probe` v2 | CPU | `room_dict`, reward rates, `pump.py`, `building_utils.py` | `w_e/w_g=1.948` | — | — | `COMPLETE` | Confirmed `cv2` row-major room match (6/6), `10/2 W/m²` gains |
 | `2026-12-27` | `sb26-k01e-weather-stats` v1 | CPU | Exact 30-day window temps for all 48 weather strips | `mpls_1=-8.6C`, `fb_3=-1.7C` | — | — | `COMPLETE` | Found `fb_6`/`mpls_5/6` were summer strips; true winter = `mpls_1/2, fb_3, den_1` |
 | `2026-12-27` | `sb26-k03-submit-baseline` v2 | CPU | Step 4 anchor (`A0` clean `HBDPolicy`) | `atlanta_2 = 0.002696` | **`0.00958`** | `60520723` | `COMPLETE` | `6.0×` better than `pid_water` (`0.057872`), `~6h 10m` scorer |
-| `2026-12-27` | `sb26-k03b-submit-a3` v1 | CPU | `E002 A3_hbd_full` (+ fixed `holiday_safe_lead`) | `atlanta_2 = 0.002530` | Pending | `60540065` | `PENDING` | `-6.15%` vs `E001` (`-21.86` vs `-23.30`), `791s` |
+| `2026-12-27` | `sb26-k03b-submit-a3` v1 | CPU | `E002 A3_hbd_full` (+ fixed `holiday_safe_lead`) | `atlanta_2 = 0.002530` | **`0.00923`** | `60540065` | `COMPLETE` | **`-3.65%` (`-0.00035`, `10.6× SE`) vs `E001` `0.00958`!** |
+| `2026-12-27` | `sb26-k03c-submit-a12` v1 | CPU | `E003 A12_hwadapt` (`4/0/0` true-winter winner) | — | — | — | `PUSHING` | `occ_bayesian_multi`, `hw_adaptive`, `w_e=1.95`, `hw_idle=310`, `heating_p_polish` |
 | `2026-12-27` | `sb26-k04-ab-family-a` v1 | CPU | `A0..A3` on `OOD-Confirm` (`56` runs, *no `zone_map`*) | `A3=0.003140` vs `A0=0.003338` (`-5.95%`, `14/0/0`) | — | — | `COMPLETE` | `24176s`, `p_rev=0.0`, `g=0`, `minT=4.3C`; `cap=2` missed Bayes release! |
 | `2026-12-27` | `sb26-k05-ab-families` v1 | CPU | `A3` vs `B0` vs `C0` (`90` runs, *no `zone_map`*) | `ood_confirm`: `A3=0.003140`, `B0=0.003140`, `C0=0.003141` (`W=2/14`) | — | — | `ERROR` | Corner-CV `PicklingError` after `ood_confirm` finished |
 | `2026-12-27` | `sb26-k06-fast-parity-ab` v1 | CPU | `A0` vs `A3` vs `B1` (`confirm_6`, `18` runs, `BLAS=1`) | `A3<A0` 3/3 (-2.7 to -8.9%); `B1` 0.00194 vs 0.00092 on `fb_6` | — | — | `ERROR` | Corner-CV bug in `ood_c6_4409/4410`; fixed validator + `twin_bias` + `0.90*rc_rmse` gate |
@@ -48,5 +49,6 @@ Last updated: `2026-12-27`
 | `2026-12-27` | `sb26-k09-cap2-and-cold-ab` v1 | CPU | `A3/A7/A8/A9` on `cap2_winter_4` (`16` runs, `/tmp`) | `A7/A8=0.002909` (`2/2/0` vs `A3`); `A9(hw350)=0.002920` (+0.38%) | — | — | `COMPLETE` | `8058s`, weather ranker fell back to `999.0` (need `k01e`) |
 | `2026-12-27` | `sb26-k10-hw-and-fdm-ab` v1 | CPU | `hw_active` `314/322/332` + `B4_fdm_322` (`cap2_winter_4`, `16` runs) | `322=0.002907`, `314=0.002910` (wins warm!), `332=0.002910` (wins cold!), `B4=0.002929` | — | — | `COMPLETE` | `7897s`; **HUGE:** `B4` w/ `mass_w=5.0` (`tw=0`) hit **`3.7×` rel** (`21,544` vs `5,827`) & **`-0.46%`** on `atl_4 cap=2`! |
 | `2026-12-27` | `sb26-k11-mass-and-fdm-ab` v1 | CPU | `mass_w` `8/12/16` + `B5_fdm_m8` (`confirm_4_k08`, `16` runs) | `M8=0.003781`, `M12=0.003804` (+0.62%), `M16=0.003831` (+1.35%), `B5=0.003781` | — | — | `COMPLETE` | `8272s`; monotonic `mass_w` law (`16->12->8->5` unlocks `cap=2` `dep`: `0->0->547->665`!) |
-| `2026-12-27` | `sb26-k12-true-winter-ab` v1 | CPU | `A3/A12/A13/A14` on `true_winter_4` (`16` runs) | — | — | — | `RUNNING` | True `-18.3` to `-24.4 C` unused winter strips (`mpls_1/2, fb_3, den_1`) |
-| `2026-12-27` | `sb26-k13-cmaes-ood-tune` v1 | CPU | Step 6 Family D `SimpleCMAES` (10 params, 9-day `cmaes_tune_4`) | — | — | — | `PUSHING` | Strictly disjoint `OOD-Tune` (`mpls_8/3, atl_4, sg_2`), gen checkpoints |
+| `2026-12-27` | `sb26-k12-true-winter-ab` v1 | CPU | `A3/A12/A13/A14` on `true_winter_4` (`16` runs) | `A12=0.009590` (`4/0/0` vs `A3=0.009607`); `A13=+0.91%` (`0/0/4`) | — | — | `COMPLETE` | `8341s`; LB-scale match (`0.0096` vs `0.0092`); caught `-14.9 C` freeze (`sf=403k K`)! |
+| `2026-12-27` | `sb26-k13-cmaes-ood-tune` v1 | CPU | Step 6 Family D `SimpleCMAES` (10 params, 9-day `cmaes_tune_4`) | — | — | — | `RUNNING` | Strictly disjoint `OOD-Tune` (`mpls_8/3, atl_4, sg_2`), gen checkpoints |
+| `2026-12-27` | `sb26-k14-winter-recovery-ab` v1 | CPU | `A12/lead6/l10_hw348/idle_hold` (`true_winter_4`, `16` runs) | — | — | — | `PUSHING` | Fixes `-14.9 C` weekend freeze recovery + logs `max_occ_dev_k` |
