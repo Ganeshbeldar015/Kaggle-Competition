@@ -37,6 +37,7 @@ Last updated: `2026-12-27`
 | `2026-12-27` | `sb26-k01b-sim-inspect` v5 | CPU | Fresh `pid_water` 30-scenario ref | **`0.057872`** | — | — | `COMPLETE` | `9767s`, matches Issue `#12` (`0.0579`) |
 | `2026-12-27` | `sb26-k01c-meta-probe` v1 | CPU | `config.gin`, `zone_map.npy`, `BLAS=1` speed | `300st=21.9s` | — | — | `COMPLETE` | Caught `cfg_dir` `zone_map` bug + `1.77×` `BLAS=1` speedup |
 | `2026-12-27` | `sb26-k01d-physics-probe` v2 | CPU | `room_dict`, reward rates, `pump.py`, `building_utils.py` | `w_e/w_g=1.948` | — | — | `COMPLETE` | Confirmed `cv2` row-major room match (6/6), `10/2 W/m²` gains |
+| `2026-12-27` | `sb26-k01e-weather-stats` v1 | CPU | Exact 30-day window temps for all 48 weather strips | `mpls_1=-8.6C`, `fb_3=-1.7C` | — | — | `COMPLETE` | Found `fb_6`/`mpls_5/6` were summer strips; true winter = `mpls_1/2, fb_3, den_1` |
 | `2026-12-27` | `sb26-k03-submit-baseline` v2 | CPU | Step 4 anchor (`A0` clean `HBDPolicy`) | `atlanta_2 = 0.002696` | **`0.00958`** | `60520723` | `COMPLETE` | `6.0×` better than `pid_water` (`0.057872`), `~6h 10m` scorer |
 | `2026-12-27` | `sb26-k03b-submit-a3` v1 | CPU | `E002 A3_hbd_full` (+ fixed `holiday_safe_lead`) | `atlanta_2 = 0.002530` | Pending | `60540065` | `PENDING` | `-6.15%` vs `E001` (`-21.86` vs `-23.30`), `791s` |
 | `2026-12-27` | `sb26-k04-ab-family-a` v1 | CPU | `A0..A3` on `OOD-Confirm` (`56` runs, *no `zone_map`*) | `A3=0.003140` vs `A0=0.003338` (`-5.95%`, `14/0/0`) | — | — | `COMPLETE` | `24176s`, `p_rev=0.0`, `g=0`, `minT=4.3C`; `cap=2` missed Bayes release! |
