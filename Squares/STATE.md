@@ -142,7 +142,7 @@ Last updated: 2026-12-26 (Steps 1–5 `/goal` Complete)
   - Cascades: `0`. Passed `500,501`-line / `bad_rows=0` gate (`-0.0001304` vs `60544764`, `130×` above `1e-6` gate); uploading as `2/10` on `2026-12-27 UTC`.
 
 ## Current Best Score
-- **Live submitted LB (`60544764`, `r17`, `2026-12-27 07:42:31 UTC`)**: **`22.0464622751`** (`r18` uploading as `2/10` today `2026-12-27 UTC`, expected **`22.0463318739`**)
-- **Local verified `best/current_best.csv` (`r18`, `500,501` lines)**: **`22.04633187387579`** (`-0.00013040` vs `60544764`)
-- Gap to leader (#1 `Valentin Nikotin`, `22.0204690848`, from `r18`): **`0.0258627891`**
-- Submissions today (`2026-12-27 UTC`): `2 / 10` uploading (`8` remaining; `3` usable keeping `>=5` reserve)
+- **Live submitted LB (`60555093`, `r18`, `2026-12-27 11:26:16 UTC`)**: **`22.0463318738`** (`COMPLETE`, exact match to local `22.04633187387579`, diff `< 1e-10`, **`-0.0001304013`** vs `60544764` `22.0464622751`)
+- **Local verified `best/current_best.csv` (`r18`, `500,501` lines)**: **`22.04633187387579`** (synced with live LB)
+- Gap to leader (#1 `Valentin Nikotin`, `22.0204690848`, from `60555093`): **`0.0258627890`**
+- Submissions today (`2026-12-27 UTC`): `2 / 10` used (`8` remaining; `3` usable keeping `>=5` reserve)
