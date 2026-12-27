@@ -123,6 +123,10 @@ def make_ab_script(
     prefix = """from __future__ import annotations
 
 import os
+os.environ.setdefault("OMP_NUM_THREADS", "1")
+os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
+os.environ.setdefault("MKL_NUM_THREADS", "1")
+os.environ.setdefault("NUMEXPR_NUM_THREADS", "1")
 import sys
 from pathlib import Path
 _DATA_DIR = Path("/kaggle/input/competitions/neurips-2026-smart-buildings")
