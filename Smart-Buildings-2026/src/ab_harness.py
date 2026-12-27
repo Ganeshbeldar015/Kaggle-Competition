@@ -48,12 +48,58 @@ HELD_OUT_CONFIRM_WEATHERS = [
 ]
 
 
+def _pick_coldest_unused_weathers(sb: pathlib.Path, count: int = 2) -> list[str]:
+    """Select the coldest unused shipped weather strips by YAML temperature summary (no calendar lookup)."""
+    unused = [
+        "atlanta_4", "atlanta_7", "denver_1", "denver_4", "fairbanks_3", "fairbanks_6",
+        "phoenix_2", "phoenix_7", "singapore_2", "singapore_5",
+        "minneapolis_1", "minneapolis_2", "minneapolis_3", "minneapolis_4",
+        "minneapolis_5", "minneapolis_6", "minneapolis_7", "minneapolis_8",
+    ]
+    import yaml
+    scored: list[tuple[float, str]] = []
+    for w in unused:
+        wp = sb / "weather" / f"{w}.yaml"
+        if not wp.exists():
+            continue
+        data = yaml.safe_load(wp.read_text(encoding="utf-8"))
+        # Average any temperature readings present, else fall back to filename
+        vals: list[float] = []
+        txt = wp.read_text(encoding="utf-8")
+        if isinstance(data, dict):
+            for k in ("mean_temp_k", "mean_temp_c", "avg_temp", "low_temp", "min_temp_k", "min_temp_c", "temperature_mean"):
+                if isinstance(data.get(k), (int, float)):
+                    vals.append(float(data[k]))
+            if not vals and isinstance(data.get("weather_file"), str):
+                csv_p = sb / "weather" / data["weather_file"]
+                if not csv_p.exists():
+                    csv_p = sb / "weather" / "csv" / pathlib.Path(data["weather_file"]).name
+                if csv_p.exists():
+                    import pandas as _pd
+                    df = _pd.read_csv(csv_p)
+                    for col in df.columns:
+                        if "temp" in col.lower() or "dry" in col.lower():
+                            vals.append(float(df[col].mean()))
+                            break
+        if not vals:
+            # Parse explicit numeric temp hints inside YAML text if structured differently
+            import re as _re
+            ms = [float(x) for x in _re.findall(r"temp[^0-9\-]*(-?\d+(?:\.\d+)?)", txt, _re.I)]
+            vals = ms[:5]
+        mean_t = float(np.mean(vals)) if vals else 999.0
+        scored.append((mean_t, w))
+    scored.sort()
+    print(f"  weather cold ranking (top 6): {[(w, round(t, 2)) for t, w in scored[:6]]}", flush=True)
+    return [w for _, w in scored[:count]]
+
+
 def _generate_rescaled_buildings(
     data_dir: pathlib.Path,
     out_dir: pathlib.Path,
     seed_start: int,
     count: int,
     prefix: str,
+    occ_override: int | None = None,
 ) -> list[pathlib.Path]:
     """Generate `count` valid rescaled building YAMLs with Latin-hypercube materials."""
     os.chdir(data_dir)
@@ -77,6 +123,8 @@ def _generate_rescaled_buildings(
         attempts += 1
         name = f"{prefix}_{seed}"
         cfg = generate_config(name=name, seed=seed, building_shape="composite", **COMP_RANGES)
+        if occ_override is not None:
+            cfg["simulation"]["occupants_per_zone"] = int(occ_override)
         cfg["materials"] = mats[len(valid_paths)]
         p = out_dir / f"{name}.yaml"
         p.write_text(yaml.dump(cfg, default_flow_style=False, sort_keys=False), encoding="utf-8")
@@ -131,6 +179,12 @@ def build_panel_configs(
     elif panel_name == "confirm_6":
         b_paths = _generate_rescaled_buildings(data_dir, work_dir / "b_c6", 4400, 6, "ood_c6")
         weathers = ["fairbanks_6", "minneapolis_5", "denver_4", "atlanta_7", "phoenix_7", "singapore_5"]
+    elif panel_name == "cap2_winter_4":
+        cold2 = _pick_coldest_unused_weathers(sb, count=2)
+        b_c2 = _generate_rescaled_buildings(data_dir, work_dir / "b_cap2", 5500, 2, "ood_w2", occ_override=2)
+        b_c1 = _generate_rescaled_buildings(data_dir, work_dir / "b_cap1", 5600, 2, "ood_w1", occ_override=1)
+        b_paths = [b_c2[0], b_c1[0], b_c2[1], b_c1[1]]
+        weathers = [cold2[0], cold2[1], "denver_4", "phoenix_7"]
     else:
         raise ValueError(f"Unknown panel: {panel_name}")
 
@@ -138,7 +192,7 @@ def build_panel_configs(
     out: list[tuple[str, str, str]] = []
     if panel_name == "harsh_cold":
         pairs = [(bp, w) for bp in b_paths for w in weathers]
-    elif panel_name == "confirm_6":
+    elif panel_name in ("confirm_6", "cap2_winter_4"):
         pairs = list(zip(b_paths, weathers))
     else:
         pairs = []

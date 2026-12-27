@@ -43,7 +43,11 @@ def main() -> None:
     A6 = {**A5, "heating_p_polish": True}
     B2_P = {"electric_weight": 1.95, "hw_active": 350.0, "hw_idle": 310.0, "heating_p_polish": True}
 
-    targets = set(sys.argv[1:]) or {"k04", "k05", "k06", "k07", "k08"}
+    A7 = {**A3, "occ_bayesian_multi": True}
+    A8 = {**A7, "occ_bayesian_all_temps": True}
+    A9 = {**A8, "electric_weight": 1.95, "hw_idle": 310.0, "hw_active": 350.0, "heating_p_polish": True}
+
+    targets = set(sys.argv[1:]) or {"k04", "k05", "k06", "k07", "k08", "k09"}
 
     if "k04" in targets:
         # k04: Family A progressive isolated ablations on strictly unseen rescaled OOD-Confirm (14 scenarios, 30 days)
@@ -132,6 +136,24 @@ def main() -> None:
         )
         p8 = write_kaggle_kernel(KERNELS / "k08_safe_parity_ab", "sb26-k08-safe-parity-ab", "sb26-k08-safe-parity-ab", code_k08)
         print(f"wrote {p8}")
+
+    if "k09" in targets:
+        # k09: Isolated cap>=2 Bayesian + cold-weather Bayesian + full physics stack on true coldest unused winter + mild + hot
+        code_k09 = make_ab_script(
+            modules=mods,
+            panel_names=["cap2_winter_4"],
+            policies={
+                "A3_base": f"HBDPolicy(building_meta_data, action_spec, params={A3!r})",
+                "A7_bayes_multi": f"HBDPolicy(building_meta_data, action_spec, params={A7!r})",
+                "A8_bayes_cold": f"HBDPolicy(building_meta_data, action_spec, params={A8!r})",
+                "A9_full_phys": f"HBDPolicy(building_meta_data, action_spec, params={A9!r})",
+            },
+            base_policy="A3_base",
+            steps=8640,
+            out_name="k09_cap2_and_cold_ab.json",
+        )
+        p9 = write_kaggle_kernel(KERNELS / "k09_cap2_and_cold_ab", "sb26-k09-cap2-and-cold-ab", "sb26-k09-cap2-and-cold-ab", code_k09)
+        print(f"wrote {p9}")
 
 
 if __name__ == "__main__":
