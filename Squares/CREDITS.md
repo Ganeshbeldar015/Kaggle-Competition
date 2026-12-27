@@ -76,6 +76,16 @@ This file separates **own work** from **public external data and code**, recordi
   - URL: `https://www.kaggle.com/competitions/squares-in-squares/discussion/772419`
 
 ## Own Work
+- **Phase 4 R18 Fresh 2026-12-27 09:47 UTC Frontier SLP Polish (`sis-phase4-cpu-r18`, `+1.193e-9` own delta on `goodpjw2008` `09:47` + `jinusun` `09:05` + `r17` `22.0463318751`)**:
+  - `n=912`: `30.684298808850105` (`+4.950e-10`, `it2_r0.0008_tilt`)
+  - `n=686`: `26.6867235593557` (`+4.862e-10`, `it8_r0.0002_tilt`)
+  - `n=985`: `31.83158627868398` (`+1.183e-10`, `it2_r0.0008_tilt`)
+  - `n=977`: `31.734820250766944` (`+8.506e-11`, `it2_r0.0008_tilt`)
+  - `n=730` (`27^2+1`): `27.509202418260678` (`+5.410e-12`, `it2_r0.0008_tilt`; 5th straight round shrinking!)
+  - `n=465`: `21.990520576917447` (`+1.175e-12`, `a_r006_s24_ad`)
+  - `n=819`: `28.99981858557512` (`+1.122e-12`, `a_r006_s24_ad`)
+  - `n=976`: `31.71618912596302` (`+7.649e-13`, `t_r002_s30`)
+  - Public merges retained verbatim in `r18`: `goodpjw2008` `09:47 UTC` (`22.0463318763`) + `23` `alexchilton` + `17` `jinusun` (`+0.0001304`).
 - **Phase 4 R17 Fresh 2026-12-27 Frontier SLP Polish (`sis-phase4-cpu-r17`, `+2.392e-9` own delta on `goodpjw2008` `03:04` + `alexchilton` `04:37` + `r16` `22.0464622776`)**:
   - `n=852`: `29.678529289234266` (`+6.598e-10`, `it2_r0.0008_tilt`)
   - `n=912`: `30.684298823798322` (`+4.839e-10`, `it2_r0.0004_tilt`)

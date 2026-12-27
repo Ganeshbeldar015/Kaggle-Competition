@@ -605,6 +605,78 @@
       "kernel": "ganeshbeldar/sis-phase4-cpu-r17",
       "verified": "exact mpmath.iv ok after repr(float) round-trip",
       "date": "2026-12-27"
+    },
+    {
+      "n": 912,
+      "new_L": 30.684298808850105,
+      "delta_total_score": -4.95e-10,
+      "method": "Non-monotonic dual-copy SLP (it2_r0.0008_tilt, adapted from avazaku)",
+      "kernel": "ganeshbeldar/sis-phase4-cpu-r18",
+      "verified": "exact mpmath.iv ok after repr(float) round-trip",
+      "date": "2026-12-27"
+    },
+    {
+      "n": 686,
+      "new_L": 26.6867235593557,
+      "delta_total_score": -4.862e-10,
+      "method": "Non-monotonic dual-copy SLP (it8_r0.0002_tilt, adapted from avazaku)",
+      "kernel": "ganeshbeldar/sis-phase4-cpu-r18",
+      "verified": "exact mpmath.iv ok after repr(float) round-trip",
+      "date": "2026-12-27"
+    },
+    {
+      "n": 985,
+      "new_L": 31.83158627868398,
+      "delta_total_score": -1.183e-10,
+      "method": "Non-monotonic dual-copy SLP (it2_r0.0008_tilt, adapted from avazaku)",
+      "kernel": "ganeshbeldar/sis-phase4-cpu-r18",
+      "verified": "exact mpmath.iv ok after repr(float) round-trip",
+      "date": "2026-12-27"
+    },
+    {
+      "n": 977,
+      "new_L": 31.734820250766944,
+      "delta_total_score": -8.506e-11,
+      "method": "Non-monotonic dual-copy SLP (it2_r0.0008_tilt, adapted from avazaku)",
+      "kernel": "ganeshbeldar/sis-phase4-cpu-r18",
+      "verified": "exact mpmath.iv ok after repr(float) round-trip",
+      "date": "2026-12-27"
+    },
+    {
+      "n": 730,
+      "new_L": 27.509202418260678,
+      "delta_total_score": -5.41e-12,
+      "method": "Non-monotonic dual-copy SLP (it2_r0.0008_tilt, adapted from avazaku)",
+      "kernel": "ganeshbeldar/sis-phase4-cpu-r18",
+      "verified": "exact mpmath.iv ok after repr(float) round-trip",
+      "date": "2026-12-27"
+    },
+    {
+      "n": 465,
+      "new_L": 21.990520576917447,
+      "delta_total_score": -1.175e-12,
+      "method": "Non-monotonic dual-copy SLP (a_r006_s24_ad, adapted from avazaku)",
+      "kernel": "ganeshbeldar/sis-phase4-cpu-r18",
+      "verified": "exact mpmath.iv ok after repr(float) round-trip",
+      "date": "2026-12-27"
+    },
+    {
+      "n": 819,
+      "new_L": 28.99981858557512,
+      "delta_total_score": -1.122e-12,
+      "method": "Non-monotonic dual-copy SLP (a_r006_s24_ad, adapted from avazaku)",
+      "kernel": "ganeshbeldar/sis-phase4-cpu-r18",
+      "verified": "exact mpmath.iv ok after repr(float) round-trip",
+      "date": "2026-12-27"
+    },
+    {
+      "n": 976,
+      "new_L": 31.71618912596302,
+      "delta_total_score": -7.649e-13,
+      "method": "Non-monotonic dual-copy SLP (t_r002_s30, adapted from avazaku)",
+      "kernel": "ganeshbeldar/sis-phase4-cpu-r18",
+      "verified": "exact mpmath.iv ok after repr(float) round-trip",
+      "date": "2026-12-27"
     }
   ]
 }

@@ -135,8 +135,14 @@ Last updated: 2026-12-26 (Steps 1–5 `/goal` Complete)
   - Phase B (`16` `balanced_sqrt` Hopper jobs, `0` errors): `0` wins, `0` promising. Cascades: `0`.
   - Passed `500,501`-line / `bad_rows=0` gate (`-0.000815` vs `60509434`, `815×` above `1e-6` gate); copied to `best/current_best.csv` and uploading as `1/10` on `2026-12-27 UTC`.
 
+- [x] **Phase 4 Round 18 (CPU, `sis-phase4-cpu-r18`, `2174.8s`, `0` errors): `-0.0001304` JUMP (`22.04633187387579`)!!**
+  - Merged `goodpjw2008` (`2026-12-27 09:47 UTC`, `22.0463318763`) + `23` from `alexchilton` + `17` from `jinusun` (`09:05 UTC`) -> `22.04633187627587` (`+0.0001304` vs `r17`: `n=688` `+7.37e-5`, `n=72` `+5.15e-5`, `n=547` `+4.73e-6`, `n=966` `+2.56e-7`, `n=962` `+1.91e-7`, ...).
+  - Retained `11` prior own wins from `r17` (`+1.207e-9`).
+  - **SLP (`28` jobs, `0` errors, `8` new `mpmath.iv`-certified own wins, `+1.193e-9`)**: `n=912` (`+4.950e-10`), `n=686` (`+4.862e-10`), `n=985` (`+1.183e-10`), `n=977` (`+8.506e-11`), `n=730` (`+5.410e-12`, 5th straight round shrinking!), `n=465` (`+1.175e-12`), `n=819` (`+1.122e-12`), `n=976` (`+7.649e-13`).
+  - Cascades: `0`. Passed `500,501`-line / `bad_rows=0` gate (`-0.0001304` vs `60544764`, `130×` above `1e-6` gate); uploading as `2/10` on `2026-12-27 UTC`.
+
 ## Current Best Score
-- **Live submitted LB (`60544764`, `r17`, `2026-12-27 07:42:31 UTC`)**: **`22.0464622751`** (`COMPLETE`, exact match to local `22.04646227519458`, diff `< 1e-10`, **`-0.0008149799`** vs `60509434` `22.0472772550`)
-- **Local verified `best/current_best.csv` (`r17`, `500,501` lines)**: **`22.04646227519458`** (synced with live LB)
-- Gap to leader (#1 `Valentin Nikotin`, `22.0204690848`, from `60544764`): **`0.0259931903`**
-- Submissions today (`2026-12-27 UTC`): `1 / 10` used (`9` remaining; `4` usable keeping `>=5` reserve)
+- **Live submitted LB (`60544764`, `r17`, `2026-12-27 07:42:31 UTC`)**: **`22.0464622751`** (`r18` uploading as `2/10` today `2026-12-27 UTC`, expected **`22.0463318739`**)
+- **Local verified `best/current_best.csv` (`r18`, `500,501` lines)**: **`22.04633187387579`** (`-0.00013040` vs `60544764`)
+- Gap to leader (#1 `Valentin Nikotin`, `22.0204690848`, from `r18`): **`0.0258627891`**
+- Submissions today (`2026-12-27 UTC`): `2 / 10` uploading (`8` remaining; `3` usable keeping `>=5` reserve)
