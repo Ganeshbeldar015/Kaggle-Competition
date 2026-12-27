@@ -365,13 +365,14 @@ def run_ab_suite(
                 twin_note = ""
                 if "twin_rmse_k" in r.get("stats", {}):
                     twin_note = f" tw={r['stats'].get('twin_active_steps', 0)}/{r['stats'].get('twin_rmse_k', 999):.3f}K topo={r['stats'].get('has_topology', '?')}"
+                dev_note = f" maxD={r['stats'].get('max_occ_dev_k', 0):.2f}K" if "max_occ_dev_k" in r.get("stats", {}) else ""
                 if "error" in r:
                     print(f"  [{pname}] {r['policy']:18s} {r['building']}/{r['weather']:13s} ERROR={r['error']}", flush=True)
                 else:
                     print(
                         f"  [{pname}] {r['policy']:18s} {r['building']}/{r['weather']:13s} "
                         f"loss={r['loss']:.5f} (C={r['comfort_loss']:.5f} E={r['energy_loss']:.5f} K={r['carbon_loss']:.5f}) "
-                        f"minT={r['stats'].get('min_zone_temp_k', 0)-273.15:5.1f}C g={r['guarded_steps']} {r['elapsed_sec']:.1f}s{twin_note}",
+                        f"minT={r['stats'].get('min_zone_temp_k', 0)-273.15:5.1f}C g={r['guarded_steps']} {r['elapsed_sec']:.1f}s{dev_note}{twin_note}",
                         flush=True,
                     )
                 # Persist partial results incrementally so a late failure never loses completed runs

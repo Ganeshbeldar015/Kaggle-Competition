@@ -1,0 +1,16 @@
+{
+  "id": "ganeshbeldar/sb26-k14-winter-recovery-ab",
+  "title": "sb26-k14-winter-recovery-ab",
+  "code_file": "sb26_k14_winter_recovery_ab.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": false,
+  "enable_internet": false,
+  "dataset_sources": [],
+  "competition_sources": [
+    "neurips-2026-smart-buildings"
+  ],
+  "kernel_sources": [],
+  "model_sources": []
+}

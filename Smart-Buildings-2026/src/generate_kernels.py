@@ -61,7 +61,11 @@ def main() -> None:
     A13 = {**A12, "mass_w_per_m2k": 5.0, "occ_bayesian_all_temps": True, "occ_max_spread": 0.40}
     A14 = {**A13, "lead_max_hours": 4.5}
 
-    targets = set(sys.argv[1:]) or {"k04", "k05", "k06", "k07", "k08", "k09", "k10", "k11", "k12"}
+    A15 = {**A12, "lead_max_hours": 6.0}
+    A16 = {**A15, "lead_max_hours": 10.0, "hw_adaptive_max": 348.0}
+    A17 = {**A16, "engage_idle_miss": True}
+
+    targets = set(sys.argv[1:]) or {"k04", "k05", "k06", "k07", "k08", "k09", "k10", "k11", "k12", "k14"}
 
     if "k04" in targets:
         # k04: Family A progressive isolated ablations on strictly unseen rescaled OOD-Confirm (14 scenarios, 30 days)
@@ -222,6 +226,24 @@ def main() -> None:
         )
         p12 = write_kaggle_kernel(KERNELS / "k12_true_winter_ab", "sb26-k12-true-winter-ab", "sb26-k12-true-winter-ab", code_k12)
         print(f"wrote {p12}")
+
+    if "k14" in targets:
+        # k14: Extreme-winter weekend freeze recovery (k12 showed minT=-14.9C, sf=403k K on minneapolis_1!)
+        code_k14 = make_ab_script(
+            modules=mods,
+            panel_names=["true_winter_4"],
+            policies={
+                "A12_base": f"HBDPolicy(building_meta_data, action_spec, params={A12!r})",
+                "A15_lead6": f"HBDPolicy(building_meta_data, action_spec, params={A15!r})",
+                "A16_l10_hw348": f"HBDPolicy(building_meta_data, action_spec, params={A16!r})",
+                "A17_idle_hold": f"HBDPolicy(building_meta_data, action_spec, params={A17!r})",
+            },
+            base_policy="A12_base",
+            steps=8640,
+            out_name="k14_winter_recovery_ab.json",
+        )
+        p14 = write_kaggle_kernel(KERNELS / "k14_winter_recovery_ab", "sb26-k14-winter-recovery-ab", "sb26-k14-winter-recovery-ab", code_k14)
+        print(f"wrote {p14}")
 
 
 if __name__ == "__main__":

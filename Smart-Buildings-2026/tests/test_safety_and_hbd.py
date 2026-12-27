@@ -119,6 +119,19 @@ class TestSafetyAndStats(unittest.TestCase):
         self.assertFalse(pol.released[1])
         self.assertFalse(pol.released[2])
 
+    def test_engage_idle_miss_and_hw_adaptive_max(self):
+        meta = _sample_meta(reverse_keys=False)
+        obs = np.zeros(len(meta["observation_field_names"]), dtype=np.float32)
+        obs[6] = 0.0  # unoccupied night
+        obs[8], obs[9] = 0.0, 1.0  # 00:00 midnight (far past lead_max)
+        p_off = HBDPolicy(meta, params={"engage_idle_miss": False, "hw_adaptive": True, "hw_adaptive_max": 348.0})
+        p_on = HBDPolicy(meta, params={"engage_idle_miss": True, "hw_adaptive": True, "hw_adaptive_max": 348.0})
+        cold = np.full(3, 275.0)
+        _, _, _, eng_off, _ = p_off._targets(obs, cold, 250.0, 0.0, 6)
+        _, _, _, eng_on, _ = p_on._targets(obs, cold, 250.0, 0.0, 6)
+        self.assertFalse(bool(np.any(eng_off)))
+        self.assertTrue(bool(np.all(eng_on)))
+
 
 if __name__ == "__main__":
     unittest.main()

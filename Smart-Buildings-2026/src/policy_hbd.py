@@ -55,7 +55,9 @@ class HBDPolicy:
         "hw_active": 332.0,
         "hw_idle": 310.0,
         "hw_boost": 350.0,
-        "hw_adaptive": False,         # Scale active boiler setpoint with outside_ema (312..338 K)
+        "hw_adaptive": False,         # Scale active boiler setpoint with outside_ema (312..hw_adaptive_max K)
+        "hw_adaptive_max": 338.0,
+        "engage_idle_miss": False,    # Allow AHU to defend idle_low during extreme unoccupied freezes
         "empty_confirm_hours": 1.0,
         "lead_base_hours": 0.20,
         "lead_hours_per_k": 0.11,
@@ -165,6 +167,7 @@ class HBDPolicy:
             "flush_steps": 0,
             "shortfall_k": 0.0,
             "min_zone_temp_k": 999.0,
+            "max_occ_dev_k": 0.0,
         }
 
     # ------------------------------------------------------------- decoding
@@ -454,6 +457,10 @@ class HBDPolicy:
                 low = np.where(gone, self.comfort[0] - cfg["occ_release_cold"], low)
                 high = np.where(gone, self.comfort[1] + cfg["occ_release_warm"], high)
                 self.stats["released_zone_steps"] = int(self.stats["released_zone_steps"]) + int(gone.sum())
+            occ_mask = ~self.released if (cfg["occ_enabled"] and not self.sense_dead and not self.day_off and self.leaving) else np.ones(self.nz, dtype=bool)
+            if np.any(occ_mask):
+                dev_now = float(np.max(np.maximum(self.comfort[0] - estimate[occ_mask], estimate[occ_mask] - self.comfort[1])))
+                self.stats["max_occ_dev_k"] = max(float(self.stats["max_occ_dev_k"]), max(0.0, dev_now))
             return low, high, now, np.ones(self.na, dtype=bool), np.zeros(self.na, dtype=bool)
 
         # Unoccupied: optimal start per AHU (or global) + optional cool-night outdoor air flush
@@ -483,6 +490,8 @@ class HBDPolicy:
                     h_a = np.where(estimate[grp] > comfort_high[grp], estimate[grp] - (estimate[grp] - comfort_high[grp]) / steps_left, comfort_high[grp])
                     low[grp] = np.minimum(l_a, comfort_low[grp])
                     high[grp] = np.maximum(h_a, comfort_high[grp])
+                engaged[a] = True
+            elif cfg["engage_idle_miss"] and bool(np.any(estimate[grp] < idle_low[grp])):
                 engaged[a] = True
             elif (
                 cfg["night_flush"]
@@ -795,7 +804,7 @@ class HBDPolicy:
             target = cfg["hw_idle"]
             if self.heat_clock < 24:
                 active_t = (
-                    float(np.clip(332.0 - 0.9 * (self.outside_ema - 270.0), 312.0, 338.0))
+                    float(np.clip(332.0 - 0.9 * (self.outside_ema - 270.0), 312.0, cfg["hw_adaptive_max"]))
                     if cfg["hw_adaptive"] and self.outside_ema is not None
                     else cfg["hw_active"]
                 )
