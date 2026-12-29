@@ -3,7 +3,7 @@
 Last updated: `2026-12-27`
 
 ## Status Summary
-- **Current Step:** Step 5/6 — **`E002 A3` (`60540065`) = Public LB `0.00923`** (`-0.00035`, `-3.65%` vs `E001 A0 = 0.00958`, `10.6× SE`!). `k12_v1` (`true_winter_4`) matched LB scale (`A3 = 0.009607`), **`A12_hwadapt` won `4/0/0` (`0.009590`, `-0.17%`)**, rejected `mass_w=5.0 + cold Bayes` (`0/0/4`, `+0.91%`), and exposed `-14.9 °C` weekend freeze (`sf=403k K`) on `minneapolis_1`! Launching `k14_winter_recovery_ab` + `E003 A12` submission.
+- **Current Step:** Step 6 (`k13` CMA-ES) **COMPLETE** (`-1.84%` on `OOD-Tune` 9-day proxy: `0.006673 -> 0.006550`), **`E003 A12` (`60565436`) = Public LB `0.00922`**, **`k15` `exact_recirc` won `4/0/0`**, **`k16` `occ_release_cold=4.9` won `3/0/1`**. Now confirming `k13` CMA-ES winner on full `8,640`-step `true_winter_4` (`k17`) + `confirm_4_k08` (`k18`).
 - **Entered:** Yes (`userHasEntered = True`, `userRank = 0`).
 - **Hard Cutoff:** `2027-01-15 17:59 UTC` (Kaggle API deadline; overview states `23:59 UTC`). Team merger deadline: `2027-01-03 23:59 UTC`.
 - **Compute Rule:** **Kaggle CPU/GPU kernels only.** Zero local simulator rollouts, building generation, CMA-ES, or neural training.
@@ -20,7 +20,7 @@ Last updated: `2026-12-27`
 - **Heating plant in shipped 30 scenarios:** `boiler=30, ashp=0`.
 - **Shipped building generator scale:** `width=318..430`, `height=188..301`, `num_floors=2..4`, `min_room_size=25..35`, `max_room_size=36..51`, `num_ahus=3..9`, `occupants_per_zone=1..2`.
 - **Runtime benchmark (without `BLAS=1`):** `k01b` took `9,767 s` (`2h 43m`) for 30 × 8,640-step runs across 4 workers (`~326 s` amortized/run; `building_train_1..5 ~18 min/ep`, `7..8 ~4–5 min/ep`). `k03` gRPC single scenario (`atlanta_2`) took `801 s` (`13.3 min`). **Rule:** cap future CPU kernels to `≤ 40` full 30-day runs and always pin `BLAS/OMP=1` (`98a1131`).
-- **Public LB Snapshot (`2026-12-26`):** `#1` `0.00761` · `#2` `0.00784` · `#3` `0.00791` · `#4` `0.00798` · `#5` `0.00803` · `#6` `0.00834` · `#30` `0.00845`. (`SE ≈ 0.000033`, `2×SE ≈ 0.000066`).
+- **Public LB Snapshot (`2026-12-29`):** `#1` `0.00760` (`Lululu Huang`) · `#2` `0.00761` · `#3` `0.00762` · `#4` `0.00775` · `#5` `0.00779` · `#6` `0.00782` · `#7` `0.00834` · `#16` `0.00840`. (`SE ≈ 0.000033`, `2×SE ≈ 0.000066`).
 
 ## Frozen Validation Panels (Inside Kaggle CPU Kernels)
 | Panel | Scenarios | Horizon | Role | Status |
@@ -40,7 +40,7 @@ Last updated: `2026-12-27`
 | `2026-12-27` | `sb26-k01e-weather-stats` v1 | CPU | Exact 30-day window temps for all 48 weather strips | `mpls_1=-8.6C`, `fb_3=-1.7C` | — | — | `COMPLETE` | Found `fb_6`/`mpls_5/6` were summer strips; true winter = `mpls_1/2, fb_3, den_1` |
 | `2026-12-27` | `sb26-k03-submit-baseline` v2 | CPU | Step 4 anchor (`A0` clean `HBDPolicy`) | `atlanta_2 = 0.002696` | **`0.00958`** | `60520723` | `COMPLETE` | `6.0×` better than `pid_water` (`0.057872`), `~6h 10m` scorer |
 | `2026-12-27` | `sb26-k03b-submit-a3` v1 | CPU | `E002 A3_hbd_full` (+ fixed `holiday_safe_lead`) | `atlanta_2 = 0.002530` | **`0.00923`** | `60540065` | `COMPLETE` | **`-3.65%` (`-0.00035`, `10.6× SE`) vs `E001` `0.00958`!** |
-| `2026-12-27` | `sb26-k03c-submit-a12` v1 | CPU | `E003 A12_hwadapt` (`4/0/0` true-winter winner) | `atlanta_2 = 0.002512` | Pending | `60565436` | `PENDING` | `-0.71%` vs `E002` (`-21.71` vs `-21.86`), `-6.82%` vs `E001`, `751s` |
+| `2026-12-27` | `sb26-k03c-submit-a12` v1 | CPU | `E003 A12_hwadapt` (`4/0/0` true-winter winner) | `atlanta_2 = 0.002512` | **`0.00922`** | `60565436` | `COMPLETE` | `-0.00001` vs `E002`, `-0.00036` vs `E001` (`0.00958`) |
 | `2026-12-27` | `sb26-k04-ab-family-a` v1 | CPU | `A0..A3` on `OOD-Confirm` (`56` runs, *no `zone_map`*) | `A3=0.003140` vs `A0=0.003338` (`-5.95%`, `14/0/0`) | — | — | `COMPLETE` | `24176s`, `p_rev=0.0`, `g=0`, `minT=4.3C`; `cap=2` missed Bayes release! |
 | `2026-12-27` | `sb26-k05-ab-families` v1 | CPU | `A3` vs `B0` vs `C0` (`90` runs, *no `zone_map`*) | `ood_confirm`: `A3=0.003140`, `B0=0.003140`, `C0=0.003141` (`W=2/14`) | — | — | `ERROR` | Corner-CV `PicklingError` after `ood_confirm` finished |
 | `2026-12-27` | `sb26-k06-fast-parity-ab` v1 | CPU | `A0` vs `A3` vs `B1` (`confirm_6`, `18` runs, `BLAS=1`) | `A3<A0` 3/3 (-2.7 to -8.9%); `B1` 0.00194 vs 0.00092 on `fb_6` | — | — | `ERROR` | Corner-CV bug in `ood_c6_4409/4410`; fixed validator + `twin_bias` + `0.90*rc_rmse` gate |
@@ -50,6 +50,9 @@ Last updated: `2026-12-27`
 | `2026-12-27` | `sb26-k10-hw-and-fdm-ab` v1 | CPU | `hw_active` `314/322/332` + `B4_fdm_322` (`cap2_winter_4`, `16` runs) | `322=0.002907`, `314=0.002910` (wins warm!), `332=0.002910` (wins cold!), `B4=0.002929` | — | — | `COMPLETE` | `7897s`; **HUGE:** `B4` w/ `mass_w=5.0` (`tw=0`) hit **`3.7×` rel** (`21,544` vs `5,827`) & **`-0.46%`** on `atl_4 cap=2`! |
 | `2026-12-27` | `sb26-k11-mass-and-fdm-ab` v1 | CPU | `mass_w` `8/12/16` + `B5_fdm_m8` (`confirm_4_k08`, `16` runs) | `M8=0.003781`, `M12=0.003804` (+0.62%), `M16=0.003831` (+1.35%), `B5=0.003781` | — | — | `COMPLETE` | `8272s`; monotonic `mass_w` law (`16->12->8->5` unlocks `cap=2` `dep`: `0->0->547->665`!) |
 | `2026-12-27` | `sb26-k12-true-winter-ab` v1 | CPU | `A3/A12/A13/A14` on `true_winter_4` (`16` runs) | `A12=0.009590` (`4/0/0` vs `A3=0.009607`); `A13=+0.91%` (`0/0/4`) | — | — | `COMPLETE` | `8341s`; LB-scale match (`0.0096` vs `0.0092`); caught `-14.9 C` freeze (`sf=403k K`)! |
-| `2026-12-27` | `sb26-k13-cmaes-ood-tune` v1 | CPU | Step 6 Family D `SimpleCMAES` (10 params, 9-day `cmaes_tune_4`) | — | — | — | `RUNNING` | Strictly disjoint `OOD-Tune` (`mpls_8/3, atl_4, sg_2`), gen checkpoints |
+| `2026-12-27` | `sb26-k13-cmaes-ood-tune` v1 | CPU | Step 6 Family D `SimpleCMAES` (10 params, 9-day `cmaes_tune_4`) | `0.006550` vs `0.006673` (`-1.84%`) | — | — | `COMPLETE` | `25862s`; hit upper bounds on `mass_w=9.91, spread=0.55, d_rate=0.80, g_rate=0.12` |
 | `2026-12-27` | `sb26-k14-winter-recovery-ab` v1 | CPU | `A12/lead6/l10_hw348/idle_hold` (`true_winter_4`, `16` runs) | `lead6`: `1/3/0` (`mpls_1 maxD 5.54->3.90K`); `idle_hold=+9.48%` (`0/0/4`) | — | — | `COMPLETE` | `8341s`; keep `lead_max=6.0`, `hw_adaptive_max=338`; reject `idle_hold`! |
-| `2026-12-27` | `sb26-k15-lead-and-recirc-ab` v1 | CPU | `A15/lhpk16/lhpk22/exact_recirc` (`true_winter_4`, `16` runs) | — | — | — | `RUNNING` | Attacks `den_1 maxD=5.12K` + exact PR #3 `T_rec` |
+| `2026-12-27` | `sb26-k15-lead-and-recirc-ab` v1 | CPU | `A15/lhpk16/lhpk22/exact_recirc` (`true_winter_4`, `16` runs) | `exact_recirc=0.009585` (`4/0/0`, `-0.04%`); `lhpk16/22` lost | — | — | `COMPLETE` | `8375s`; keep `exact_recirc=True`, `lead_hours_per_k=0.11` |
+| `2026-12-27` | `sb26-k16-exact-reward-ab` v1 | CPU | `A15/exact_cp/alltemp/rel49` (`true_winter_4`, `16` runs) | `rel49=0.009584` (`3/0/1`, `-0.05%`); `alltemp=+0.17%` | — | — | `COMPLETE` | `7633s`; keep `occ_release_cold=4.9`, reject `alltemp` |
+| `2026-12-29` | `sb26-k17-cmaes-confirm-winter` v1 | CPU | Full 30-day confirm of `k13` CMA-ES (`true_winter_4`, `16` runs) | — | — | — | `PUSHING` | `A20` vs `A24_k13` vs `A25_k13_m8` vs `A26_stack` |
+| `2026-12-29` | `sb26-k18-cmaes-confirm-mild` v1 | CPU | Full 30-day confirm of `k13` CMA-ES (`confirm_4_k08`, `16` runs) | — | — | — | `PUSHING` | `A20` vs `A24_k13` vs `A25_k13_m8` vs `A26_stack` |
