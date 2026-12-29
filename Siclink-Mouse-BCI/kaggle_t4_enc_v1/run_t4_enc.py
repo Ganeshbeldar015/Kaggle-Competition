@@ -49,7 +49,7 @@ def find_data_root():
         if (p.parent / "mice1" / "session1.npz").exists() and (p.parent / "mice1" / "session6.npz").exists():
             with np.load(p) as z:
                 if "images" in z and z["images"].shape == (N_CHARS, 64, 64):
-                    return p.parent
+                    return p.parent.parent if p.parent.name == "train" else p.parent
     raise FileNotFoundError("Could not locate full competition dataset root with session1 & session6")
 
 
@@ -510,7 +510,10 @@ def main():
     ocf_score = load_official_scorer()
     print(f"Data root: {root}", flush=True)
 
-    imgs = np.load(root / "pictures.npz")["images"].astype(np.float32) / 255.0
+    pic_path = root / "train" / "pictures.npz"
+    if not pic_path.exists():
+        pic_path = root / "pictures.npz"
+    imgs = np.load(pic_path)["images"].astype(np.float32) / 255.0
     imgs_t = torch.as_tensor(imgs, device=DEV)[:, None]
 
     # Exact same held-out 343 chars as reference rehearsal_task4.csv
