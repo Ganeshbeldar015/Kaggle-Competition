@@ -1,0 +1,32 @@
+{
+  "id": "ganeshbeldar/santa-2026-round53-gpu-pulir-v35",
+  "title": "santa-2026-round53-gpu-pulir-v35",
+  "code_file": "santa2026_round53_pulir_v35.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_tpu": false,
+  "enable_internet": false,
+  "dataset_sources": [
+    "xaxipirulazo/santa-2026-frontier-lineage-bank",
+    "alexchilton/santa-2026-rudolph-programs",
+    "ozertuu/santa-2026-sota-portfolio-programs",
+    "goodpjw2008/santa-2026-dag-lns-programs",
+    "ghazarosbarseghyan91/santa-2026-kg-state",
+    "sefacicek46/santa-2026-hyperwalk-programs-127988",
+    "liyouyi/santa-2026-five-shorter-programs",
+    "georgymamarin/santa-2026-two-program-lineages",
+    "zhurunda/santa-2026-verified-frontier-programs"
+  ],
+  "competition_sources": [
+    "santa-2026"
+  ],
+  "kernel_sources": [
+    "ganeshbeldar/santa-2026-round28-cpu-pulir-splice",
+    "ganeshbeldar/santa-2026-round43-gpu-pulir-v30",
+    "ganeshbeldar/santa-2026-round47-cpu-gcg-slowcool",
+    "ganeshbeldar/santa-2026-round50-gpu-pulir-v33",
+    "ganeshbeldar/santa-2026-round52-gpu-pulir-v34"
+  ]
+}
