@@ -1,0 +1,18 @@
+{
+  "id": "ganeshbeldar/siclink-baseline-v1-110-87",
+  "title": "siclink-baseline-v1-110-87",
+  "code_file": "run_baseline.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": false,
+  "enable_tpu": false,
+  "enable_internet": false,
+  "dataset_sources": [
+    "moranzavdi/siclink-four-tasks-data"
+  ],
+  "competition_sources": [
+    "siclink-mouse-visual-reconstruction-bci-challenge"
+  ],
+  "kernel_sources": []
+}

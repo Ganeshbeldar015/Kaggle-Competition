@@ -24,6 +24,12 @@ Smart-Buildings-2026/outputs/
 Smart-Buildings-2026/submissions/
 Smart-Buildings-2026/logs/
 
+Siclink-Mouse-BCI/data/
+Siclink-Mouse-BCI/outputs/
+Siclink-Mouse-BCI/submissions/
+Siclink-Mouse-BCI/logs/
+Siclink-Mouse-BCI/public_research/
+
 # Secrets & credentials
 .env
 .env.*
