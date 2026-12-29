@@ -309,7 +309,7 @@ def main():
 
         base_imgs = glyph_bin_u8[all_t3_c[samp]]
         # Weighted avg grayscale
-        wavg = np.einsum("bk,khw->bhw", t_p.astype(np.float32), glyph_bin_01[t_idx])
+        wavg = np.einsum("bk,bkhw->bhw", t_p.astype(np.float32), glyph_bin_01[t_idx])
         wavg_u8 = np.clip(np.round(wavg * 255.0), 0, 255).astype(np.uint8)
         # Differentiable OCF-MBR (2 starts: baseline binary & wavg; keep best expected diff-OCF)
         c_imgs_t = glyph_t[torch.as_tensor(t_idx, device=DEV)]
@@ -376,7 +376,7 @@ def main():
             t_p = top_p[k, :K_OPT].copy()
             t_p = t_p / t_p.sum(1, keepdims=True)
             base_b = out_imgs[k]
-            wavg = np.einsum("bk,khw->bhw", t_p.astype(np.float32), glyph_bin_01[t_idx])
+            wavg = np.einsum("bk,bkhw->bhw", t_p.astype(np.float32), glyph_bin_01[t_idx])
             c_imgs_t = glyph_t[torch.as_tensor(t_idx, device=DEV)]
             c_w_t = torch.as_tensor(t_p.astype(np.float32), device=DEV)
             init_base_t = torch.as_tensor(base_b.astype(np.float32) / 255.0, device=DEV)
