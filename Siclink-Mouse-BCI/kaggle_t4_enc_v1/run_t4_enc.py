@@ -618,6 +618,31 @@ def main():
         out_imgs.append(inv_te)
     np.savez_compressed(WORK / "task4_direct_inv_v1.npz", ids=np.concatenate(out_ids), images=np.concatenate(out_imgs))
 
+    # Save trained ensemble weights and session stats for downstream Bayesian-posterior MBR
+    torch.save(
+        {
+            "specs": specs,
+            "state_dicts": [m.state_dict() for m in models],
+            "ensemble_fev": ens_fev,
+        },
+        WORK / "t4_models_v1.pt",
+    )
+    np.savez_compressed(
+        WORK / "t4_stats_v1.npz",
+        tr_idx=tr_idx,
+        te_idx=te_idx,
+        A_m16=A_tr["mice1_6"],
+        A_m26=A_tr["mice2_6"],
+        W_m16=W["m16"],
+        W_m26=W["m26"],
+        te_ids_m16=te_s6["mice1_6"][0],
+        te_y_m16=te_s6["mice1_6"][1],
+        te_ids_m26=te_s6["mice2_6"][0],
+        te_y_m26=te_s6["mice2_6"][1],
+        ens_pred_m16=np.mean(all_preds["mice1_6"], axis=0).astype(np.float32),
+        ens_pred_m26=np.mean(all_preds["mice2_6"], axis=0).astype(np.float32),
+    )
+
     rep = {
         "features": "rc12_ns + anscombe + causal_pre_denoise(0-35ms, 6pcs)",
         "holdout_n": int(len(te_idx)),
