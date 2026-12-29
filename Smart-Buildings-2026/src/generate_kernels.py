@@ -73,7 +73,32 @@ def main() -> None:
     A22 = {**A21, "occ_bayesian_all_temps": True}
     A23 = {**A22, "occ_release_cold": 4.9}
 
-    targets = set(sys.argv[1:]) or {"k04", "k05", "k06", "k07", "k08", "k09", "k10", "k11", "k12", "k14", "k15", "k16"}
+    K13_BEST = {
+        "mass_w_per_m2k": 9.9056,
+        "mass_rate": 0.036,
+        "disturbance_rate": 0.8,
+        "gain_rate": 0.12,
+        "base_margin": 0.0664,
+        "margin_sigma": 2.2893,
+        "lead_base_hours": 0.1261,
+        "lead_hours_per_k": 0.144,
+        "occ_max_spread": 0.55,
+        "occ_bayes_odds": 503.4589,
+    }
+    A24_K13 = {**A20, **K13_BEST}
+    A25_K13_M8 = {**A24_K13, "mass_w_per_m2k": 8.0, "occ_release_cold": 4.9}
+    A26_STACK = {
+        **A20,
+        "occ_release_cold": 4.9,
+        "occ_max_spread": 0.55,
+        "occ_bayes_odds": 500.0,
+        "disturbance_rate": 0.8,
+        "gain_rate": 0.12,
+        "mass_rate": 0.036,
+        "lead_base_hours": 0.1261,
+    }
+
+    targets = set(sys.argv[1:]) or {"k04", "k05", "k06", "k07", "k08", "k09", "k10", "k11", "k12", "k14", "k15", "k16", "k17", "k18"}
 
     if "k04" in targets:
         # k04: Family A progressive isolated ablations on strictly unseen rescaled OOD-Confirm (14 scenarios, 30 days)
@@ -288,6 +313,28 @@ def main() -> None:
         )
         p16 = write_kaggle_kernel(KERNELS / "k16_exact_reward_ab", "sb26-k16-exact-reward-ab", "sb26-k16-exact-reward-ab", code_k16)
         print(f"wrote {p16}")
+
+    for tag, panel, fname in [
+        ("k17", "true_winter_4", "k17_cmaes_confirm_winter"),
+        ("k18", "confirm_4_k08", "k18_cmaes_confirm_mild"),
+    ]:
+        if tag in targets:
+            slug = f"sb26-{fname.replace('_', '-')}"
+            code_c = make_ab_script(
+                modules=mods,
+                panel_names=[panel],
+                policies={
+                    "A20_base": f"HBDPolicy(building_meta_data, action_spec, params={A20!r})",
+                    "A24_k13_full": f"HBDPolicy(building_meta_data, action_spec, params={A24_K13!r})",
+                    "A25_k13_m8": f"HBDPolicy(building_meta_data, action_spec, params={A25_K13_M8!r})",
+                    "A26_stack": f"HBDPolicy(building_meta_data, action_spec, params={A26_STACK!r})",
+                },
+                base_policy="A20_base",
+                steps=8640,
+                out_name=f"{fname}.json",
+            )
+            pc = write_kaggle_kernel(KERNELS / fname, slug, slug, code_c)
+            print(f"wrote {pc}")
 
 
 if __name__ == "__main__":
