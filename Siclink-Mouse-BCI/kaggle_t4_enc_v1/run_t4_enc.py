@@ -326,7 +326,7 @@ class GaussianSpatialReadout(nn.Module):
         p16 = torch.einsum("bcs,us->buc", f16.flatten(2), m16)
         fine_out = (p32 * self.fine_w[None]).sum(-1, keepdim=True) * self.fine_t[sess_idx][None]
         latent = torch.einsum("buc,ucr->bur", p16, self.coarse_w)
-        coarse_out = torch.einsum("bur,urb->bub", latent, self.temp_basis[sess_idx])
+        coarse_out = torch.einsum("bur,urt->but", latent, self.temp_basis[sess_idx])
         return self.gain[sess_idx][None] * (fine_out + coarse_out) + self.bias[sess_idx][None]
 
     def reg_loss(self):
