@@ -340,7 +340,7 @@ def main():
 
             # Reference posterior P_ref
             top = ans3[f"{key}_top"]
-            pr = ans3[f"{key}_probs"]
+            pr = ans3[f"{key}_p"]
             P_ref = np.zeros((N_CHARS, N_CHARS), dtype=np.float64)
             np.put_along_axis(P_ref, top, pr, 1)
             P_ref /= P_ref.sum(1, keepdims=True)
