@@ -2,6 +2,7 @@
 
 | Version | Scope | Local CV / Audit | Public LB | Delta vs Prev | Status | Notes |
 |---|---|---|---|---|---|---|
-| Baseline v1 | All 4 tasks (`30,800` rows) | T1-T3 `100%` match; T3 reh `81.4` OCF; T4 reh M1 `38.0` / M2 `30.5`; SHA-256 `4e0f8f1575cc...` | blocked (1/day cap) | — | `VERIFIED_READY` | Reproduces `moranzavdi` `110.87`; next UTC submit slot opens `2026-12-30 00:00 UTC` |
-| Track A v1 (`t3-mbr-gpu-v1`) | Task 2 & 3 uncertain trials | Continuous grayscale diff-OCF MBR vs binary argmax (official CUDA OCF) | pending | pending | `RUNNING_GPU` | `ganeshbeldar/siclink-t3-mbr-gpu-v1`; only modifies buckets with strict `+0.25` OCF gain |
-| Track B v1 (`t4-enc-gpu-v1`) | Task 4 (`600` glyphs, 50 pts) | `rc12_ns` + `anscombe` + causal pre-stim `[0-35ms]` denoise + 3-arch ensemble + direct pixel inversion | pending | pending | `QUEUED_GPU` | `kaggle_t4_enc_v1`; waiting for 1 of 2 batch GPU slots to free |
+| Baseline v1 | All 4 tasks (`30,800` rows) | T1-T3 `100%` match; T3 reh `81.4` OCF; T4 reh M1 `38.0` / M2 `30.5`; SHA-256 `4e0f8f1575cc...` | — | — | `VERIFIED_READY` | Reproduces `moranzavdi` `110.87` |
+| Track A v2 (`siclink-t3-pixel-mbr-gpu`) | All 4 tasks (`30,800` rows), pixel-OCF MBR on 208 uncertain T3 trials | `est_t3_gain=+0.0009`, `est_lb_delta=+0.0003` over `110.87` base; SHA-256 `7aaca3e96fbe...`; `15,774s` | `PENDING` (ref `60710106`) | — | `SUBMITTED` | Submitted `2026-12-30 08:37 UTC` (`0` remaining today) |
+| Track B v1 (`siclink-t4-enc-gpu-v1`) | Task 4 (`600` glyphs, 50 pts) | Held-out FEV: `rot` `(0.4533, 0.4776)`, `se_res` `(0.3879, 0.3469)`, `gabor` `(0.4686, 0.4990)`, **ens `(0.5129, 0.5470)`**; raw direct-inv OCF `1.957 / 1.902` | — | — | `COMPLETE` | Proved `+0.044/+0.048` ensemble FEV jump; `se_res` dropped & raw pixel-MSE inversion replaced with Bayesian MBR |
+| Track B v2 (`siclink-t4-mbr-gpu-v2`) | Task 4 (`600` glyphs, 50 pts) | `3x GaborDoG + 3x Rot` + 55.7k radical/stroke pool + Gaussian/Student-t Bayesian posterior MBR via exact diff-OCF | pending | pending | `QUEUED_GPU` | `kaggle_t4_enc_v2`; apples-to-apples CV vs ref `38.0 / 30.5` |
