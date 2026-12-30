@@ -4,7 +4,9 @@
 - **Deadline:** `2027-01-20 10:00:00 UTC`
 - **Prize:** `$10,000 USD` (Community)
 - **Ranking:** Best valid public leaderboard score before deadline (no separate held-out private split).
-- **Live Top LB (2026-12-29):** #1 `gfbeuawfgueg` = `129.65989`, #2 `LuPW` = `128.04743`, #10 `Massimiliano Pianges` = `124.57024`, best public notebook = `110.87`.
+- **Live Top LB (2026-12-30 16:05 UTC):** #1 `gfbeuawfgueg` = `132.36939`, #2 `1145141919810` = `132.02017`, #3 `Little Muscle Dude` = `131.45839`, #10 `Wassim Dobbi` = `125.64943`, best public notebook = `110.87`.
+- **Our Best Live LB:** `110.87472` (`submission_t3_mbr_v2.zip`, ref `60710106`, submitted `2026-12-30 08:37:45 UTC`), gap to #1 = `+21.49467`.
+- **Kaggle Account:** `ganeshbeldar` (CLI: `C:\Users\HP\AppData\Local\Python\pythoncore-3.14-64\Scripts\kaggle.exe`).
 
 ## Official Metric (OCF, max = 150)
 $$S_{\mathrm{final}} = \frac{S_1 + S_2 + S_3}{3} + 0.5 \times S_4 \in [0, 150]$$

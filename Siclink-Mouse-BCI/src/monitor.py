@@ -10,6 +10,7 @@ import sys
 
 COMP = "siclink-mouse-visual-reconstruction-bci-challenge"
 KAGGLE_FALLBACK = r"C:\Users\HP\AppData\Local\Python\pythoncore-3.14-64\Scripts\kaggle.exe"
+DEFAULT_KERNELS = ["ganeshbeldar/siclink-t3-ens-gpu-v3"]
 
 
 def kaggle_bin() -> str:
@@ -26,7 +27,7 @@ def run(args: list[str]) -> str:
 
 
 def main() -> None:
-    kernels = sys.argv[1:]
+    kernels = sys.argv[1:] or DEFAULT_KERNELS
     print("=== SUBMISSIONS ===")
     print(run(["competitions", "submissions", "-c", COMP]))
     print("\n=== LEADERBOARD TOP 15 ===")

@@ -1,0 +1,18 @@
+{
+  "id": "ganeshbeldar/siclink-t4-enc-gpu-v4",
+  "title": "siclink-t4-enc-gpu-v4",
+  "code_file": "run_t4_enc_v4.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_tpu": false,
+  "enable_internet": false,
+  "dataset_sources": [],
+  "competition_sources": [
+    "siclink-mouse-visual-reconstruction-bci-challenge"
+  ],
+  "kernel_sources": [
+    "ganeshbeldar/siclink-t4-mbr-gpu-v2"
+  ]
+}
