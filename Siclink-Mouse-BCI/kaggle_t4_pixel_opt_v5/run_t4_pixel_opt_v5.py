@@ -601,6 +601,19 @@ def main():
                 p = sum(m.predict(*m.forward_maps(x), g_name, 0) for m in models) / len(models)
                 P_ho.append(p.cpu().numpy())
         P_ho = np.concatenate(P_ho, 0).astype(np.float32)
+
+        # Log exact apples-to-apples held-out FEV (noise_var = single-trial var, / n_rep=5)
+        W_tr = compute_whitener(
+            (y_tr - y_tr.mean(1, keepdims=True)).reshape(-1, nu * N_BINS) * np.sqrt(5.0 / 4.0), alpha=0.45
+        )
+        mu_tr = avg[tr_idx].mean(0)
+        x_w = (avg[te_idx] - mu_tr) @ W_tr
+        p_w = (P_ho - mu_tr) @ W_tr
+        r_te_w = (y[te_idx] - y[te_idx].mean(1, keepdims=True)) @ W_tr
+        noise_fev = float((r_te_w ** 2).sum() / (5.0 * 4.0))
+        ens_fev = float(1.0 - (((x_w - p_w) ** 2).sum() - noise_fev) / max(((x_w ** 2).sum() - noise_fev), 1e-6))
+        print(f"[{m_name}_6] EXACT {len(models)}-MODEL HELDOUT FEV = {ens_fev:.4f} (vs v2: m1=0.5248, m2=0.5651)", flush=True)
+
         W5 = fit_honest_whitener(P_ho, avg[te_idx], noise_var, rep=5, alpha_err=0.55)
         W20 = fit_honest_whitener(P_ho, avg[te_idx], noise_var, rep=20, alpha_err=0.55)
         W5_t = torch.as_tensor(W5, device=DEV)
@@ -642,6 +655,7 @@ def main():
         all_imgs.append(recs_te)
 
         rep["mice"][m_name] = {
+            "ens_fev": round(ens_fev, 4),
             "best_cfg": best_cfg,
             "cv64_grid": cv_scores,
             "cv343_ocf": round(full_cv_ocf, 3),
