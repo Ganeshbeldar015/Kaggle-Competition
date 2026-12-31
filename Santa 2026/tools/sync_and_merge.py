@@ -26,18 +26,18 @@ from src.referee import (
 KAGGLE_EXE = Path(r"C:\Users\HP\AppData\Local\Python\pythoncore-3.14-64\Scripts\kaggle.exe")
 
 DEFAULT_KERNELS = [
-    "ozertuu/santa-2026-public-frontier-lb-123-526",
-    "siemmebrahtu/lb-123-526-verified-public-merge-what-changed",
-    "goodpjw2008/santa-2026-gap-guided-gpu-rebuild-lb-123-526",
-    "sefacicek46/santa-2026-beam-dict-open-frontier-lb-123-526",
-    "sefacicek46/santa-2026-hyperwalk-pollard-rho-lb-123-526",
-    "katsudonchan/road-to-557th-123-526-santa-bronze-public-lab",
-    "gamerdsinghvi/santa-2026-triwalk-annealing-ii-lb-123-526",
+    "ozertuu/santa-2026-public-frontier-lb-123-521",
+    "goodpjw2008/santa-2026-gap-guided-gpu-rebuild-lb-123-521",
+    "katsudonchan/road-to-557th-123-521-santa-bronze-public-lab",
+    "gamerdsinghvi/santa-2026-triwalk-annealing-ii-lb-123-521",
+    "akibshaikh07/santa-2026-lb-123521-merge-value-fusion",
+    "aryanawasthiteykik/santa-2026-got-a-spare-step-lb-123-521",
+    "omralinovtllama/santa-2026-how-programs-get-shorter-lb-123-521",
+    "leoprovorov/cut-regrow-value-set-search-santa-2026",
     "prvsiyan/santa-and-the-sleepless-elves",
     "alexchilton/rudolph-the-red-nosed-register-allocator",
     "ghazarosbarseghyan91/santa-2026-best-public-approach-with-deep-analysis",
-    "dennis6886/santa-2026-elf-calculator-public-merge",
-    "bytetraveller/santa-2026-123528-verified-frontier",
+    "ghazarosbarseghyan91/santa-2026-error-chunk-merge",
 ]
 
 
