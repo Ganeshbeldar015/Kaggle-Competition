@@ -454,7 +454,7 @@ int main(int argc, char** argv) {
 """
 
 def main():
-    data = json.loads(base64.b64decode(P51_B64).decode(utf-8))
+    data = json.loads(base64.b64decode(P51_B64).decode("utf-8"))
     regs = {i: v for i, v in enumerate(data["starts"])}
     seen = set(data["starts"])
     vals = []
