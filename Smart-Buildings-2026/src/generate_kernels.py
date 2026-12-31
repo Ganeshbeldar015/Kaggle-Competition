@@ -98,7 +98,21 @@ def main() -> None:
         "lead_base_hours": 0.1261,
     }
 
-    targets = set(sys.argv[1:]) or {"k04", "k05", "k06", "k07", "k08", "k09", "k10", "k11", "k12", "k14", "k15", "k16", "k17", "k18"}
+    K19_BEST = {
+        "occ_max_spread": 0.60,
+        "disturbance_rate": 0.801,
+        "gain_rate": 0.1001,
+        "mass_w_per_m2k": 9.1587,
+        "occ_release_cold": 3.2378,
+        "occ_bayes_odds": 703.1184,
+        "base_margin": 0.03,
+        "lead_base_hours": 0.152,
+    }
+    A27_K19 = {**A24_K13, **K19_BEST}
+    A28_BM06 = {**A27_K19, "base_margin": 0.06}
+    A29_REL49 = {**A27_K19, "occ_release_cold": 4.9}
+
+    targets = set(sys.argv[1:]) or {"k04", "k05", "k06", "k07", "k08", "k09", "k10", "k11", "k12", "k14", "k15", "k16", "k17", "k18", "k20", "k21", "k22"}
 
     if "k04" in targets:
         # k04: Family A progressive isolated ablations on strictly unseen rescaled OOD-Confirm (14 scenarios, 30 days)
@@ -335,6 +349,45 @@ def main() -> None:
             )
             pc = write_kaggle_kernel(KERNELS / fname, slug, slug, code_c)
             print(f"wrote {pc}")
+
+    for tag, panel, fname in [
+        ("k20", "true_winter_4", "k20_r2_confirm_winter"),
+        ("k21", "confirm_4_k08", "k21_r2_confirm_mild"),
+    ]:
+        if tag in targets:
+            slug = f"sb26-{fname.replace('_', '-')}"
+            code_r2 = make_ab_script(
+                modules=mods,
+                panel_names=[panel],
+                policies={
+                    "A24_k13_full": f"HBDPolicy(building_meta_data, action_spec, params={A24_K13!r})",
+                    "A27_k19_full": f"HBDPolicy(building_meta_data, action_spec, params={A27_K19!r})",
+                    "A28_k19_bm06": f"HBDPolicy(building_meta_data, action_spec, params={A28_BM06!r})",
+                    "A29_k19_rel49": f"HBDPolicy(building_meta_data, action_spec, params={A29_REL49!r})",
+                },
+                base_policy="A24_k13_full",
+                steps=8640,
+                out_name=f"{fname}.json",
+            )
+            p2 = write_kaggle_kernel(KERNELS / fname, slug, slug, code_r2)
+            print(f"wrote {p2}")
+
+    if "k22" in targets:
+        # k22: Robustness audit on A24_k13_full (shuffled metadata keys + 0.05 K Gaussian sensor noise)
+        code_k22 = make_ab_script(
+            modules=mods,
+            panel_names=["confirm_4_k08"],
+            policies={
+                "A24_clean": f"HBDPolicy(building_meta_data, action_spec, params={A24_K13!r})",
+            },
+            base_policy="A24_clean",
+            steps=8640,
+            out_name="k22_robustness_audit.json",
+            shuffle_meta=True,
+            obs_noise_k=0.05,
+        )
+        p22 = write_kaggle_kernel(KERNELS / "k22_robustness_audit", "sb26-k22-robustness-audit", "sb26-k22-robustness-audit", code_k22)
+        print(f"wrote {p22}")
 
 
 if __name__ == "__main__":
