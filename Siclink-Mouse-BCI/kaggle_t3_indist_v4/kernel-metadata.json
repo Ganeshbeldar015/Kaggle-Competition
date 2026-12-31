@@ -1,0 +1,18 @@
+{
+  "id": "ganeshbeldar/siclink-t3-indist-gpu-v4",
+  "title": "siclink-t3-indist-gpu-v4",
+  "code_file": "run_t3_indist_v4.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_tpu": false,
+  "enable_internet": false,
+  "dataset_sources": [
+    "moranzavdi/siclink-four-tasks-data"
+  ],
+  "competition_sources": [
+    "siclink-mouse-visual-reconstruction-bci-challenge"
+  ],
+  "kernel_sources": []
+}

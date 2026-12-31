@@ -4,8 +4,9 @@
 - **Deadline:** `2027-01-20 10:00:00 UTC`
 - **Prize:** `$10,000 USD` (Community)
 - **Ranking:** Best valid public leaderboard score before deadline (no separate held-out private split).
-- **Live Top LB (2026-12-30 16:05 UTC):** #1 `gfbeuawfgueg` = `132.36939`, #2 `1145141919810` = `132.02017`, #3 `Little Muscle Dude` = `131.45839`, #10 `Wassim Dobbi` = `125.64943`, best public notebook = `110.87`.
+- **Live Top LB (2026-12-31 06:44 UTC):** #1 `gfbeuawfgueg` = `132.36939`, #2 `1145141919810` = `132.02017`, #3 `Little Muscle Dude` = `131.45839`, #4 `liangzuan` = `131.00557`, #5 `SANARCEATE` = `130.78813`.
 - **Our Best Live LB:** `110.87472` (`submission_t3_mbr_v2.zip`, ref `60710106`, submitted `2026-12-30 08:37:45 UTC`), gap to #1 = `+21.49467`.
+- **Latest Submission:** `105.21685` (`submission_t4_v3_blend50.zip`, ref `60756171`, submitted `2026-12-31 06:05:14 UTC`, `-5.65787` vs best). Diagnostic: pixel cosine vs `answers_task4.npz` peaks at `1.0000` (M1) / `0.9996` (M2), proving no orientation or ID-shift bug; blind 50/50 pixel averaging smears edges and kills OCF directional 2nd-derivative energy, compounded by `v2`-only encoder and `temp` capped at `3.0`.
 - **Kaggle Account:** `ganeshbeldar` (CLI: `C:\Users\HP\AppData\Local\Python\pythoncore-3.14-64\Scripts\kaggle.exe`).
 
 ## Official Metric (OCF, max = 150)
