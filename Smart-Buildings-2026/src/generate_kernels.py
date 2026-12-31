@@ -112,7 +112,11 @@ def main() -> None:
     A28_BM06 = {**A27_K19, "base_margin": 0.06}
     A29_REL49 = {**A27_K19, "occ_release_cold": 4.9}
 
-    targets = set(sys.argv[1:]) or {"k04", "k05", "k06", "k07", "k08", "k09", "k10", "k11", "k12", "k14", "k15", "k16", "k17", "k18", "k20", "k21", "k22"}
+    A30_BM01 = {**A29_REL49, "base_margin": 0.01, "margin_sigma": 1.5}
+    A31_REL80 = {**A30_BM01, "occ_release_cold": 8.0}
+    A32_BM00 = {**A29_REL49, "base_margin": 0.0, "margin_sigma": 1.0}
+
+    targets = set(sys.argv[1:]) or {"k04", "k05", "k06", "k07", "k08", "k09", "k10", "k11", "k12", "k14", "k15", "k16", "k17", "k18", "k20", "k21", "k22", "k23", "k24"}
 
     if "k04" in targets:
         # k04: Family A progressive isolated ablations on strictly unseen rescaled OOD-Confirm (14 scenarios, 30 days)
@@ -388,6 +392,28 @@ def main() -> None:
         )
         p22 = write_kaggle_kernel(KERNELS / "k22_robustness_audit", "sb26-k22-robustness-audit", "sb26-k22-robustness-audit", code_k22)
         print(f"wrote {p22}")
+
+    for tag, panel, fname in [
+        ("k23", "true_winter_4", "k23_margin_rel_winter"),
+        ("k24", "confirm_4_k08", "k24_margin_rel_mild"),
+    ]:
+        if tag in targets:
+            slug = f"sb26-{fname.replace('_', '-')}"
+            code_m = make_ab_script(
+                modules=mods,
+                panel_names=[panel],
+                policies={
+                    "A29_base": f"HBDPolicy(building_meta_data, action_spec, params={A29_REL49!r})",
+                    "A30_bm01": f"HBDPolicy(building_meta_data, action_spec, params={A30_BM01!r})",
+                    "A31_rel80": f"HBDPolicy(building_meta_data, action_spec, params={A31_REL80!r})",
+                    "A32_bm00": f"HBDPolicy(building_meta_data, action_spec, params={A32_BM00!r})",
+                },
+                base_policy="A29_base",
+                steps=8640,
+                out_name=f"{fname}.json",
+            )
+            pm = write_kaggle_kernel(KERNELS / fname, slug, slug, code_m)
+            print(f"wrote {pm}")
 
 
 if __name__ == "__main__":
