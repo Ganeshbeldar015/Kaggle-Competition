@@ -1,0 +1,18 @@
+{
+  "id": "soniyapangatte/santa-2026-round58-gpu-synth-v2-pilot",
+  "title": "santa-2026-round58-gpu-synth-v2-pilot",
+  "code_file": "run_r58.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_tpu": false,
+  "enable_internet": false,
+  "dataset_sources": [
+    "soniyapangatte/santa2026-cataluna-mit"
+  ],
+  "competition_sources": [
+    "santa-2026"
+  ],
+  "kernel_sources": []
+}
