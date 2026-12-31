@@ -40,3 +40,4 @@ All scores are exact total instruction counts across the 1,000 puzzles in `data/
 | 2026-12-31T06:25:00Z | 118087 | 119858 | 120329 | 123526 | 123583 | 5496 | initial baseline |
 | 2026-12-31T06:30:00Z | 118087 | 119858 | 120329 | 123526 | 123523 | 5436 | submitted submission_merge_v37.csv (merge_v37: 123523 exact-verified (public 123526 + own wins -3; -60 vs v36 across 32 puzzles)) |
 | 2026-12-31T07:30:56Z | 118087 | 119858 | 120329 | 123526 | 123523 | 5436 | post-R55 (R55 gain=0, kill rule triggered for warm-start pulir) |
+| 2026-12-31T19:49:45Z | 118087 | 119669 | 120325 | 123521 | 123518 | 5431 | submitted submission_merge_v38.csv (merge_v38: 123518 exact-verified (public 123521 + own wins -3; -5 vs v37 across 0508/0587/0622/0836)) |
