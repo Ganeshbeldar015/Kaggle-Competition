@@ -1,0 +1,18 @@
+{
+  "id": "soniyapangatte/santa-2026-round60-cpu-triwalk-v10-cross",
+  "title": "santa-2026-round60-cpu-triwalk-v10-cross",
+  "code_file": "run_r60.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": false,
+  "enable_tpu": false,
+  "enable_internet": false,
+  "dataset_sources": [
+    "soniyapangatte/santa2026-cataluna-mit"
+  ],
+  "competition_sources": [
+    "santa-2026"
+  ],
+  "kernel_sources": []
+}
