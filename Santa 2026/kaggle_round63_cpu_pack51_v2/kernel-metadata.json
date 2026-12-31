@@ -1,0 +1,16 @@
+{
+  "id": "ganeshbeldar/santa-2026-round63-cpu-pack51-v2",
+  "title": "santa-2026-round63-cpu-pack51-v2",
+  "code_file": "run_r63.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": false,
+  "enable_tpu": false,
+  "enable_internet": false,
+  "dataset_sources": [],
+  "competition_sources": [
+    "santa-2026"
+  ],
+  "kernel_sources": []
+}
