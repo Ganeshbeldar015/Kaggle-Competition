@@ -116,7 +116,26 @@ def main() -> None:
     A31_REL80 = {**A30_BM01, "occ_release_cold": 8.0}
     A32_BM00 = {**A29_REL49, "base_margin": 0.0, "margin_sigma": 1.0}
 
-    targets = set(sys.argv[1:]) or {"k04", "k05", "k06", "k07", "k08", "k09", "k10", "k11", "k12", "k14", "k15", "k16", "k17", "k18", "k20", "k21", "k22", "k23", "k24"}
+    A33_REG = {
+        **A29_REL49,
+        "climate_regime": {
+            "threshold_c": 2.0,
+            "hysteresis_k": 4.0,
+            "cold": {"base_margin": 0.01, "margin_sigma": 1.5, "occ_release_cold": 8.0},
+            "mild": {"base_margin": 0.03, "margin_sigma": 2.2893, "occ_release_cold": 4.9},
+        },
+    }
+    A34_REG_BM04 = {
+        **A29_REL49,
+        "climate_regime": {
+            "threshold_c": 2.0,
+            "hysteresis_k": 4.0,
+            "cold": {"base_margin": 0.01, "margin_sigma": 1.5, "occ_release_cold": 8.0},
+            "mild": {"base_margin": 0.04, "margin_sigma": 2.4, "occ_release_cold": 4.9},
+        },
+    }
+
+    targets = set(sys.argv[1:]) or {"k04", "k05", "k06", "k07", "k08", "k09", "k10", "k11", "k12", "k14", "k15", "k16", "k17", "k18", "k20", "k21", "k22", "k23", "k24", "k25", "k26"}
 
     if "k04" in targets:
         # k04: Family A progressive isolated ablations on strictly unseen rescaled OOD-Confirm (14 scenarios, 30 days)
@@ -414,6 +433,27 @@ def main() -> None:
             )
             pm = write_kaggle_kernel(KERNELS / fname, slug, slug, code_m)
             print(f"wrote {pm}")
+
+    for tag, panel, fname in [
+        ("k25", "true_winter_4", "k25_regime_winter"),
+        ("k26", "confirm_4_k08", "k26_regime_mild"),
+    ]:
+        if tag in targets:
+            slug = f"sb26-{fname.replace('_', '-')}"
+            code_rg = make_ab_script(
+                modules=mods,
+                panel_names=[panel],
+                policies={
+                    "A29_base": f"HBDPolicy(building_meta_data, action_spec, params={A29_REL49!r})",
+                    "A33_regime": f"HBDPolicy(building_meta_data, action_spec, params={A33_REG!r})",
+                    "A34_reg_bm04": f"HBDPolicy(building_meta_data, action_spec, params={A34_REG_BM04!r})",
+                },
+                base_policy="A29_base",
+                steps=8640,
+                out_name=f"{fname}.json",
+            )
+            prg = write_kaggle_kernel(KERNELS / fname, slug, slug, code_rg)
+            print(f"wrote {prg}")
 
 
 if __name__ == "__main__":
