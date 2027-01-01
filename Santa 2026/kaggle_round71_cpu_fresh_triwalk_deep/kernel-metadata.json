@@ -1,0 +1,18 @@
+{
+  "id": "soniyapangatte/santa-2026-round71-cpu-fresh-triwalk-deep",
+  "title": "santa-2026-round71-cpu-fresh-triwalk-deep",
+  "code_file": "run_r71_cpu.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": false,
+  "enable_tpu": false,
+  "enable_internet": false,
+  "dataset_sources": [
+    "soniyapangatte/santa2026-cataluna-mit"
+  ],
+  "competition_sources": [
+    "santa-2026"
+  ],
+  "kernel_sources": []
+}
