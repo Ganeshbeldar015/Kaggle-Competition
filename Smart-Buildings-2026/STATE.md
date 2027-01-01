@@ -3,7 +3,7 @@
 Last updated: `2026-12-27`
 
 ## Status Summary
-- **Current Step:** Step 6 (`k20`+`k21`) **CONFIRMED** — **`A29_k19_rel49` beat `A24_k13_full` (LB `0.00911`) `7/0/1` (`-0.47%`) across 8 full 30-day unseen scenarios** (`true_winter_4`: `3/0/1`, `-0.41%`; `confirm_4_k08`: `4/0/0`, `-0.62%`). Pushing `E005 A29_k19_rel49` (`sb26-k03e-submit-a29`) and running `k23`/`k24` (`base_margin 0.03->0.01/0.00`, `margin_sigma 2.29->1.5/1.0`, `occ_release_cold 4.9->8.0`).
+- **Current Step:** Step 7 (`k25`+`k26`) **CONFIRMED `4/4/0` (zero regressions)** — **`A33_regime`** (`cold={bm:0.01,msig:1.5,rel_c:8.0}`, `mild={bm:0.03,msig:2.2893,rel_c:4.9}`, `threshold_c=2.0`, `hysteresis_k=4.0`) beat `A29_base` **`4/0/0` (`-0.16%`)** on `true_winter_4` and **tied `0/4/0` (`0.00%`)** on `confirm_4_k08` (**`-0.11%` combined `0.006598`, cumulative `-1.24%` vs `A20_base`**). Pushing `E006 A33_regime` (`sb26-k03f-submit-a33`).
 - **Entered:** Yes (`userHasEntered = True`, `userRank = 0`).
 - **Hard Cutoff:** `2027-01-15 17:59 UTC` (Kaggle API deadline; overview states `23:59 UTC`). Team merger deadline: `2027-01-03 23:59 UTC`.
 - **Compute Rule:** **Kaggle CPU/GPU kernels only.** Zero local simulator rollouts, building generation, CMA-ES, or neural training.
@@ -43,6 +43,7 @@ Last updated: `2026-12-27`
 | `2026-12-27` | `sb26-k03c-submit-a12` v1 | CPU | `E003 A12_hwadapt` (`4/0/0` true-winter winner) | `atlanta_2 = 0.002512` | **`0.00922`** | `60565436` | `COMPLETE` | `-0.00001` vs `E002`, `-0.00036` vs `E001` (`0.00958`) |
 | `2026-12-29` | `sb26-k03d-submit-a24` v1 | CPU | `E004 A24_k13_full` (`7/0/1`, `-0.66%` full 30-day confirm) | `atlanta_2 = 0.002483` | **`0.00911`** | `60678508` | `COMPLETE` | **`-0.00011` (`-1.19%`) vs `E003 0.00922`, `-0.00047` vs `E001 0.00958`!** |
 | `2027-01-01` | `sb26-k03e-submit-a29` v1 | CPU | `E005 A29_k19_rel49` (`7/0/1`, `-0.47%` vs `A24` full 30-day) | `atlanta_2 = 0.002510` | Pending | `60787695` | `PENDING` | Exact `k20+k21` winner (`bm=0.03, rel_c=4.9`), `808s` |
+| `2027-01-01` | `sb26-k03f-submit-a33` v1 | CPU | `E006 A33_regime` (`4/4/0`, `-0.11%` vs `A29`, `-1.24%` vs `A20`) | — | — | — | `RUNNING` | Exact `k25+k26` winner (`climate_regime` EMA hysteresis) |
 | `2026-12-27` | `sb26-k04-ab-family-a` v1 | CPU | `A0..A3` on `OOD-Confirm` (`56` runs, *no `zone_map`*) | `A3=0.003140` vs `A0=0.003338` (`-5.95%`, `14/0/0`) | — | — | `COMPLETE` | `24176s`, `p_rev=0.0`, `g=0`, `minT=4.3C`; `cap=2` missed Bayes release! |
 | `2026-12-27` | `sb26-k05-ab-families` v1 | CPU | `A3` vs `B0` vs `C0` (`90` runs, *no `zone_map`*) | `ood_confirm`: `A3=0.003140`, `B0=0.003140`, `C0=0.003141` (`W=2/14`) | — | — | `ERROR` | Corner-CV `PicklingError` after `ood_confirm` finished |
 | `2026-12-27` | `sb26-k06-fast-parity-ab` v1 | CPU | `A0` vs `A3` vs `B1` (`confirm_6`, `18` runs, `BLAS=1`) | `A3<A0` 3/3 (-2.7 to -8.9%); `B1` 0.00194 vs 0.00092 on `fb_6` | — | — | `ERROR` | Corner-CV bug in `ood_c6_4409/4410`; fixed validator + `twin_bias` + `0.90*rc_rmse` gate |
@@ -64,5 +65,5 @@ Last updated: `2026-12-27`
 | `2027-01-01` | `sb26-k22-robustness-audit` v1 | CPU | Key-shuffle + `0.05 K` sensor noise audit of `A24` (`confirm_4_k08`) | `0.004629` vs `0.003746` (`+23.57%`, `g=0`, `dep=0`) | — | — | `COMPLETE` | `2311s`; fail-safe (`0` false releases, `0` crashes), `d_rate=0.8` amplifies noise |
 | `2027-01-01` | `sb26-k23-margin-rel-winter` v1 | CPU | `bm 0.03/0.01/0.00`, `msig 2.29/1.5/1.0`, `rel_c 4.9/8.0` (`true_winter_4`) | `A31_rel80=0.009474` (`4/0/0`, `-0.15%`); `bm00=+0.22%` (`0/0/4`) | — | — | `COMPLETE` | `7916s`; cold prefers tighter `bm=0.01, msig=1.5, rel_c=8.0` |
 | `2027-01-01` | `sb26-k24-margin-rel-mild` v1 | CPU | Same 4 arms on `confirm_4_k08` (`16` runs) | `A29_base=0.003723` (`4/0/0`); `bm01=+0.36%`, `bm00=+1.92%` (`0/0/4`) | — | — | `COMPLETE` | `8601s`; **100% opposite sign** -> launch `climate_regime` (`k25`/`k26`) |
-| `2027-01-01` | `sb26-k25-regime-winter` v1 | CPU | `climate_regime` (`cold={bm:0.01,msig:1.5,rel_c:8}`, `mild={bm:0.03/0.04}`) | — | — | — | `RUNNING` | `true_winter_4`, 12 runs vs `A29_base` |
-| `2027-01-01` | `sb26-k26-regime-mild` v1 | CPU | Same 3 arms on `confirm_4_k08` (`12` runs) | — | — | — | `RUNNING` | Full 8-scenario gate targeting **`8/0/0`**! |
+| `2027-01-01` | `sb26-k25-regime-winter` v1 | CPU | `climate_regime` (`cold={bm:0.01,msig:1.5,rel_c:8}`, `mild={bm:0.03/0.04}`) | `A33=0.009474` (`4/0/0`, `-0.16%` vs `A29=0.009488`) | — | — | `COMPLETE` | `6953s`; `CI=[-0.000020,-0.000008]`, zero losses |
+| `2027-01-01` | `sb26-k26-regime-mild` v1 | CPU | Same 3 arms on `confirm_4_k08` (`12` runs) | `A33=0.003723` (`0/4/0`, exact tie); `A34=+0.04%` (`1/0/3`) | — | — | `COMPLETE` | `6763s`; **combined `4/4/0` zero-regression win!** |
