@@ -42,3 +42,4 @@ All scores are exact total instruction counts across the 1,000 puzzles in `data/
 | 2026-12-31T07:30:56Z | 118087 | 119858 | 120329 | 123526 | 123523 | 5436 | post-R55 (R55 gain=0, kill rule triggered for warm-start pulir) |
 | 2026-12-31T19:49:45Z | 118087 | 119669 | 120325 | 123521 | 123518 | 5431 | submitted submission_merge_v38.csv (merge_v38: 123518 exact-verified (public 123521 + own wins -3; -5 vs v37 across 0508/0587/0622/0836)) |
 | 2027-01-01T06:11:00Z | 118087 | 119669 | 120325 | 123518 | 123515 | 5428 | submitted submission_merge_v40.csv (ref 60802726; public 123518 + cross-merge -3 on 0441/0621/0853 from avazaku/bytetraveller) |
+| 2027-01-01T10:49:03Z | 117976 | 119600 | 120325 | 123268 | 123267 | 5291 | submitted submission_merge_v44.csv (ref 60812445; public 123268 + own win -1; -248 vs v40 across 94 puzzles) |
