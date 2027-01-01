@@ -1,0 +1,18 @@
+{
+  "id": "soniyapangatte/santa-2026-round67-gpu-cosynth-stamp",
+  "title": "santa-2026-round67-gpu-cosynth-stamp",
+  "code_file": "run_r67_gpu.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_tpu": false,
+  "enable_internet": false,
+  "dataset_sources": [
+    "soniyapangatte/santa2026-cataluna-mit"
+  ],
+  "competition_sources": [
+    "santa-2026"
+  ],
+  "kernel_sources": []
+}
