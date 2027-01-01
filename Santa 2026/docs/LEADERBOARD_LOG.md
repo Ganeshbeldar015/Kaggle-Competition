@@ -45,3 +45,4 @@ All scores are exact total instruction counts across the 1,000 puzzles in `data/
 | 2027-01-01T10:49:03Z | 117976 | 119600 | 120325 | 123268 | 123267 | 5291 | submitted submission_merge_v44.csv (ref 60812445; public 123268 + own win -1; -248 vs v40 across 94 puzzles) |
 | 2027-01-01T18:06:29Z | 117976 | 119599 | 120311 | - | 123267 | 5291 | snapshot |
 | 2027-01-01T18:10:38Z | 117976 | 119599 | 120311 | 123246 | 123245 | 5269 | submitted submission_merge_v47.csv (merge_v47: 123245 exact-verified (public 123246 + own win -1; -22 vs v44 across 14 puzzles)) |
+| 2027-01-01T18:46:10Z | 117976 | 119599 | 120311 | 123245 | 123244 | 5268 | submitted submission_merge_v48.csv (merge_v48: 123244 exact-verified (R70 cpp/triwalk fresh-102 win: scored_0666 134->133, -1 below 123245 frontier)) |
