@@ -26,8 +26,8 @@ from src.referee import (
 KAGGLE_EXE = Path(r"C:\Users\HP\AppData\Local\Python\pythoncore-3.14-64\Scripts\kaggle.exe")
 
 DEFAULT_KERNELS = [
-    "ozertuu/santa-2026-public-frontier-lb-123-521",
-    "goodpjw2008/santa-2026-gap-guided-gpu-rebuild-lb-123-521",
+    "ozertuu/santa-2026-public-frontier-lb-123-518",
+    "goodpjw2008/santa-2026-gap-guided-gpu-rebuild-lb-123-518",
     "katsudonchan/road-to-557th-123-518-santa-bronze-public-lab",
     "gamerdsinghvi/santa-2026-triwalk-annealing-ii-lb-123-518",
     "akibshaikh07/santa-2026-lb-123521-merge-value-fusion",
@@ -35,6 +35,10 @@ DEFAULT_KERNELS = [
     "omralinovtllama/santa-2026-how-programs-get-shorter-lb-123-518",
     "bytetraveller/santa-2026-123518-verified-frontier",
     "avazaku/elf-calc-center-vs-peak-48-to-45-registers",
+    "dennis6886/santa-2026-elf-calculator-public-merge",
+    "siemmebrahtu/lb-123-518-verified-public-merge-what-changed",
+    "sefacicek46/santa-2026-beam-dict-open-frontier-lb-123-518",
+    "farshidamira/opprime-six-public-programs-in-1-place",
     "leoprovorov/cut-regrow-value-set-search-santa-2026",
     "prvsiyan/santa-and-the-sleepless-elves",
     "alexchilton/rudolph-the-red-nosed-register-allocator",
