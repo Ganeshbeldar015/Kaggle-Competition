@@ -28,7 +28,7 @@ def main() -> int:
         [k for k in v44 if len(v44[k]) < len(v40[k]) and k not in new47],
         key=lambda k: -(len(v40[k]) - len(v44[k])),
     )
-    target_ids = new47 + new44[:26]
+    target_ids = new47 + new44
     init_map = {k: v47[k] for k in target_ids}
     init_b64 = base64.b64encode(
         gzip.compress(json.dumps(init_map, separators=(",", ":")).encode("utf-8"))
@@ -169,7 +169,7 @@ def main():
     if not mk_hits:
         raise FileNotFoundError("cpp/triwalk/Makefile not found under /kaggle/input")
     src_root = Path(mk_hits[0]).parents[2]
-    pkg_dst = WORK / "cataluna_pkg"
+    pkg_dst = Path("/tmp/cataluna_pkg")
     if pkg_dst.exists():
         shutil.rmtree(pkg_dst)
     shutil.copytree(src_root, pkg_dst)
@@ -186,12 +186,13 @@ def main():
     out_dir = WORK / "triwalk_runs"
     out_dir.mkdir(exist_ok=True)
     out_csv = WORK / "triwalk_out.csv"
+    ids_arg = ",".join(TARGET_IDS)
     cmd = [
         str(tw_dir / "triwalk"),
         "--puzzles", puz_csv,
         "--init", str(init_csv),
-        "--ids", str(ids_json),
-        "--seconds-per-puzzle", "35",
+        "--ids", ids_arg,
+        "--seconds-per-puzzle", "15",
         "--threads", str(max(1, os.cpu_count() or 4)),
         "--seed", "70",
         "--soft-reg-cap", "50",

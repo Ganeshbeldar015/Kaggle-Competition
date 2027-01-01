@@ -28,7 +28,7 @@ def main() -> int:
         [k for k in v44 if len(v44[k]) < len(v40[k]) and k not in new47],
         key=lambda k: -(len(v40[k]) - len(v44[k])),
     )
-    target_ids = new47 + new44[:16]
+    target_ids = new47 + new44
     init_map = {k: v47[k] for k in target_ids}
     init_b64 = base64.b64encode(
         gzip.compress(json.dumps(init_map, separators=(",", ":")).encode("utf-8"))
@@ -170,7 +170,7 @@ def main():
     if not mk_hits:
         raise FileNotFoundError("cuda/d2_engine/Makefile not found under /kaggle/input")
     src_root = Path(mk_hits[0]).parents[2]
-    pkg_dst = WORK / "cataluna_pkg"
+    pkg_dst = Path("/tmp/cataluna_pkg")
     if pkg_dst.exists():
         shutil.rmtree(pkg_dst)
     shutil.copytree(src_root, pkg_dst)
@@ -191,17 +191,18 @@ def main():
     out_dir = WORK / "d2_out"
     out_csv = WORK / "d2_out.csv"
     bench_json = WORK / "d2_bench.json"
+    ids_arg = ",".join(TARGET_IDS)
     cmd = [
         str(d2_dir / "d2_engine"),
         "--puzzles", puz_csv,
         "--init", str(init_csv),
-        "--ids", str(ids_json),
+        "--ids", ids_arg,
         "--out-dir", str(out_dir),
         "--out-csv", str(out_csv),
         "--bench-json", str(bench_json),
         "--gpus", str(n_gpus),
         "--bloom-mb", "6144",
-        "--seconds-per-puzzle", "40.0",
+        "--seconds-per-puzzle", "25.0",
         "--seed", "69",
         "--verbose",
     ]
