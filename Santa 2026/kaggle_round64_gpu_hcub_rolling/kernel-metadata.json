@@ -1,5 +1,5 @@
 {
-  "id": "ganeshbeldar/santa-2026-round64-gpu-hcub-rolling",
+  "id": "soniyapangatte/santa-2026-round64-gpu-hcub-rolling",
   "title": "santa-2026-round64-gpu-hcub-rolling",
   "code_file": "run_r64.py",
   "language": "python",
@@ -9,7 +9,7 @@
   "enable_tpu": false,
   "enable_internet": false,
   "dataset_sources": [
-    "ganeshbeldar/santa2026-cataluna-mit"
+    "soniyapangatte/santa2026-cataluna-mit"
   ],
   "competition_sources": [
     "santa-2026"
